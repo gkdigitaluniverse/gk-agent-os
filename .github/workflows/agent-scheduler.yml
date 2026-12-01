@@ -1,0 +1,30 @@
+name: GK Agent OS — Auto Scheduler & Video Pipeline
+on:
+  schedule:
+    - cron: '0 4 * * *'     # Daily 9:30 AM IST
+    - cron: '30 12 * * *'   # Daily 6:00 PM IST
+  workflow_dispatch:
+    inputs:
+      job_title:
+        description: 'Job title triggered from GK Agent Meet'
+        required: false
+        default: 'Scheduled Agent Task'
+      agent_name:
+        description: 'Responsible Agent'
+        required: false
+        default: 'Editor'
+
+jobs:
+  run-agent-job:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log Triggered Agent Task
+        run: |
+          mkdir -p memory/runs
+          echo "$(date -u) | Agent: ${{ github.event.inputs.agent_name || 'Scheduled' }} | Job: ${{ github.event.inputs.job_title || 'Cron Run' }}" >> memory/runs/history.log
+          git config user.name "GK Agent OS Bot"
+          git config user.email "bot@gkhackter.local"
+          git add memory/runs/history.log
+          git commit -m "Auto-log agent run" || true
+          git push || true

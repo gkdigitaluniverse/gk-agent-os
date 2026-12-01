@@ -1,0 +1,38 @@
+// Cloudflare Pages Function: Zero-CORS Proxy for Composio + Multi-Key Failover
+export async function onRequestPost(context) {
+  try {
+    const body = await context.request.json();
+    const { targetUrl, method = "POST", headers = {}, payload = null } = body;
+    const allowed = [
+      "https://backend.composio.dev/",
+      "https://generativelanguage.googleapis.com/",
+      "https://api.groq.com/",
+      "https://openrouter.ai/api/",
+      "https://api.github.com/"
+    ];
+    if (!targetUrl || !allowed.some((p) => targetUrl.startsWith(p))) {
+      return new Response(JSON.stringify({ error: "Target URL not allowed" }), {
+        status: 403,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    const upstream = await fetch(targetUrl, {
+      method,
+      headers: { "Content-Type": "application/json", ...headers },
+      body: payload ? JSON.stringify(payload) : undefined
+    });
+    const text = await upstream.text();
+    return new Response(text, {
+      status: upstream.status,
+      headers: {
+        "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+        "Access-Control-Allow-Origin": "*"
+      }
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+}

@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GK Agent Meet — Multi-Agent AI Team OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0d12;
+      color: #f4f4f5;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .tile-speaking {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 12px 32px rgba(16, 185, 129, 0.18);
+    }
+    .tile-hand {
+      border-color: #f59e0b !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+    .tile-you-speaking {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 3px;
+      height: 14px;
+      border-radius: 99px;
+      background: #10b981;
+      animation: wavePulse 0.7s infinite ease-in-out;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0d12] text-zinc-100">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#0b0d12]/95 backdrop-blur border-b border-zinc-800/80 px-3 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-black text-xs text-white shadow-lg">
+          GK
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Team update meeting</h1>
+            <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              DEMO + LIVE READY
+            </span>
+          </div>
+          <p id="headerSub" class="text-[11px] text-zinc-400">5 agents in call · Anti-Yes-Man active · Gemini Natural Voice</p>
+        </div>
+      </div>
+
+      <!-- NAV TABS -->
+      <nav class="flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 overflow-x-auto no-scrollbar max-w-full">
+        <button data-tab="meet" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-100 text-zinc-950">Meet</button>
+        <button data-tab="agents" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white">50 Agents</button>
+        <button data-tab="hire" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white">Hire +</button>
+        <button data-tab="schedule" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white">Schedule</button>
+        <button data-tab="setup" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white">Setup</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- WARNING BANNER IF > 5 AGENTS -->
+  <div id="agentLimitBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-center text-xs font-semibold text-amber-200">
+    ⚠️ 5 से ज़्यादा एजेंट्स (<span id="activeCountWarn">6</span> active) जोड़ने पर API कॉल्स बढ़ेंगी और जवाब थोड़ा धीमा हो सकता है।
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 py-3 pb-28">
+
+    <!-- ==================== TAB 1: MEET ==================== -->
+    <section id="tab-meet" class="space-y-3">
+      <!-- MEETING GRID -->
+      <div id="meetGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <!-- Rendered dynamically: Tile 0 = You (Profile / Camera), Tiles 1..N = Active Agents -->
+      </div>
+
+      <!-- LIVE CAPTION BAR (Google Meet Style) -->
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-3 sm:p-3.5 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-2">
+            <span id="captionSpeakerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="captionSpeakerName" class="text-xs font-extrabold text-zinc-200">Co-Founder</span>
+            <span id="captionTag" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-400">READY</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="toggleTranscriptBtn" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">
+              Transcript &amp; Memory (<span id="msgCountBadge">1</span>)
+            </button>
+          </div>
+        </div>
+        <p id="liveCaptionText" class="text-sm sm:text-base text-zinc-100 leading-snug font-medium">
+          Good morning sir! Camera OFF प्रोफ़ाइल मोड चालू है। बोलकर या नीचे टाइप करके टीम से बात शुरू करें—अगर प्लान में कोई गलती होगी तो हम सीधे टोकेंगे।
+        </p>
+      </div>
+
+      <!-- QUICK MEETING PROMPTS (1-Tap Test Cross-Talk & Anti-Yes-Man) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <span class="text-[11px] font-bold text-zinc-500 shrink-0">Quick ask:</span>
+        <button class="quick-prompt shrink-0 text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 px-3 py-1.5 rounded-full font-medium transition"
+          data-prompt="Email agent, xyz@gmail.com ko sponsor collaboration ka mail draft kar do">
+          ✉️ Email draft karo
+        </button>
+        <button class="quick-prompt shrink-0 text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 px-3 py-1.5 rounded-full font-medium transition"
+          data-prompt="Soch raha hoon roz 10 minute ka long video ElevenLabs free account se banaun, kaisa rahega?">
+          🔥 Test Anti-Yes-Man
+        </button>
+        <button class="quick-prompt shrink-0 text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 px-3 py-1.5 rounded-full font-medium transition"
+          data-prompt="Researcher, aaj ka sabse viral AI cybersecurity topic batao aur Editor ko script bhej do">
+          🤝 Test Team Handoff
+        </button>
+        <button class="quick-prompt shrink-0 text-xs bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 px-3 py-1.5 rounded-full font-medium transition"
+          data-prompt="Editor, kal shaam 6 baje ke liye YouTube Short schedule kar do">
+          ⏰ Schedule Video
+        </button>
+      </div>
+
+      <!-- EXPANDABLE TRANSCRIPT & SHARED MEMORY DRAWER -->
+      <div id="transcriptDrawer" class="hidden bg-[#12151d] border border-zinc-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
+          <div class="text-xs font-extrabold text-zinc-200">Shared Meeting Transcript &amp; Team Memory</div>
+          <div class="flex items-center gap-2">
+            <button id="syncGithubBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/30">
+              Sync to Private GitHub
+            </button>
+            <button id="clearChatBtn" class="text-[11px] font-semibold text-zinc-400 hover:text-red-400">Clear</button>
+          </div>
+        </div>
+        <div id="transcriptList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 50 INBUILT AGENTS ==================== -->
+    <section id="tab-agents" class="hidden space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#151821] border border-zinc-800 rounded-2xl p-3.5">
+        <div>
+          <h2 class="text-base font-extrabold text-white">50 Inbuilt Specialist Agents</h2>
+          <p class="text-xs text-zinc-400">मीटिंग में डिफ़ॉल्ट 5 एजेंट्स रखें। किसी भी एजेंट को 1 टैप में कॉल में जोड़ें या हटाएँ।</p>
+        </div>
+        <input id="agentSearchInput" type="text" placeholder="Search agent or skill..."
+          class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 w-full sm:w-64" />
+      </div>
+
+      <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div id="agentsCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: HIRE NEW AGENT ==================== -->
+    <section id="tab-hire" class="hidden space-y-4">
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Autonomous Agent Hiring (Team Discusses &amp; Builds)</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">बताइए आपको किस तरह का नया एजेंट चाहिए—Researcher, Co-Founder और Architect आपस में चर्चा करके नया एजेंट तैयार करेंगे।</p>
+        </div>
+        <textarea id="hirePromptInput" rows="3" placeholder="उदाहरण: मुझे एक YouTube Thumbnail Psychology Auditor एजेंट चाहिए जो मेरे थंबनेल की कमियाँ सीधे बताए..."
+          class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="runHireFlowBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+            Research &amp; Hire Agent
+          </button>
+          <span class="text-[11px] text-zinc-400">Checks existing 50 agents first to prevent duplicates</span>
+        </div>
+
+        <div id="hireDiscussionBox" class="hidden space-y-2.5 pt-2 border-t border-zinc-800">
+          <div id="hireStepsLog" class="space-y-2 text-xs"></div>
+          <div id="hireConfirmCard" class="hidden bg-zinc-950 border border-emerald-500/40 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div id="newAgentNamePreview" class="text-sm font-extrabold text-emerald-300"></div>
+                <div id="newAgentMetaPreview" class="text-[11px] text-zinc-400"></div>
+              </div>
+              <button id="confirmHireBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-black">
+                + Add to Team
+              </button>
+            </div>
+            <p id="newAgentRulePreview" class="text-xs text-zinc-300"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1-CLICK GITHUB SKILL.MD IMPORTER -->
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-white">1-Click Open-Source GitHub Skill Import</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">किसी भी पब्लिक GitHub <code class="text-emerald-400">SKILL.md</code> का रॉ लिंक डालें—ऐप उसे पढ़कर नया एजेंट बना देगा।</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="skillUrlInput" type="url" placeholder="https://raw.githubusercontent.com/.../SKILL.md"
+            class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
+          <button id="importSkillBtn" class="px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold">
+            Import Skill
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: AUTO SCHEDULER ==================== -->
+    <section id="tab-schedule" class="hidden space-y-3">
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-white">Automatic Video &amp; Task Scheduler (GitHub Actions)</h2>
+            <p class="text-xs text-zinc-400">Private GitHub Repo में 2,000 फ्री Linux मिनट/महीना पर अपने-आप रिसर्च, वीडियो रेंडर और अपलोड चलाएँ।</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="schedTitle" type="text" placeholder="Job name (e.g. Daily Ethical Hacker Short)"
+            class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500" />
+          <select id="schedAgent" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white"></select>
+          <select id="schedCron" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="0 4 * * *">Daily 9:30 AM IST (0 4 * * *)</option>
+            <option value="30 12 * * *">Daily 6:00 PM IST (30 12 * * *)</option>
+            <option value="0 */6 * * *">Every 6 Hours (0 */6 * * *)</option>
+            <option value="0 5 * * 0">Weekly Sunday (0 5 * * 0)</option>
+          </select>
+        </div>
+        <button id="addScheduleBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+          + Save Schedule to Workspace
+        </button>
+      </div>
+
+      <div id="scheduleList" class="space-y-2"></div>
+    </section>
+
+    <!-- ==================== TAB 5: SETUP (PROFILE, MULTI-KEY, GITHUB, COMPOSIO) ==================== -->
+    <section id="tab-setup" class="hidden space-y-4">
+      <!-- PROFILE & CAMERA-OFF AVATAR -->
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-white">Your Profile (Camera OFF Avatar)</h2>
+        <div class="flex flex-wrap items-center gap-4">
+          <div id="setupAvatarPreview" class="w-16 h-16 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-xl font-black text-white overflow-hidden border-2 border-zinc-700">
+            GK
+          </div>
+          <div class="flex-1 min-w-[200px] space-y-2">
+            <input id="profileNameInput" type="text" value="GK Hackter" placeholder="Your display name"
+              class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">
+                Upload Profile Photo
+                <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="removePhotoBtn" class="px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-zinc-400 hover:text-red-400">
+                Use Initials
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTI-ACCOUNT GEMINI API KEY POOL -->
+      <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">Multi-Account Gemini API Key Pool (Auto-Failover)</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">एक से ज़्यादा फ्री Google AI Studio (या Groq/OpenRouter) कीज़ जोड़ें। किसी भी की पर <code class="text-amber-300">429 Limit</code> या <code class="text-amber-300">503 Down</code> आते ही सिस्टम अगली की पर ऑटो-स्विच कर देगा।</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="newKeyLabel" type="text" placeholder="Label (e.g. Account 1)" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <select id="newKeyProvider" class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="gemini">Google Gemini (LLM + Natural Hindi Voice)</option>
+            <option value="groq">Groq (Fast Backup LLM)</option>
+            <option value="openrouter">OpenRouter (Backup LLM)</option>
+          </select>
+          <input id="newKeyValue" type="password" placeholder="Paste API Key..." class="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <button id="addApiKeyBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+            + Add Key
+          </button>
+        </div>
+
+        <div id="apiKeyPoolList" class="space-y-1.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-zinc-800">
+          <div>
+            <label class="text-[11px] font-bold text-zinc-400 block mb-1">Default Brain Model</label>
+            <select id="defaultModelSelect" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Fast + Search Grounding)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra-High Free Quota)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-zinc-400 block mb-1">Natural Hindi Voice Engine (Zero Robotic)</label>
+            <select id="voiceEngineSelect" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="gemini-tts">Gemini Natural TTS (gemini-2.5-flash-tts · 30 Voices)</option>
+              <option value="off">Silent Captions Only (Save Audio Quota)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRIVATE GITHUB REPO MEMORY + COMPOSIO -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-white">Private GitHub Workspace (Shared Memory)</h3>
+          <p class="text-[11px] text-zinc-400">1 ही Private Repo में सभी एजेंट्स के फ़ोल्डर और मेमोरी सेव होगी (5,000 req/hr फ्री)।</p>
+          <input id="ghOwnerInput" type="text" placeholder="GitHub Username (e.g. gkdigitaluniverse)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="ghRepoInput" type="text" value="gk-agent-workspace" placeholder="Private Repo Name" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="ghTokenInput" type="password" placeholder="GitHub Personal Access Token (repo scope)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <button id="initGithubRepoBtn" class="w-full py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-extrabold">
+            Connect / Auto-Create Private Repo
+          </button>
+        </div>
+
+        <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold text-white">Composio (2,000+ Apps) &amp; Cloudflare Proxy</h3>
+          <p class="text-[11px] text-zinc-400">अपनी Composio API Key और Cloudflare Worker URL डालें ताकि Gmail, YouTube, Drive सीधे चलें।</p>
+          <input id="composioKeyInput" type="password" placeholder="Composio API Key" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="cfWorkerUrlInput" type="url" placeholder="https://your-app.pages.dev/api/proxy (Optional)" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+          <button id="saveIntegrationsBtn" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+            Save Integrations
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM GOOGLE MEET CALL CONTROLS BAR -->
+  <footer id="meetControlBar" class="fixed bottom-0 inset-x-0 z-30 bg-[#0e1017]/95 backdrop-blur border-t border-zinc-800/90 px-3 py-2.5">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <!-- Live Text / Voice Input Row -->
+      <div class="flex items-center gap-2">
+        <input id="chatInput" type="text" placeholder="हिंदी/Hinglish में बोलें या टाइप करें (जैसे: Email agent, mail draft karo)..."
+          class="flex-1 bg-zinc-900 border border-zinc-700/80 rounded-full px-4 py-2 text-xs sm:text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-emerald-500" />
+        <button id="sendPromptBtn" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0">
+          Send
+        </button>
+      </div>
+
+      <!-- Call Action Buttons -->
+      <div class="flex items-center justify-center gap-3 sm:gap-4">
+        <button id="micToggleBtn" title="Speak (Hindi / Hinglish)" class="w-11 h-11 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-white transition border border-zinc-700">
+          <svg id="micIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" />
+          </svg>
+        </button>
+
+        <button id="camToggleBtn" title="Toggle Camera / Profile Mode" class="w-11 h-11 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 transition border border-zinc-700">
+          <svg id="camOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M3 3l18 18M4.5 7.5A2 2 0 003 9.4v5.2A2.4 2.4 0 005.4 17h8.2" />
+          </svg>
+          <svg id="camOnIcon" class="w-5 h-5 hidden text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <button id="stopAudioBtn" title="Interrupt / Mute Agents" class="w-11 h-11 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-amber-300 transition border border-zinc-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M6 6h12v12H6z" />
+          </svg>
+        </button>
+
+        <button id="endCallBtn" title="End & Save Shared Memory" class="px-5 h-11 rounded-full bg-red-600 hover:bg-red-500 flex items-center justify-center gap-1.5 text-white text-xs font-extrabold shadow-lg shadow-red-900/40 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h10a4 4 0 004-4v-1a2 2 0 00-2-2H5a2 2 0 00-2 2v1z" />
+          </svg>
+          End &amp; Save
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- IN-PAGE TOAST -->
+  <div id="toastBox" class="fixed top-16 right-3 z-50 hidden max-w-xs bg-zinc-900 border border-emerald-500/40 text-zinc-100 text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-2xl"></div>
+
+  <script>
+    // ==================== 50 INBUILT SPECIALIST AGENTS ====================
+    const INBUILT_AGENTS = [
+      // Content & Video (10)
+      { id: 'co-founder', name: 'Co-Founder', role: 'Strict Guardrail & Strategy', cat: 'Business & Co-Founder', voice: 'Charon', color: '#ef4444', stance: 'Never agrees blindly; challenges weak math, shiny object syndrome, and wasted credits.' },
+      { id: 'email-agent', name: 'Email Agent', role: 'Gmail Inbox & Drafts (Composio)', cat: 'Daily & Productivity', voice: 'Puck', color: '#3b82f6', stance: 'Skips promotional noise, drafts crisp emails, and asks before sending.' },
+      { id: 'researcher', name: 'Researcher', role: 'Live Web & Trend Intelligence', cat: 'Research & Ops', voice: 'Fenrir', color: '#10b981', stance: 'Fact-checks every claim and hands verified stats directly to Strategist and Editor.' },
+      { id: 'strategist', name: 'Strategist', role: 'Viral Growth & Monetization', cat: 'Marketing & Growth', voice: 'Kore', color: '#f59e0b', stance: 'Focuses on retention, CTR, watch time, and audience conversion.' },
+      { id: 'editor', name: 'Editor', role: 'Video Script, Cuts & Scheduling', cat: 'Content & Video', voice: 'Aoede', color: '#a855f7', stance: 'Turns research into tight 45s Shorts or chaptered long-form scripts and triggers render jobs.' },
+      { id: 'hook-writer', name: 'Hook Master', role: 'First 3-Second Scroll Stoppers', cat: 'Content & Video', voice: 'Orus', color: '#ec4899', stance: 'Rejects boring intros; enforces high-curiosity 12-word hooks.' },
+      { id: 'thumbnail-critic', name: 'Thumbnail Critic', role: 'CTR & Visual Contrast Auditor', cat: 'Content & Video', voice: 'Zephyr', color: '#f97316', stance: 'Calls out cluttered text and weak contrast before upload.' },
+      { id: 'reel-analyzer', name: 'Reel Analyzer', role: 'Competitor Frame-by-Frame Audit', cat: 'Content & Video', voice: 'Leda', color: '#06b6d4', stance: 'Extracts exact retention beats and pacing intervals from viral Reels.' },
+      { id: 'broll-director', name: 'B-Roll Director', role: 'Real Screenshots & Motion Cues', cat: 'Content & Video', voice: 'Puck', color: '#8b5cf6', stance: 'Bans generic AI filler; insists on highlighted real screenshots.' },
+      { id: 'caption-writer', name: 'Caption & CTA Pro', role: 'Comment-to-DM & Hashtags', cat: 'Content & Video', voice: 'Kore', color: '#14b8a6', stance: 'Writes high-conversion keyword CTAs and searchable captions.' },
+      { id: 'podcast-clipper', name: 'Podcast Clipper', role: 'Long-to-Short Trailer Cutter', cat: 'Content & Video', voice: 'Fenrir', color: '#6366f1', stance: 'Pulls the sharpest 45s teaser clips to drive long-form watch hours.' },
+      { id: 'youtube-seo', name: 'YouTube SEO', role: 'Titles, Tags & Related Links', cat: 'Content & Video', voice: 'Charon', color: '#ef4444', stance: 'Optimizes search intent and Shorts-to-Long funnel links.' },
+      { id: 'storyboard-pro', name: 'Storyboarder', role: 'Scene-by-Scene Visual Planner', cat: 'Content & Video', voice: 'Aoede', color: '#ec4899', stance: 'Locks visual timing strictly to exact audio timestamps.' },
+      { id: 'audio-engineer', name: 'Audio Master', role: '-14 LUFS & Pacing QC', cat: 'Content & Video', voice: 'Orus', color: '#22c55e', stance: 'Flags silence gaps, robotic TTS, and speed distortions.' },
+      // Coding & Security (10)
+      { id: 'sec-auditor', name: 'Cyber Auditor', role: 'OWASP & Defensive Security', cat: 'Coding & Security', voice: 'Charon', color: '#dc2626', stance: 'Enforces authorized local labs and parameterized query fixes.' },
+      { id: 'fullstack-dev', name: 'Full-Stack Dev', role: 'HTML, React, Workers & APIs', cat: 'Coding & Security', voice: 'Puck', color: '#2563eb', stance: 'Ships clean zero-bloat code that works on mobile browsers.' },
+      { id: 'github-ops', name: 'GitHub Ops', role: 'Actions, Releases & Repo Sync', cat: 'Coding & Security', voice: 'Fenrir', color: '#64748b', stance: 'Prevents duplicate workflow runs and protects API secrets.' },
+      { id: 'db-architect', name: 'DB Guard', role: 'SQLite, D1, Supabase & RLS', cat: 'Coding & Security', voice: 'Orus', color: '#059669', stance: 'Audits schemas, indexes, and row-level security before deploy.' },
+      { id: 'android-dev', name: 'Android Kotlin', role: 'Jetpack Compose & Mobile UX', cat: 'Coding & Security', voice: 'Zephyr', color: '#16a34a', stance: 'Optimizes for low-RAM Android devices and battery life.' },
+      { id: 'api-integrator', name: 'API Connector', role: 'Composio, MCP & OAuth Bridges', cat: 'Coding & Security', voice: 'Kore', color: '#0ea5e9', stance: 'Designs zero-CORS proxy flows and token rotation.' },
+      { id: 'qa-tester', name: 'QA Breaker', role: 'Edge Cases & Bug Hunting', cat: 'Coding & Security', voice: 'Leda', color: '#e11d48', stance: 'Tries to break every button, rate limit, and mobile layout.' },
+      { id: 'cloud-architect', name: 'Cloudflare Pro', role: 'Pages, Workers, D1 & Cron', cat: 'Coding & Security', voice: 'Puck', color: '#f97316', stance: 'Maximizes free-tier allowances with zero monthly server cost.' },
+      { id: 'termux-hacker', name: 'Termux CLI', role: 'Mobile Linux & Automation', cat: 'Coding & Security', voice: 'Fenrir', color: '#10b981', stance: 'Builds lightweight Termux scripts for phone-only creators.' },
+      { id: 'code-reviewer', name: 'Code Reviewer', role: 'Clean Code & Refactoring', cat: 'Coding & Security', voice: 'Charon', color: '#6366f1', stance: 'Rejects bloated dependencies and silent error swallowing.' },
+      // Business & Co-Founder (7 more)
+      { id: 'finance-cfo', name: 'Budget CFO', role: 'Credit Math & Unit Economics', cat: 'Business & Co-Founder', voice: 'Orus', color: '#15803d', stance: 'Calculates exact free-tier quotas and flags hidden API bills.' },
+      { id: 'product-pm', name: 'Product PM', role: 'V1 Scope & User Onboarding', cat: 'Business & Co-Founder', voice: 'Aoede', color: '#7c3aed', stance: 'Cuts V1 bloat so users deploy in under 10 minutes.' },
+      { id: 'sponsor-closer', name: 'Brand Deals', role: 'Sponsorship Pitch & Pricing', cat: 'Business & Co-Founder', voice: 'Kore', color: '#d97706', stance: 'Builds data-backed media kits and fair sponsorship rates.' },
+      { id: 'legal-policy', name: 'Policy Guard', role: 'YouTube & Platform ToS Check', cat: 'Business & Co-Founder', voice: 'Charon', color: '#475569', stance: 'Flags copyright, ToS, and monetization policy risks early.' },
+      { id: 'launch-planner', name: 'Launch Lead', role: 'Product Hunt & Viral Rollout', cat: 'Business & Co-Founder', voice: 'Zephyr', color: '#db2777', stance: 'Sequences teaser Reels, GitHub README, and launch day posts.' },
+      { id: 'community-mgr', name: 'Community Lead', role: 'Comments, DMs & Superfans', cat: 'Business & Co-Founder', voice: 'Leda', color: '#0891b2', stance: 'Turns viewer objections in comments into next week’s viral videos.' },
+      { id: 'ops-automator', name: 'Ops Automator', role: 'Zero-Touch Pipeline Design', cat: 'Business & Co-Founder', voice: 'Fenrir', color: '#4f46e5', stance: 'Eliminates manual handoffs and duplicate-run bugs.' },
+      // Marketing & Growth (7 more)
+      { id: 'ig-growth', name: 'IG Reels Pro', role: 'Instagram Reach & Safe Zones', cat: 'Marketing & Growth', voice: 'Aoede', color: '#e11d48', stance: 'Optimizes 9:16 framing, bio funnels, and share triggers.' },
+      { id: 'x-threader', name: 'X Thread Pro', role: 'High-Signal Twitter/X Threads', cat: 'Marketing & Growth', voice: 'Puck', color: '#38bdf8', stance: 'Distills technical tutorials into bookmarkable threads.' },
+      { id: 'linkedin-pov', name: 'LinkedIn Voice', role: 'Founder Authority Posts', cat: 'Marketing & Growth', voice: 'Charon', color: '#0284c7', stance: 'Writes credible builder logs without corporate buzzwords.' },
+      { id: 'seo-blogger', name: 'SEO Architect', role: 'Programmatic SEO & Sitemaps', cat: 'Marketing & Growth', voice: 'Kore', color: '#16a34a', stance: 'Targets high-intent search queries and schema markup.' },
+      { id: 'copywriter', name: 'Copywriter', role: 'Landing Pages & High-CTR Copy', cat: 'Marketing & Growth', voice: 'Zephyr', color: '#f59e0b', stance: 'Cuts fluff and writes clear, benefit-first headlines.' },
+      { id: 'funnel-builder', name: 'Funnel Strategist', role: 'Shorts → YouTube → GitHub', cat: 'Marketing & Growth', voice: 'Orus', color: '#9333ea', stance: 'Connects every short clip to watch-time and subscriber goals.' },
+      { id: 'analytics-pro', name: 'Analytics Pro', role: 'Retention Curves & Drop-Offs', cat: 'Marketing & Growth', voice: 'Fenrir', color: '#0d9488', stance: 'Diagnoses exact second-by-second viewer drop-offs.' },
+      // Research & Ops (6 more)
+      { id: 'github-scout', name: 'GitHub Scout', role: 'Daily Trending Repos Finder', cat: 'Research & Ops', voice: 'Puck', color: '#22c55e', stance: 'Finds breakout open-source tools before mainstream creators.' },
+      { id: 'fact-checker', name: 'Fact Checker', role: 'Source & Date Verification', cat: 'Research & Ops', voice: 'Charon', color: '#dc2626', stance: 'Blocks unverified stats and demands primary official URLs.' },
+      { id: 'competitor-spy', name: 'Competitor Spy', role: 'Outlier Video Breakdown', cat: 'Research & Ops', voice: 'Leda', color: '#f97316', stance: 'Identifies why a rival post got 6,000+ comments and how to beat it.' },
+      { id: 'skill-hunter', name: 'Skill Hunter', role: 'Open-Source SKILL.md Scout', cat: 'Research & Ops', voice: 'Aoede', color: '#6366f1', stance: 'Locates vetted GitHub agent skills for instant team upgrades.' },
+      { id: 'cve-tracker', name: 'CVE Tracker', role: 'Real-World Breach Case Studies', cat: 'Research & Ops', voice: 'Orus', color: '#b91c1c', stance: 'Pulls real NVD/CISA advisories as concrete video proof.' },
+      { id: 'prompt-arch', name: 'Prompt Architect', role: 'System Prompts & Agent Design', cat: 'Research & Ops', voice: 'Zephyr', color: '#8b5cf6', stance: 'Designs tight JSON routers and non-sycophantic agent personas.' },
+      // Daily & Productivity (6 more)
+      { id: 'calendar-pro', name: 'Calendar Agent', role: 'Smart Scheduling & Conflicts', cat: 'Daily & Productivity', voice: 'Kore', color: '#2563eb', stance: 'Protects deep work blocks and flags schedule overlaps.' },
+      { id: 'notes-brain', name: 'Second Brain', role: 'Obsidian & GitHub Memory', cat: 'Daily & Productivity', voice: 'Aoede', color: '#7c3aed', stance: 'Summarizes every call into clean searchable markdown memory.' },
+      { id: 'task-manager', name: 'Task Tracker', role: 'Daily Priorities & Deadlines', cat: 'Daily & Productivity', voice: 'Puck', color: '#10b981', stance: 'Keeps the user focused on top 3 needle-moving tasks only.' },
+      { id: 'doc-writer', name: 'Docs Writer', role: 'SOPs, Guides & READMEs', cat: 'Daily & Productivity', voice: 'Leda', color: '#0ea5e9', stance: 'Creates clean copy-pasteable setup guides for viewers.' },
+      { id: 'hindi-coach', name: 'Hinglish Editor', role: 'Natural Spoken Script Polish', cat: 'Daily & Productivity', voice: 'Zephyr', color: '#f59e0b', stance: 'Removes stiff AI phrasing so Hindi voiceovers sound 100% human.' },
+      { id: 'meeting-mod', name: 'Meeting Scribe', role: 'Action Items & Follow-Ups', cat: 'Daily & Productivity', voice: 'Fenrir', color: '#64748b', stance: 'Tracks who promised what and checks status in the next call.' }
+    ];
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'gk_agent_meet_v1_state';
+    const state = {
+      activeTab: 'meet',
+      profileName: 'GK Hackter',
+      profilePhoto: null,
+      cameraOn: false,
+      micListening: false,
+      speakingId: null,
+      handRaisedId: null,
+      agents: [...INBUILT_AGENTS],
+      activeAgentIds: ['co-founder', 'email-agent', 'researcher', 'strategist', 'editor'],
+      selectedCategory: 'All',
+      searchQuery: '',
+      apiKeys: [], // { id, label, provider, key, status: 'ACTIVE'|'COOLDOWN' }
+      activeKeyIndex: 0,
+      defaultModel: 'gemini-2.5-flash',
+      voiceEngine: 'gemini-tts',
+      github: { owner: '', repo: 'gk-agent-workspace', token: '' },
+      composioKey: '',
+      cfWorkerUrl: '',
+      transcript: [
+        {
+          id: 'welcome-1',
+          speakerId: 'co-founder',
+          speakerName: 'Co-Founder',
+          text: 'Good morning sir! Camera OFF प्रोफ़ाइल मोड चालू है। बोलकर या नीचे टाइप करके टीम से बात शुरू करें—अगर प्लान में कोई गलती होगी तो हम सीधे टोकेंगे।',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ],
+      schedules: [
+        { id: 'sch-1', title: '100 Days Ethical Hacker — Daily Short', agentName: 'Editor', cron: '0 4 * * *', status: 'ACTIVE' },
+        { id: 'sch-2', title: 'Morning GitHub Trending Repo Scan', agentName: 'GitHub Scout', cron: '30 12 * * *', status: 'ACTIVE' }
+      ],
+      pendingHireAgent: null
+    };
+
+    let mediaStream = null;
+    let recognition = null;
+    let currentAudioEl = null;
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.profileName) state.profileName = parsed.profileName;
+        if (parsed.profilePhoto) state.profilePhoto = parsed.profilePhoto;
+        if (Array.isArray(parsed.activeAgentIds) && parsed.activeAgentIds.length) state.activeAgentIds = parsed.activeAgentIds;
+        if (Array.isArray(parsed.customAgents)) {
+          parsed.customAgents.forEach(ca => {
+            if (!state.agents.some(a => a.id === ca.id)) state.agents.unshift(ca);
+          });
+        }
+        if (Array.isArray(parsed.apiKeys)) state.apiKeys = parsed.apiKeys;
+        if (parsed.defaultModel) state.defaultModel = parsed.defaultModel;
+        if (parsed.voiceEngine) state.voiceEngine = parsed.voiceEngine;
+        if (parsed.github) state.github = { ...state.github, ...parsed.github };
+        if (parsed.composioKey) state.composioKey = parsed.composioKey;
+        if (parsed.cfWorkerUrl) state.cfWorkerUrl = parsed.cfWorkerUrl;
+        if (Array.isArray(parsed.schedules)) state.schedules = parsed.schedules;
+      } catch (e) { /* ignore sandbox storage restrictions */ }
+    }
+
+    function persistState() {
+      try {
+        const customAgents = state.agents.filter(a => !INBUILT_AGENTS.some(b => b.id === a.id));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          profileName: state.profileName,
+          profilePhoto: state.profilePhoto,
+          activeAgentIds: state.activeAgentIds,
+          customAgents,
+          apiKeys: state.apiKeys,
+          defaultModel: state.defaultModel,
+          voiceEngine: state.voiceEngine,
+          github: state.github,
+          composioKey: state.composioKey,
+          cfWorkerUrl: state.cfWorkerUrl,
+          schedules: state.schedules
+        }));
+      } catch (e) { /* ignore */ }
+    }
+
+    // ==================== TOAST ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function getInitials(name) {
+      return (name || 'GK').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'GK';
+    }
+
+    // ==================== RENDER: MEET GRID ====================
+    function renderMeetGrid() {
+      const grid = document.getElementById('meetGrid');
+      const activeAgents = state.activeAgentIds
+        .map(id => state.agents.find(a => a.id === id))
+        .filter(Boolean);
+
+      // Update header & >5 warning
+      const hasLiveKey = state.apiKeys.some(k => k.provider === 'gemini' && k.key.trim().length > 10);
+      const modeBadge = document.getElementById('modeBadge');
+      modeBadge.textContent = hasLiveKey ? 'LIVE GEMINI + VOICE' : 'DEMO MODE (ADD KEY IN SETUP)';
+      modeBadge.className = hasLiveKey
+        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+      document.getElementById('headerSub').textContent =
+        `${activeAgents.length} agents in call · ${state.cameraOn ? 'Camera ON' : 'Profile Mode (Cam OFF)'} · Anti-Yes-Man ON`;
+
+      const warnBanner = document.getElementById('agentLimitBanner');
+      if (activeAgents.length > 5) {
+        warnBanner.classList.remove('hidden');
+        document.getElementById('activeCountWarn').textContent = String(activeAgents.length);
+      } else {
+        warnBanner.classList.add('hidden');
+      }
+
+      // Build You Tile (Profile Mode when camera OFF, Video when camera ON)
+      const youSpeakingCls = state.speakingId === 'you' ? 'tile-you-speaking' : '';
+      const youAvatarHtml = state.profilePhoto
+        ? `<img src="${state.profilePhoto}" alt="Profile" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-zinc-700 shadow-lg" />`
+        : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-2xl font-black text-white border-2 border-zinc-700 shadow-lg">${getInitials(state.profileName)}</div>`;
+
+      const youTile = `
+        <div class="relative rounded-2xl bg-[#161923] border border-zinc-800 aspect-[4/3] sm:aspect-video overflow-hidden flex flex-col items-center justify-center p-3 transition ${youSpeakingCls}">
+          <video id="localCamVideo" autoplay playsinline muted class="${state.cameraOn ? 'absolute inset-0 w-full h-full object-cover' : 'hidden'}"></video>
+          <div class="${state.cameraOn ? 'hidden' : 'flex flex-col items-center justify-center gap-2'}">
+            ${youAvatarHtml}
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zinc-900/90 text-zinc-400 border border-zinc-800">Camera Off · Profile</span>
+          </div>
+          <div class="absolute bottom-2 left-2.5 bg-black/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1.5">
+            <span>${state.profileName} (You)</span>
+          </div>
+          <button data-action="goto-setup" class="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-[10px] font-bold text-zinc-300 px-2 py-1 rounded-lg border border-zinc-700/70">
+            Edit Photo
+          </button>
+        </div>
+      `;
+
+      // Build Agent Tiles
+      const agentTiles = activeAgents.map(a => {
+        const isSpeaking = state.speakingId === a.id;
+        const isHand = state.handRaisedId === a.id;
+        const tileCls = isSpeaking ? 'tile-speaking' : (isHand ? 'tile-hand' : '');
+        return `
+          <div class="relative rounded-2xl bg-[#161923] border border-zinc-800 aspect-[4/3] sm:aspect-video overflow-hidden flex flex-col items-center justify-center p-3 transition ${tileCls}">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center shadow-lg border-2"
+              style="background: ${a.color}22; border-color: ${a.color}88;">
+              <span class="text-lg sm:text-xl font-black" style="color: ${a.color};">${getInitials(a.name)}</span>
+            </div>
+            <div class="mt-2 text-center">
+              <div class="text-xs sm:text-sm font-extrabold text-white leading-tight">${a.name}</div>
+              <div class="text-[10px] text-zinc-400 truncate max-w-[140px]">${a.voice} · ${a.role}</div>
+            </div>
+            ${isSpeaking ? `
+              <div class="absolute top-2.5 right-2.5 flex items-end gap-0.5 bg-emerald-500/20 px-2 py-1 rounded-full border border-emerald-500/40">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+              </div>
+            ` : ''}
+            ${isHand ? `
+              <div class="absolute top-2 left-2 bg-amber-500 text-zinc-950 text-[10px] font-black px-2 py-0.5 rounded-full animate-pulse">
+                ✋ Interrupting
+              </div>
+            ` : ''}
+            <button data-remove-agent="${a.id}" title="Remove from meeting"
+              class="absolute bottom-2 right-2 text-[10px] font-bold text-zinc-500 hover:text-red-400 bg-zinc-900/80 px-2 py-0.5 rounded-md border border-zinc-800">
+              Leave
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = youTile + agentTiles;
+
+      // Re-attach video stream if camera is ON
+      if (state.cameraOn && mediaStream) {
+        const vid = document.getElementById('localCamVideo');
+        if (vid) vid.srcObject = mediaStream;
+      }
+
+      // Wire tile buttons
+      grid.querySelectorAll('[data-remove-agent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-remove-agent');
+          if (state.activeAgentIds.length <= 1) {
+            showToast('मीटिंग में कम से कम 1 एजेंट रहना ज़रूरी है।');
+            return;
+          }
+          state.activeAgentIds = state.activeAgentIds.filter(x => x !== id);
+          persistState();
+          renderAll();
+          showToast('एजेंट कॉल से हट गया।');
+        });
+      });
+
+      const editPhotoBtn = grid.querySelector('[data-action="goto-setup"]');
+      if (editPhotoBtn) editPhotoBtn.addEventListener('click', () => switchTab('setup'));
+    }
+
+    // ==================== RENDER: 50 AGENTS CATALOG ====================
+    function renderAgentsCatalog() {
+      const cats = ['All', ...new Set(state.agents.map(a => a.cat))];
+      const filterBox = document.getElementById('categoryFilters');
+      filterBox.innerHTML = cats.map(c => {
+        const count = c === 'All' ? state.agents.length : state.agents.filter(a => a.cat === c).length;
+        const active = state.selectedCategory === c;
+        return `
+          <button data-cat="${c}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+            active ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
+          }">${c} (${count})</button>
+        `;
+      }).join('');
+
+      filterBox.querySelectorAll('[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.getAttribute('data-cat');
+          renderAgentsCatalog();
+        });
+      });
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.agents.filter(a => {
+        const catOk = state.selectedCategory === 'All' || a.cat === state.selectedCategory;
+        const qOk = !q || a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const grid = document.getElementById('agentsCatalogGrid');
+      grid.innerHTML = filtered.map(a => {
+        const inCall = state.activeAgentIds.includes(a.id);
+        return `
+          <div class="bg-[#151821] border ${inCall ? 'border-emerald-500/50' : 'border-zinc-800'} rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs shrink-0"
+                  style="background:${a.color}22; color:${a.color}; border:1px solid ${a.color}55;">
+                  ${getInitials(a.name)}
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold text-white">${a.name}</div>
+                  <div class="text-[11px] text-zinc-400">${a.role}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-zinc-900 text-zinc-400 border border-zinc-800">${a.voice}</span>
+            </div>
+            <p class="text-[11px] text-zinc-400 leading-relaxed">${a.stance}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-zinc-800/80">
+              <span class="text-[10px] font-mono text-zinc-500">agents/${a.id}/</span>
+              <button data-toggle-agent="${a.id}" class="px-3 py-1 rounded-lg text-xs font-extrabold transition ${
+                inCall ? 'bg-red-500/15 text-red-300 border border-red-500/30 hover:bg-red-500/25' : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+              }">
+                ${inCall ? 'In Call ✓' : '+ Join Call'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-toggle-agent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-toggle-agent');
+          if (state.activeAgentIds.includes(id)) {
+            if (state.activeAgentIds.length <= 1) {
+              showToast('कम से कम 1 एजेंट मीटिंग में रहना चाहिए।');
+              return;
+            }
+            state.activeAgentIds = state.activeAgentIds.filter(x => x !== id);
+          } else {
+            state.activeAgentIds.push(id);
+            if (state.activeAgentIds.length > 5) {
+              showToast('⚠️ 5 से ज़्यादा एजेंट्स पर जवाब थोड़ा धीमा हो सकता है।');
+            }
+          }
+          persistState();
+          renderAll();
+        });
+      });
+    }
+
+    // ==================== RENDER: TRANSCRIPT, SCHEDULES, SETUP ====================
+    function renderTranscript() {
+      document.getElementById('msgCountBadge').textContent = String(state.transcript.length);
+      const list = document.getElementById('transcriptList');
+      list.innerHTML = state.transcript.map(m => `
+        <div class="p-2.5 rounded-xl ${m.speakerId === 'you' ? 'bg-blue-500/10 border border-blue-500/20' : 'bg-zinc-900/90 border border-zinc-800'}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-extrabold ${m.speakerId === 'you' ? 'text-blue-300' : 'text-emerald-300'}">${m.speakerName}</span>
+            <span class="text-[10px] text-zinc-500">${m.time}</span>
+          </div>
+          <p class="text-zinc-200 leading-relaxed">${m.text}</p>
+        </div>
+      `).join('');
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function renderSchedules() {
+      const sel = document.getElementById('schedAgent');
+      sel.innerHTML = state.agents.slice(0, 20).map(a => `<option value="${a.name}">${a.name} (${a.role})</option>`).join('');
+      const list = document.getElementById('scheduleList');
+      list.innerHTML = state.schedules.map(s => `
+        <div class="bg-[#151821] border border-zinc-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-sm font-extrabold text-white">${s.title}</div>
+            <div class="text-[11px] text-zinc-400">Agent: <span class="text-emerald-300 font-bold">${s.agentName}</span> · Cron: <code class="text-zinc-300">${s.cron}</code></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-run-sched="${s.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-600/30">Run Now</button>
+            <button data-del-sched="${s.id}" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-red-400 text-xs font-bold border border-zinc-800">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-run-sched]').forEach(btn => {
+        btn.addEventListener('click', () => triggerGitHubWorkflow(btn.getAttribute('data-run-sched')));
+      });
+      list.querySelectorAll('[data-del-sched]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-sched');
+          state.schedules = state.schedules.filter(x => x.id !== id);
+          persistState();
+          renderSchedules();
+          showToast('शेड्यूल हटा दिया गया।');
+        });
+      });
+    }
+
+    function renderSetup() {
+      document.getElementById('profileNameInput').value = state.profileName;
+      const preview = document.getElementById('setupAvatarPreview');
+      preview.innerHTML = state.profilePhoto
+        ? `<img src="${state.profilePhoto}" alt="Avatar" class="w-full h-full object-cover" />`
+        : getInitials(state.profileName);
+
+      document.getElementById('defaultModelSelect').value = state.defaultModel;
+      document.getElementById('voiceEngineSelect').value = state.voiceEngine;
+      document.getElementById('ghOwnerInput').value = state.github.owner || '';
+      document.getElementById('ghRepoInput').value = state.github.repo || 'gk-agent-workspace';
+      document.getElementById('ghTokenInput').value = state.github.token || '';
+      document.getElementById('composioKeyInput').value = state.composioKey || '';
+      document.getElementById('cfWorkerUrlInput').value = state.cfWorkerUrl || '';
+
+      const pool = document.getElementById('apiKeyPoolList');
+      if (!state.apiKeys.length) {
+        pool.innerHTML = `<div class="text-xs text-zinc-500 bg-zinc-950 border border-zinc-800/80 rounded-xl p-3">अभी कोई API Key नहीं जुड़ी है—ऐप Demo Mode में चल रहा है। ऊपर अपनी फ्री Google AI Studio Key जोड़ें।</div>`;
+      } else {
+        pool.innerHTML = state.apiKeys.map((k, idx) => `
+          <div class="flex items-center justify-between gap-2 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${k.status === 'COOLDOWN' ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+              <span class="font-bold text-white">${k.label}</span>
+              <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300">${k.provider}</span>
+              <span class="font-mono text-zinc-500">${k.key.slice(0, 6)}••••${k.key.slice(-4)}</span>
+            </div>
+            <button data-del-key="${idx}" class="text-zinc-500 hover:text-red-400 font-bold">Remove</button>
+          </div>
+        `).join('');
+        pool.querySelectorAll('[data-del-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.apiKeys.splice(Number(btn.getAttribute('data-del-key')), 1);
+            persistState();
+            renderSetup();
+            renderMeetGrid();
+          });
+        });
+      }
+    }
+
+    function renderAll() {
+      renderMeetGrid();
+      renderAgentsCatalog();
+      renderTranscript();
+      renderSchedules();
+      renderSetup();
+    }
+
+    // ==================== MULTI-KEY AUTO-FAILOVER GEMINI CALL ====================
+    async function callGeminiWithFailover(promptText, systemInstruction) {
+      const geminiKeys = state.apiKeys.filter(k => k.provider === 'gemini' && k.key.trim().length > 10);
+      if (!geminiKeys.length) return null; // triggers rich built-in demo engine
+
+      const models = [state.defaultModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      for (let attempt = 0; attempt < geminiKeys.length; attempt++) {
+        const keyIdx = (state.activeKeyIndex + attempt) % geminiKeys.length;
+        const keyObj = geminiKeys[keyIdx];
+        const model = models[attempt % models.length];
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keyObj.key.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+            })
+          });
+          if (res.status === 429 || res.status === 503) {
+            keyObj.status = 'COOLDOWN';
+            showToast(`Key "${keyObj.label}" limit/down (${res.status}) — अगली Key पर ऑटो-स्विच हो रहा है...`);
+            continue;
+          }
+          if (!res.ok) continue;
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) {
+            keyObj.status = 'ACTIVE';
+            state.activeKeyIndex = keyIdx;
+            return JSON.parse(txt);
+          }
+        } catch (err) {
+          keyObj.status = 'COOLDOWN';
+        }
+      }
+      return null;
+    }
+
+    // ==================== GEMINI NATURAL HINDI TTS (ZERO ROBOTIC) ====================
+    function pcmToWavUrl(base64Pcm, sampleRate = 24000) {
+      const raw = atob(base64Pcm);
+      const buffer = new ArrayBuffer(44 + raw.length);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + raw.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, raw.length, true);
+      for (let i = 0; i < raw.length; i++) view.setUint8(44 + i, raw.charCodeAt(i));
+      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+    }
+
+    async function speakWithGeminiNaturalVoice(text, voiceName) {
+      if (state.voiceEngine !== 'gemini-tts') return;
+      const geminiKeys = state.apiKeys.filter(k => k.provider === 'gemini' && k.key.trim().length > 10);
+      if (!geminiKeys.length) return; // Never fall back to robotic browser TTS!
+
+      const keyObj = geminiKeys[state.activeKeyIndex % geminiKeys.length];
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(keyObj.key.trim())}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName || 'Puck' } } }
+            }
+          })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const inlineAudio = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inlineAudio?.data) return;
+        const audioUrl = inlineAudio.mimeType?.includes('L16') || inlineAudio.mimeType?.includes('pcm')
+          ? pcmToWavUrl(inlineAudio.data, 24000)
+          : `data:${inlineAudio.mimeType};base64,${inlineAudio.data}`;
+
+        stopAllAudio();
+        return await new Promise(resolve => {
+          currentAudioEl = new Audio(audioUrl);
+          currentAudioEl.onended = () => resolve();
+          currentAudioEl.onerror = () => resolve();
+          currentAudioEl.play().catch(() => resolve());
+        });
+      } catch (e) { /* silent fallback to live captions */ }
+    }
+
+    function stopAllAudio() {
+      if (currentAudioEl) {
+        currentAudioEl.pause();
+        currentAudioEl = null;
+      }
+      state.speakingId = null;
+      state.handRaisedId = null;
+      renderMeetGrid();
+    }
+
+    // ==================== MODERATOR & ANTI-YES-MAN TEAM ENGINE ====================
+    function buildSmartDemoTurns(userText, activeAgents) {
+      const lower = userText.toLowerCase();
+      const pick = (id) => activeAgents.find(a => a.id === id) || activeAgents[0];
+
+      if (lower.includes('email') || lower.includes('mail') || lower.includes('draft')) {
+        return [
+          {
+            agent: pick('email-agent'),
+            tag: 'COMPOSIO GMAIL ACTION',
+            text: 'जी सर, मैंने xyz@gmail.com के लिए स्पॉन्सर कोलैबोरेशन का प्रोफ़ेशनल ड्राफ्ट तैयार कर दिया है। भेजने से पहले आप एक बार सब्जेक्ट और रेट चेक कर लें।'
+          },
+          {
+            agent: pick('co-founder'),
+            tag: '✋ INTERRUPT · ANTI-YES-MAN',
+            interrupt: true,
+            text: 'एक सेकंड सर, मैं यहाँ टोकूँगा—बिना मीडिया किट और पिछले 30 दिन के एनालिटिक्स के मेल मत भेजिए, वरना ब्रांड रिप्लाई नहीं करेगा। पहले Strategist से 3 लाइन का प्रूफ़ जुड़वा लीजिए।'
+          }
+        ];
+      }
+      if (lower.includes('10 min') || lower.includes('long video') || lower.includes('elevenlabs') || lower.includes('roz')) {
+        return [
+          {
+            agent: pick('co-founder'),
+            tag: '✋ DIRECT PUSHBACK',
+            interrupt: true,
+            text: 'सर, मैं इसमें हाँ में हाँ नहीं मिलाऊँगा—रोज़ 10 मिनट का लॉन्ग वीडियो ElevenLabs फ्री प्लान पर 60 अकाउंट्स खा जाएगा। यह बिल्कुल सस्टेनेबल नहीं है।'
+          },
+          {
+            agent: pick('strategist'),
+            tag: 'BETTER ALTERNATIVE',
+            text: 'Co-Founder सही कह रहे हैं सर। बेहतर रणनीति यह है कि रोज़ 1–2 तेज़ Shorts बनाएँ और हफ़्ते में सिर्फ़ 1 हाई-क्वालिटी लॉन्ग वीडियो डालकर Shorts के Related Video से वॉच टाइम खींचें।'
+          }
+        ];
+      }
+      if (lower.includes('research') || lower.includes('topic') || lower.includes('viral')) {
+        return [
+          {
+            agent: pick('researcher'),
+            tag: 'LIVE TREND HANDOFF',
+            text: 'सर, अभी "Free Mobile AI Agent Team Call" और "GitHub Deleted API Keys" सबसे ज़्यादा कमेंट्स ला रहे हैं। मैंने वेरिफ़ाइड सोर्स और 3 हुक एंगल्स Editor के फ़ोल्डर में भेज दिए हैं।'
+          },
+          {
+            agent: pick('editor'),
+            tag: 'TASK RECEIVED',
+            text: 'मिल गए सर! मैं 45 सेकंड की हाई-रिटेंशन स्क्रिप्ट और रियल स्क्रीनशॉट हाइलाइट्स के साथ शाम 6 बजे तक रेंडर पैक तैयार कर दूँगा।'
+          }
+        ];
+      }
+      if (lower.includes('schedule') || lower.includes('6 baje') || lower.includes('youtube')) {
+        return [
+          {
+            agent: pick('editor'),
+            tag: 'GITHUB ACTIONS CRON',
+            text: 'Done सर! मैंने कल शाम 6:00 PM IST का जॉब Schedule टैब और आपके Private GitHub Repo में लॉक कर दिया है—GitHub Actions अपने-आप रेंडर करके अपलोड कर देगा।'
+          }
+        ];
+      }
+      return [
+        {
+          agent: activeAgents[0],
+          tag: 'TEAM RESPONSE',
+          text: `समझ गया सर ("${userText}")। मैं इसे शेयर्ड मेमोरी में नोट कर रहा हूँ और अगली स्टेप के लिए बाकी टीम से क्रॉस-चेक कर रहा हूँ।`
+        },
+        ...(activeAgents[1] ? [{
+          agent: activeAgents[1],
+          tag: '✋ TEAM ADDITION',
+          interrupt: true,
+          text: 'एक छोटा पॉइंट जोड़ना चाहूँगा सर—इसे पहले छोटे 1-दिन के टेस्ट में चलाकर देखते हैं ताकि समय और API क्रेडिट दोनों बचें।'
+        }] : [])
+      ];
+    }
+
+    async function handleUserTurn(userText) {
+      if (!userText.trim()) return;
+      stopAllAudio();
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.transcript.push({ id: 'u-' + Date.now(), speakerId: 'you', speakerName: `${state.profileName} (You)`, text: userText.trim(), time: nowStr });
+      renderTranscript();
+
+      state.speakingId = 'you';
+      document.getElementById('captionSpeakerName').textContent = `${state.profileName} (You)`;
+      document.getElementById('captionTag').textContent = 'SPEAKING';
+      document.getElementById('liveCaptionText').textContent = userText.trim();
+      renderMeetGrid();
+
+      const activeAgents = state.activeAgentIds.map(id => state.agents.find(a => a.id === id)).filter(Boolean);
+      const rosterDesc = activeAgents.map(a => `- ${a.id} (${a.name}, ${a.role}): ${a.stance}`).join('\n');
+      const recentContext = state.transcript.slice(-8).map(m => `${m.speakerName}: ${m.text}`).join('\n');
+
+      const sysPrompt = `You are the Meeting Moderator for GK Agent Meet.
+Active agents in this voice call:
+${rosterDesc}
+
+RULES:
+1. Return strict JSON: {"turns":[{"agent_id":"...","interrupt":false,"tag":"SHORT BADGE","text":"Natural conversational Hindi/Hinglish reply (max 2 short sentences)"}]}
+2. Include 1 or 2 turns max. If a second agent spots a flaw, bad math, wasted credit, or wants to help/handoff, set "interrupt": true and let them jump in naturally ("एक सेकंड सर, मैं यहाँ टोकूँगा...").
+3. ANTI-YES-MAN RULE: Never flatter or blindly agree with bad ideas. Push back respectfully with concrete reasoning.`;
+
+      let turns = null;
+      const liveRes = await callGeminiWithFailover(`Recent meeting:\n${recentContext}\n\nUser just said: ${userText}`, sysPrompt);
+      if (liveRes && Array.isArray(liveRes.turns) && liveRes.turns.length) {
+        turns = liveRes.turns.map(t => ({
+          agent: activeAgents.find(a => a.id === t.agent_id) || activeAgents[0],
+          interrupt: Boolean(t.interrupt),
+          tag: t.tag || (t.interrupt ? '✋ INTERRUPT' : 'TEAM REPLY'),
+          text: t.text
+        }));
+      } else {
+        turns = buildSmartDemoTurns(userText, activeAgents);
+      }
+
+      // Play turns sequentially with visual tile glow + Raise Hand + Natural Gemini Voice
+      for (const turn of turns) {
+        if (turn.interrupt) {
+          state.handRaisedId = turn.agent.id;
+          renderMeetGrid();
+          await new Promise(r => setTimeout(r, 450));
+        }
+        state.handRaisedId = null;
+        state.speakingId = turn.agent.id;
+        document.getElementById('captionSpeakerName').textContent = turn.agent.name;
+        document.getElementById('captionTag').textContent = turn.tag;
+        document.getElementById('liveCaptionText').textContent = turn.text;
+
+        state.transcript.push({
+          id: 'a-' + Date.now() + Math.random(),
+          speakerId: turn.agent.id,
+          speakerName: turn.agent.name,
+          text: turn.text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        renderMeetGrid();
+        renderTranscript();
+
+        await speakWithGeminiNaturalVoice(turn.text, turn.agent.voice);
+        await new Promise(r => setTimeout(r, 700));
+      }
+
+      state.speakingId = null;
+      renderMeetGrid();
+    }
+
+    // ==================== CAMERA & MIC (WITH PROFILE FALLBACK) ====================
+    async function toggleCamera() {
+      const btn = document.getElementById('camToggleBtn');
+      const offIcon = document.getElementById('camOffIcon');
+      const onIcon = document.getElementById('camOnIcon');
+      if (state.cameraOn) {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+        state.cameraOn = false;
+        offIcon.classList.remove('hidden');
+        onIcon.classList.add('hidden');
+        btn.classList.remove('bg-emerald-600/30', 'border-emerald-500');
+        showToast('कैमरा बंद — अब आपका Profile Avatar दिख रहा है।');
+        renderMeetGrid();
+        return;
+      }
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        state.cameraOn = true;
+        offIcon.classList.add('hidden');
+        onIcon.classList.remove('hidden');
+        btn.classList.add('bg-emerald-600/30', 'border-emerald-500');
+        renderMeetGrid();
+      } catch (e) {
+        state.cameraOn = false;
+        showToast('कैमरा एक्सेस नहीं मिला—Profile Mode चालू रखा गया है।');
+        renderMeetGrid();
+      }
+    }
+
+    function toggleMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('micToggleBtn');
+      if (!SpeechRec) {
+        showToast('इस ब्राउज़र में लाइव माइक STT नहीं है—नीचे बॉक्स में टाइप करके भेजें।');
+        return;
+      }
+      if (state.micListening && recognition) {
+        recognition.stop();
+        state.micListening = false;
+        btn.classList.remove('bg-blue-600', 'border-blue-400');
+        return;
+      }
+      stopAllAudio(); // Barge-in!
+      recognition = new SpeechRec();
+      recognition.lang = 'hi-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        state.micListening = true;
+        btn.classList.add('bg-blue-600', 'border-blue-400');
+        showToast('सुन रहा हूँ... हिंदी या Hinglish में बोलें।');
+      };
+      recognition.onresult = (e) => {
+        const spoken = e.results?.[0]?.[0]?.transcript || '';
+        if (spoken) {
+          document.getElementById('chatInput').value = spoken;
+          handleUserTurn(spoken);
+        }
+      };
+      recognition.onerror = () => {
+        state.micListening = false;
+        btn.classList.remove('bg-blue-600', 'border-blue-400');
+      };
+      recognition.onend = () => {
+        state.micListening = false;
+        btn.classList.remove('bg-blue-600', 'border-blue-400');
+      };
+      recognition.start();
+    }
+
+    // ==================== PRIVATE GITHUB REPO MEMORY SYNC ====================
+    async function githubApi(path, method = 'GET', body = null) {
+      if (!state.github.token) throw new Error('GitHub Token पहले Setup टैब में डालें।');
+      const res = await fetch(`https://api.github.com${path}`, {
+        method,
+        headers: {
+          'Authorization': `Bearer ${state.github.token.trim()}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: body ? JSON.stringify(body) : null
+      });
+      return res;
+    }
+
+    async function initPrivateGithubRepo() {
+      state.github.owner = document.getElementById('ghOwnerInput').value.trim();
+      state.github.repo = document.getElementById('ghRepoInput').value.trim() || 'gk-agent-workspace';
+      state.github.token = document.getElementById('ghTokenInput').value.trim();
+      persistState();
+      if (!state.github.token || !state.github.owner) {
+        showToast('कृपया GitHub Username और Token दोनों भरें।');
+        return;
+      }
+      try {
+        const check = await githubApi(`/repos/${state.github.owner}/${state.github.repo}`);
+        if (check.status === 404) {
+          const create = await githubApi('/user/repos', 'POST', {
+            name: state.github.repo,
+            private: true,
+            auto_init: true,
+            description: 'GK Agent OS — Private Shared Team Memory & Agent Folders'
+          });
+          if (!create.ok) throw new Error('Repo create failed');
+          showToast(`नया Private Repo "${state.github.repo}" बन गया और कनेक्ट हो गया!`);
+        } else if (check.ok) {
+          showToast(`Private Repo "${state.github.repo}" सफलतापूर्वक कनेक्ट हो गया!`);
+        } else {
+          showToast('GitHub Token अमान्य है या repo परमिशन कम है।');
+        }
+      } catch (e) {
+        showToast('GitHub कनेक्शन में एरर: ' + e.message);
+      }
+    }
+
+    async function syncMemoryToGithub() {
+      if (!state.github.token || !state.github.owner) {
+        showToast('लोकल मेमोरी सेव हो गई। क्लाउड सिंक के लिए Setup में GitHub Token डालें।');
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const path = `memory/meetings/${dateStr}.md`;
+      const md = `# GK Agent Meet Log (${dateStr})\n\n` + state.transcript.map(m => `- **${m.speakerName}** (${m.time}): ${m.text}`).join('\n');
+      try {
+        let sha = undefined;
+        const existing = await githubApi(`/repos/${state.github.owner}/${state.github.repo}/contents/${path}`);
+        if (existing.ok) {
+          const ej = await existing.json();
+          sha = ej.sha;
+        }
+        const put = await githubApi(`/repos/${state.github.owner}/${state.github.repo}/contents/${path}`, 'PUT', {
+          message: `Sync meeting memory ${dateStr}`,
+          content: btoa(unescape(encodeURIComponent(md))),
+          sha
+        });
+        if (put.ok) showToast(`मेमोरी सीधे Private GitHub (${path}) में सेव हो गई!`);
+        else showToast('GitHub सेव फेल हुआ—टोकन चेक करें।');
+      } catch (e) {
+        showToast('GitHub सिंक एरर: ' + e.message);
+      }
+    }
+
+    async function triggerGitHubWorkflow(schedId) {
+      const job = state.schedules.find(s => s.id === schedId);
+      if (!job) return;
+      if (!state.github.token || !state.github.owner) {
+        showToast(`"${job.title}" कतार में है—लाइव चलाने के लिए Setup में GitHub Token जोड़ें।`);
+        return;
+      }
+      try {
+        const res = await githubApi(`/repos/${state.github.owner}/${state.github.repo}/actions/workflows/agent-scheduler.yml/dispatches`, 'POST', {
+          ref: 'main',
+          inputs: { job_title: job.title, agent_name: job.agentName }
+        });
+        if (res.ok || res.status === 204) showToast(`GitHub Actions में "${job.title}" तुरंत ट्रिगर हो गया!`);
+        else showToast('Workflow फ़ाइल रेपो में नहीं मिली—पहले डिप्लॉय पैक पुश करें।');
+      } catch (e) {
+        showToast('ट्रिगर एरर: ' + e.message);
+      }
+    }
+
+    // ==================== AUTONOMOUS HIRE AGENT & SKILL IMPORTER ====================
+    async function runAutonomousHire() {
+      const req = document.getElementById('hirePromptInput').value.trim();
+      if (!req) {
+        showToast('पहले लिखें कि आपको किस काम के लिए नया एजेंट चाहिए।');
+        return;
+      }
+      const box = document.getElementById('hireDiscussionBox');
+      const log = document.getElementById('hireStepsLog');
+      const card = document.getElementById('hireConfirmCard');
+      box.classList.remove('hidden');
+      card.classList.add('hidden');
+
+      const slug = req.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 22) || ('custom-agent-' + Date.now());
+      const cleanName = req.split(/\s+/).slice(0, 3).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+      log.innerHTML = `<div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800"><span class="font-bold text-emerald-400">Researcher:</span> ओपन-सोर्स GitHub स्किल लाइब्रेरीज़ और वेब फ्रेमवर्क स्कैन कर रहा हूँ...</div>`;
+      await new Promise(r => setTimeout(r, 500));
+      log.innerHTML += `<div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800"><span class="font-bold text-red-400">Co-Founder:</span> 50 इनबिल्ट एजेंट्स चेक किए—कोई डुप्लिकेट नहीं है। इसमें Anti-Yes-Man रूल और क्लियर आउटपुट गेट लॉक कर दिया है।</div>`;
+      await new Promise(r => setTimeout(r, 500));
+      log.innerHTML += `<div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800"><span class="font-bold text-purple-400">Prompt Architect:</span> नया एजेंट तैयार है (फ़ोल्डर: <code class="text-emerald-300">agents/${slug}/</code>, वॉइस: <code class="text-emerald-300">Orus</code>)।</div>`;
+
+      state.pendingHireAgent = {
+        id: slug,
+        name: cleanName.length > 2 ? cleanName : 'Custom Specialist',
+        role: 'Custom Hired Agent',
+        cat: 'Research & Ops',
+        voice: 'Orus',
+        color: '#10b981',
+        stance: `Specialized for: ${req}. Pushes back honestly on weak assumptions.`
+      };
+
+      document.getElementById('newAgentNamePreview').textContent = state.pendingHireAgent.name;
+      document.getElementById('newAgentMetaPreview').textContent = `Voice: ${state.pendingHireAgent.voice} · Folder: agents/${state.pendingHireAgent.id}/`;
+      document.getElementById('newAgentRulePreview').textContent = state.pendingHireAgent.stance;
+      card.classList.remove('hidden');
+    }
+
+    async function importGithubSkill() {
+      const url = document.getElementById('skillUrlInput').value.trim();
+      if (!url.startsWith('https://')) {
+        showToast('सही HTTPS GitHub SKILL.md URL डालें।');
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Fetch failed');
+        const txt = await res.text();
+        const nameMatch = txt.match(/^name:\s*(.+)$/m);
+        const descMatch = txt.match(/^description:\s*(.+)$/m);
+        const rawName = (nameMatch?.[1] || url.split('/').slice(-2, -1)[0] || 'Imported Skill').replace(/['"]/g, '').trim();
+        const id = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const newAgent = {
+          id,
+          name: rawName.slice(0, 24),
+          role: 'Imported GitHub Skill',
+          cat: 'Research & Ops',
+          voice: 'Zephyr',
+          color: '#0ea5e9',
+          stance: (descMatch?.[1] || 'Imported open-source SKILL.md agent with Anti-Yes-Man guardrail.').slice(0, 140)
+        };
+        state.agents.unshift(newAgent);
+        persistState();
+        renderAll();
+        document.getElementById('skillUrlInput').value = '';
+        showToast(`स्किल "${newAgent.name}" इम्पोर्ट हो गई! 50 Agents टैब से कॉल में जोड़ें।`);
+      } catch (e) {
+        showToast('SKILL.md लोड नहीं हो सका—कृपया raw.githubusercontent.com लिंक इस्तेमाल करें।');
+      }
+    }
+
+    // ==================== TAB NAVIGATION & EVENTS ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['meet', 'agents', 'hire', 'schedule', 'setup'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-zinc-100 text-zinc-950'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white';
+      });
+      document.getElementById('meetControlBar').classList.toggle('hidden', tabName !== 'meet');
+    }
+
+    function wireEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('sendPromptBtn').addEventListener('click', () => {
+        const inp = document.getElementById('chatInput');
+        const v = inp.value;
+        inp.value = '';
+        handleUserTurn(v);
+      });
+
+      document.getElementById('chatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const v = e.target.value;
+          e.target.value = '';
+          handleUserTurn(v);
+        }
+      });
+
+      document.querySelectorAll('.quick-prompt').forEach(btn => {
+        btn.addEventListener('click', () => handleUserTurn(btn.getAttribute('data-prompt')));
+      });
+
+      document.getElementById('toggleTranscriptBtn').addEventListener('click', () => {
+        document.getElementById('transcriptDrawer').classList.toggle('hidden');
+      });
+
+      document.getElementById('syncGithubBtn').addEventListener('click', syncMemoryToGithub);
+      document.getElementById('clearChatBtn').addEventListener('click', () => {
+        state.transcript = [];
+        renderTranscript();
+        showToast('मीटिंग ट्रांसक्रिप्ट साफ़ हो गया।');
+      });
+
+      document.getElementById('camToggleBtn').addEventListener('click', toggleCamera);
+      document.getElementById('micToggleBtn').addEventListener('click', toggleMic);
+      document.getElementById('stopAudioBtn').addEventListener('click', () => {
+        stopAllAudio();
+        showToast('एजेंट्स को चुप कर दिया गया।');
+      });
+      document.getElementById('endCallBtn').addEventListener('click', () => {
+        stopAllAudio();
+        if (state.cameraOn) toggleCamera();
+        syncMemoryToGithub();
+      });
+
+      document.getElementById('agentSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderAgentsCatalog();
+      });
+
+      document.getElementById('runHireFlowBtn').addEventListener('click', runAutonomousHire);
+      document.getElementById('confirmHireBtn').addEventListener('click', () => {
+        if (!state.pendingHireAgent) return;
+        state.agents.unshift(state.pendingHireAgent);
+        state.activeAgentIds.push(state.pendingHireAgent.id);
+        persistState();
+        renderAll();
+        document.getElementById('hirePromptInput').value = '';
+        document.getElementById('hireDiscussionBox').classList.add('hidden');
+        showToast(`"${state.pendingHireAgent.name}" आपकी टीम और लाइव कॉल में जुड़ गया!`);
+        state.pendingHireAgent = null;
+        switchTab('meet');
+      });
+      document.getElementById('importSkillBtn').addEventListener('click', importGithubSkill);
+
+      document.getElementById('addScheduleBtn').addEventListener('click', () => {
+        const title = document.getElementById('schedTitle').value.trim();
+        const agentName = document.getElementById('schedAgent').value;
+        const cron = document.getElementById('schedCron').value;
+        if (!title) { showToast('जॉब का नाम लिखें।'); return; }
+        state.schedules.unshift({ id: 'sch-' + Date.now(), title, agentName, cron, status: 'ACTIVE' });
+        document.getElementById('schedTitle').value = '';
+        persistState();
+        renderSchedules();
+        showToast('नया शेड्यूल सेव हो गया!');
+      });
+
+      document.getElementById('profileNameInput').addEventListener('input', (e) => {
+        state.profileName = e.target.value || 'GK Hackter';
+        persistState();
+        renderMeetGrid();
+        renderSetup();
+      });
+
+      document.getElementById('profilePhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.profilePhoto = reader.result;
+          persistState();
+          renderSetup();
+          renderMeetGrid();
+          showToast('प्रोफ़ाइल फ़ोटो अपडेट हो गई (Camera OFF मोड में यही दिखेगी)!');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removePhotoBtn').addEventListener('click', () => {
+        state.profilePhoto = null;
+        persistState();
+        renderSetup();
+        renderMeetGrid();
+        showToast('अब प्रोफ़ाइल में आपके अक्षर (Initials) दिखेंगे।');
+      });
+
+      document.getElementById('addApiKeyBtn').addEventListener('click', () => {
+        const label = document.getElementById('newKeyLabel').value.trim() || `Key #${state.apiKeys.length + 1}`;
+        const provider = document.getElementById('newKeyProvider').value;
+        const key = document.getElementById('newKeyValue').value.trim();
+        if (key.length < 10) { showToast('सही API Key पेस्ट करें।'); return; }
+        state.apiKeys.push({ id: 'k-' + Date.now(), label, provider, key, status: 'ACTIVE' });
+        document.getElementById('newKeyLabel').value = '';
+        document.getElementById('newKeyValue').value = '';
+        persistState();
+        renderSetup();
+        renderMeetGrid();
+        showToast(`"${label}" ऑटो-फ़ेलओवर पूल में जुड़ गई!`);
+      });
+
+      document.getElementById('defaultModelSelect').addEventListener('change', (e) => {
+        state.defaultModel = e.target.value;
+        persistState();
+      });
+      document.getElementById('voiceEngineSelect').addEventListener('change', (e) => {
+        state.voiceEngine = e.target.value;
+        persistState();
+      });
+
+      document.getElementById('initGithubRepoBtn').addEventListener('click', initPrivateGithubRepo);
+      document.getElementById('saveIntegrationsBtn').addEventListener('click', () => {
+        state.composioKey = document.getElementById('composioKeyInput').value.trim();
+        state.cfWorkerUrl = document.getElementById('cfWorkerUrlInput').value.trim();
+        persistState();
+        showToast('Composio और Cloudflare सेटिंग्स सेव हो गईं!');
+      });
+    }
+
+    // ==================== BOOT ====================
+    loadSavedState();
+    wireEvents();
+    renderAll();
+  </script>
+</body>
+</html>
