@@ -781,6 +781,19 @@ document.addEventListener('DOMContentLoaded',function(){
     $('keyResults').textContent=out.join('\n'); save();
   });
   $('btnClearMem').addEventListener('click',clearMemory);
+  $('btnViewMem').addEventListener('click',function(){
+    const out=$('memOut');
+    const items=(state.memory||[]).slice(-25);
+    out.textContent=items.length?items.map(function(m){ return m.who+': '+m.text; }).join('\n'):'Memory khali hai.';
+  });
+  $('btnSaveMem').addEventListener('click',async function(){
+    const out=$('memOut');
+    out.textContent='GitHub par save kar raha hoon…';
+    try{
+      const r=await ghPutFile('memory/history.json',{updated:new Date().toISOString(),turns:state.memory||[]},'memory: update from GK Agent OS');
+      out.textContent='Saved: '+r.path+'\n'+r.url;
+    }catch(e){ const m=errText(e); out.textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
+  });
   $('btnTeamTalk').addEventListener('click',function(){
     state.teamTalk=!state.teamTalk; save();
     $('teamTalkChip').textContent=state.teamTalk?'on':'off';

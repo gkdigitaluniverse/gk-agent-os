@@ -285,3 +285,22 @@ async function composioConnect(toolkit){
   const r=await composioMcpCall('COMPOSIO_MANAGE_CONNECTIONS',{toolkits:[String(toolkit||'')]});
   return r;
 }
+
+/* write a file into the connected GitHub repo (memory backup) */
+async function ghPutFile(path, obj, message){
+  const token=(state.gh&&state.gh.token)||'';
+  const owner=(state.gh&&state.gh.owner)||'';
+  const repo=(state.gh&&state.gh.repo)||'';
+  if(!token||!owner||!repo) throw new Error('GitHub owner/repo/token set nahi hai');
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(obj,null,2))));
+  let sha=null;
+  try{
+    const cur=await ghApi('/repos/'+owner+'/'+repo+'/contents/'+path,'GET');
+    if(cur&&cur.sha) sha=cur.sha;
+  }catch(e){}
+  const body={message:message||'update memory', content:content};
+  if(sha) body.sha=sha;
+  const d=await ghApi('/repos/'+owner+'/'+repo+'/contents/'+path,'PUT',body);
+  if(!d||!d.content) throw new Error(errText(d));
+  return {path:path, url:d.content.html_url};
+}
