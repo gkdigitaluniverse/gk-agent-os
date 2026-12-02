@@ -1,0 +1,181 @@
+/* ---------- CONNECT / VERIFY ---------- */
+function allConnected(){ return state.conn.gemini && state.conn.github && state.conn.composio; }
+
+function updateConnUI(){
+  const n=[state.conn.gemini,state.conn.github,state.conn.composio].filter(Boolean).length;
+  const chip=$('connChip'); if(chip) chip.textContent=n+' / 3';
+  [['gemini','chk-gemini','step-gemini'],['github','chk-github','step-github'],['composio','chk-composio','step-composio']]
+  .forEach(function(row){
+    const ok=!!state.conn[row[0]];
+    const c=$(row[1]); if(c){ c.textContent=ok?'connected':'needed'; c.className='chip '+(ok?'ok':'warn'); }
+    const st=$(row[2]); if(st) st.classList.toggle('done',ok);
+  });
+  const bar=$('lockBar'), live=$('startLive'), meet=$('startMeet');
+  const okAll=allConnected();
+  if(bar) bar.classList.toggle('hidden', okAll);
+  if(live) live.disabled=!okAll;
+  if(meet) meet.disabled=!okAll;
+}
+function fillConnect(){
+  $('cGemini').value=state.key||'';
+  $('cGithub').value=(state.gh&&state.gh.token)||'';
+  $('cGhUser').value=state.ghUser||(state.gh&&state.gh.owner)||'';
+  $('cComposio').value=state.composio||'';
+  updateConnUI();
+}
+async function viaProxy(targetUrl, method, headers){
+  const body=JSON.stringify({targetUrl:targetUrl, method:method||'GET', headers:headers||{}});
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  const data=await readJson(r);
+  return {status:r.status, data:data};
+}
+async function proxyRaw(targetUrl, method, headers, payload){
+  const body=JSON.stringify({targetUrl:targetUrl, method:method||'POST', headers:headers||{}, payload:payload||null});
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  let text=''; try{ text=await r.text(); }catch(e){}
+  return {status:r.status, text:text};
+}
+function errText(x){
+  if(x==null) return '';
+  if(typeof x==='string') return x;
+  if(typeof x==='object'){
+    if(x.message&&typeof x.message==='string') return x.message;
+    if(x.error&&typeof x.error==='string') return x.error;
+    if(x.error&&typeof x.error==='object') return errText(x.error);
+    try{ return JSON.stringify(x).slice(0,220); }catch(e){ return 'unknown error'; }
+  }
+  return String(x);
+}
+function looksOk(data){
+  if(!data) return false;
+  if(Array.isArray(data)) return true;
+  if(typeof data==='object' && !data.error && !data.success===false) return true;
+  return false;
+}
+async function verifyGemini(){
+  const key=cleanKey($('cGemini').value);
+  const res=await checkKey(key);
+  if(!res.ok){ toast(res.message); return false; }
+  state.key=key; if(res.model) state.model=res.model; state.conn.gemini=true; save(); updateConnUI();
+  toast('Gemini connected · model '+state.model); return true;
+}
+async function verifyGithub(){
+  const token=($('cGithub').value||'').trim();
+  const user=($('cGhUser').value||'').trim();
+  if(token.length<10){ toast('Paste the GitHub token (ghp_…).'); return false; }
+  let data=null;
+  try{ const r=await viaProxy('https://api.github.com/user','GET',{'Authorization':'Bearer '+token,'User-Agent':'gk-agent-os'}); data=r.data; }
+  catch(e){ data=null; }
+  if(!data||!data.login){
+    try{
+      const r2=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+token}});
+      data=await r2.json();
+    }catch(e){ data=null; }
+  }
+  if(!data||!data.login){ toast('GitHub: '+errText(data||'no response')); return false; }
+  state.gh=state.gh||{}; state.gh.token=token;
+  state.gh.owner=user||data.login; state.ghUser=data.login;
+  state.conn.github=true; save(); updateConnUI();
+  toast('GitHub connected as '+data.login); return true;
+}
+
+async function verifyComposio(){
+  const key=($('cComposio').value||'').trim();
+  if(key.length<8){ toast('Composio key daalo (ak_… ya ck_…).'); return false; }
+  const isConsumer = key.indexOf('ck_')===0;
+  let lastMsg='', lastStatus=0;
+
+  if(!isConsumer){
+    const endpoints=[
+      'https://backend.composio.dev/api/v3.1/toolkits?limit=1',
+      'https://backend.composio.dev/api/v3.1/tools?limit=1',
+      'https://backend.composio.dev/api/v3/tools?limit=1'
+    ];
+    for(let i=0;i<endpoints.length;i++){
+      let res=null;
+      try{ res=await viaProxy(endpoints[i],'GET',{'x-api-key':key}); }catch(e){ lastMsg='proxy error: '+errText(e); continue; }
+      const data=res.data, st=res.status;
+      const bad=(st>=400)||(data&&(data.error||data.success===false))||!data;
+      if(!bad){ state.composio=key; state.conn.composio=true; save(); updateConnUI(); toast('Composio connected (project key)'); return true; }
+      lastStatus=st; lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
+    }
+  }
+
+  // consumer key (ck_…) — try backend with consumer header, then the MCP handshake
+  try{
+    const r=await viaProxy('https://backend.composio.dev/api/v3.1/toolkits?limit=1','GET',{'x-consumer-api-key':key});
+    const st=r.status, data=r.data;
+    const bad=(st>=400)||(data&&(data.error||data.success===false))||!data;
+    if(!bad){ state.composio=key; state.conn.composio=true; save(); updateConnUI(); toast('Composio connected (consumer key)'); return true; }
+    lastStatus=st; lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
+  }catch(e){ lastMsg=errText(e); }
+
+  try{
+    const init={jsonrpc:'2.0',id:1,method:'initialize',
+      params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'gk-agent-os',version:'1.0'}}};
+    const r=await proxyRaw('https://connect.composio.dev/mcp','POST',
+      {'x-consumer-api-key':key,'Accept':'application/json, text/event-stream'},init);
+    if(r.status===200 && /"result"|serverInfo|protocolVersion/.test(r.text||'')){
+      state.composio=key; state.conn.composio=true; save(); updateConnUI();
+      toast('Composio connected (MCP consumer key)'); return true;
+    }
+    lastStatus=r.status;
+    if(!lastMsg) lastMsg=(r.text||'').slice(0,160)||('HTTP '+r.status);
+  }catch(e){ if(!lastMsg) lastMsg=errText(e); }
+
+  let hint='';
+  if(lastStatus===401||lastStatus===403){
+    hint=' — Composio dashboard me Platform (developer) side kholo → Settings → Project Settings → API Keys se ak_… key lo. ck_… sirf Connect/MCP ke liye hoti hai.';
+  }
+  toast('Composio: '+String(lastMsg).slice(0,150)+hint);
+  return false;
+}
+
+/* ---------- TOOLS: GitHub + Composio actions ---------- */
+async function ghApi(path, method, body){
+  const token=(state.gh&&state.gh.token)||'';
+  if(!token) throw new Error('GitHub token not connected');
+  const headers={'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','User-Agent':'gk-agent-os'};
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://api.github.com'+path, method:method||'GET', headers:headers, payload:body||null})});
+  const data=await readJson(r);
+  if(data && data.error && !data.login && !data.items) throw new Error(errText(data.error));
+  return data;
+}
+async function listGithubRepos(){
+  const d=await ghApi('/user/repos?per_page=10&sort=updated','GET');
+  if(!Array.isArray(d)) throw new Error(errText(d));
+  return d.map(function(r){ return {name:r.full_name, private:r.private, url:r.html_url}; });
+}
+async function createGithubRepo(name, isPrivate){
+  const d=await ghApi('/user/repos','POST',{name:name, private:!!isPrivate, auto_init:true, description:'Created by GK Agent OS'});
+  if(!d||!d.full_name) throw new Error(errText(d));
+  return {name:d.full_name, url:d.html_url};
+}
+async function composioToolkits(){
+  const key=state.composio||'';
+  if(!key) throw new Error('Composio not connected');
+  const header=key.indexOf('ck_')===0?'x-consumer-api-key':'x-api-key';
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://backend.composio.dev/api/v3.1/toolkits?limit=20', method:'GET', headers:(function(){var h={};h[header]=key;return h;})()})});
+  const d=await readJson(r);
+  if(d&&d.error) throw new Error(errText(d.error));
+  const items=(d&&d.items)||(Array.isArray(d)?d:[]);
+  return items.map(function(t){ return t.name||t.slug||String(t); }).slice(0,20);
+}
+/* tells the model which real tools exist right now */
+async function toolContextFor(text){
+  const t=String(text||'').toLowerCase();
+  const lines=[];
+  if(/github|repo|repository/.test(t)){
+    try{ const repos=await listGithubRepos();
+      lines.push('GitHub is connected. Repos: '+repos.map(function(r){return r.name;}).join(', '));
+    }catch(e){ lines.push('GitHub tool error: '+errText(e)); }
+  }
+  if(/youtube|gmail|mail|drive|calendar|composio|app/.test(t)){
+    try{ const apps=await composioToolkits();
+      lines.push('Composio is connected. Available toolkits: '+apps.slice(0,15).join(', '));
+    }catch(e){ lines.push('Composio tool error: '+errText(e)); }
+  }
+  return lines.join('\n');
+}
