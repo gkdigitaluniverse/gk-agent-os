@@ -11,7 +11,7 @@ const state = {
   gh:{owner:'',repo:'gk-agent-workspace',token:''}, composio:'', proxy:'/api/proxy',
   sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device',
   conn:{gemini:false, github:false, composio:false}, ghUser:'',
-  memory:[], teamTalk:true, sessions:[], activeSession:null, bgModel:'gemini-3.5-flash-lite', tasks:[], notes:''
+  memory:[], teamTalk:true, sessions:[], activeSession:null, bgModel:'gemini-3.5-flash-lite', tasks:[], notes:'', skillCtx:''
 };
 
 let mediaStream=null, recHasSpeech=false, recSpeechFrames=0, recLastLoud=0, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
@@ -35,7 +35,7 @@ function save(){
       key:state.key, model:state.model, name:state.name, team:state.team, custom:state.custom,
       jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode, conn:state.conn, ghUser:state.ghUser,
       memory:(state.memory||[]).slice(-60), teamTalk:state.teamTalk,
-      sessions:(state.sessions||[]).slice(-30), bgModel:state.bgModel, tasks:(state.tasks||[]).slice(-40), notes:state.notes
+      sessions:(state.sessions||[]).slice(-30), bgModel:state.bgModel, tasks:(state.tasks||[]).slice(-40), notes:state.notes, skillCtx:state.skillCtx
     }));
   }catch(e){}
 }
@@ -59,6 +59,7 @@ function load(){
     if(typeof s.bgModel==='string') state.bgModel=s.bgModel;
     if(Array.isArray(s.tasks)) state.tasks=s.tasks;
     if(typeof s.notes==='string') state.notes=s.notes;
+    if(typeof s.skillCtx==='string') state.skillCtx=s.skillCtx;
     return !!state.key;
   }catch(e){ return false; }
 }
@@ -291,7 +292,7 @@ function routeAgent(text){
 
 /* ---------- nav ---------- */
 function show(scr){
-  ['home','agents','jobs','keys','settings','connect','profile'].forEach(function(s){
+  ['home','agents','jobs','keys','settings','connect','profile','skills'].forEach(function(s){
     const el=$('scr-'+s); if(el) el.classList.toggle('hidden', s!==scr);
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
@@ -306,6 +307,7 @@ function show(scr){
   if(scr==='home') refreshHome();
   if(scr==='connect') fillConnect();
   if(scr==='profile') renderProfile();
+  if(scr==='skills') renderSkills('');
   if(scr==='lobby'){ prepLobby(); refreshPermUI(); }
 }
 
@@ -589,6 +591,7 @@ async function askText(text){
   const prompt='You are '+agent.name+', the '+agent.role+' on a small AI team. '+
     (agent.stance?'Your stance: '+agent.stance+' ':'')+
     (toolCtx?('REAL TOOL DATA you already have — use it, never ask the user for it:\n'+toolCtx+'\n'):'')+
+    (skillText()?('SKILL TO FOLLOW:\n'+skillText()+'\n'):'')+
     (memoryText(10)?(memoryText(10)+'\n'):'')+
     'The user said: "'+text+'". Reply like a live voice call: max 45 words, plain text, no markdown. '+
     'If you used tool data, say what you found instead of asking for links.';
@@ -693,6 +696,31 @@ function renderJobs(){
 }
 function delJob(i){ state.jobs.splice(i,1); save(); renderJobs(); refreshHome(); }
 function renderKeys(){ $('kMain').value=state.key; $('kExtra').value=(state.extraKeys||[]).join('\n'); }
+function allSkills(){ return (window.GK_SKILLS||[]); }
+function renderSkills(term){
+  const el=$('skillList'); if(!el) return;
+  const t=String(term||'').toLowerCase();
+  const list=allSkills().filter(function(k){ return !t||(k.id+' '+k.name+' '+k.desc).toLowerCase().indexOf(t)!==-1; });
+  $('skillCount').textContent=String(allSkills().length);
+  el.innerHTML=list.map(function(k){
+    const on=state.skillCtx===k.id;
+    return '<div class="row"><div class="inf"><div class="nm">'+esc(k.name)+'</div>'+
+      '<div class="rl">'+esc((k.desc||'').slice(0,90))+'</div></div>'+
+      '<button class="pbtn '+(on?'on':'')+'" onclick="useSkill(\''+k.id+'\')">'+(on?'Selected':'Use')+'</button></div>';
+  }).join('')||'<div class="row"><div class="inf"><div class="rl">Kuchh nahi mila.</div></div></div>';
+}
+function useSkill(id){
+  state.skillCtx = (state.skillCtx===id)?'':id;
+  save(); renderSkills($('skillSearch')?$('skillSearch').value:'');
+  toast(state.skillCtx?('Skill selected: '+id):'Skill hataya');
+}
+function skillText(){
+  const id=state.skillCtx; if(!id) return '';
+  const k=allSkills().filter(function(x){ return x.id===id; })[0];
+  if(!k) return '';
+  return 'Follow this skill exactly (name: '+k.name+'):\n'+k.body;
+}
+
 function renderProfile(){
   const el=$('profileList'); if(!el) return;
   const ses=(state.sessions||[]).slice().reverse();
@@ -790,6 +818,9 @@ document.addEventListener('DOMContentLoaded',function(){
   $('msgInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('sendBtn').click(); } });
 
   $('agentSearch').addEventListener('input',function(e){ renderAgents(e.target.value); });
+  $('btnOpenSkills').addEventListener('click',function(){ show('skills'); });
+  $('btnOpenHire').addEventListener('click',function(){ $('hireName').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
+  $('skillSearch').addEventListener('input',function(e){ renderSkills(e.target.value); });
   $('hireBtn').addEventListener('click',function(){
     const n=$('hireName').value.trim(), r=$('hireRole').value.trim();
     if(!n||!r){ toast('Name and description required.'); return; }

@@ -1,30 +1,52 @@
-name: GK Agent OS — Auto Scheduler & Video Pipeline
+name: GK Agent OS — Background Jobs
 on:
   schedule:
-    - cron: '0 4 * * *'     # Daily 9:30 AM IST
-    - cron: '30 12 * * *'   # Daily 6:00 PM IST
+    - cron: '0 4 * * *'     # 9:30 AM IST
+    - cron: '30 12 * * *'   # 6:00 PM IST
   workflow_dispatch:
     inputs:
-      job_title:
-        description: 'Job title triggered from GK Agent Meet'
+      task:
+        description: 'Task title to run now'
         required: false
-        default: 'Scheduled Agent Task'
-      agent_name:
-        description: 'Responsible Agent'
-        required: false
-        default: 'Editor'
+        default: ''
 
 jobs:
-  run-agent-job:
+  run-jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Log Triggered Agent Task
+      - name: Read job queue
         run: |
-          mkdir -p memory/runs
-          echo "$(date -u) | Agent: ${{ github.event.inputs.agent_name || 'Scheduled' }} | Job: ${{ github.event.inputs.job_title || 'Cron Run' }}" >> memory/runs/history.log
-          git config user.name "GK Agent OS Bot"
+          mkdir -p memory
+          if [ -f jobs/tasks.json ]; then
+            echo "--- queued tasks ---"; cat jobs/tasks.json
+          else
+            echo '{"tasks":[]}' > jobs/tasks.json
+            echo "no jobs/tasks.json yet"
+          fi
+      - name: Run queued tasks (log)
+        env:
+          INPUT_TASK: ${{ github.event.inputs.task }}
+        run: |
+          mkdir -p memory
+          echo "$(date -u) | trigger=${{ github.event_name }} | task=$INPUT_TASK" >> memory/runs.log
+          python3 - <<'PY'
+import json, os, datetime
+p='jobs/tasks.json'
+try:
+    d=json.load(open(p))
+except Exception:
+    d={'tasks':[]}
+t=os.environ.get('INPUT_TASK','').strip()
+if t:
+    d.setdefault('tasks',[]).append({'title':t,'status':'queued','created':datetime.datetime.utcnow().isoformat()+'Z'})
+json.dump(d, open(p,'w'), indent=2)
+print('tasks:', len(d.get('tasks',[])))
+PY
+      - name: Commit results
+        run: |
+          git config user.name "GK Agent Bot"
           git config user.email "bot@gkhackter.local"
-          git add memory/runs/history.log
-          git commit -m "Auto-log agent run" || true
+          git add jobs memory || true
+          git commit -m "background run $(date -u +%FT%TZ)" || true
           git push || true
