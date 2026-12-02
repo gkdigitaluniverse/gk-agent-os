@@ -296,7 +296,7 @@
   <!-- HOME -->
   <section id="scr-home" class="screen">
     <div class="topbar"><h2>GK Agent OS</h2><div class="grow"></div>
-      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v12</span></div>
+      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v13</span></div>
 
     <div class="hero">
       <h3>Hi <span id="homeName">there</span> 👋</h3>
@@ -457,7 +457,10 @@
         <div class="num">3</div>
         <div class="body">
           <div class="t">Composio API key <span class="chip" id="chk-composio">needed</span></div>
-          <div class="d">Open <a href="https://dashboard.composio.dev" target="_blank" rel="noopener">dashboard.composio.dev</a> → Settings → Project Settings → API Keys → copy the <b>ak_…</b> project key. This is what lets agents use Gmail, Drive, YouTube and 1,500+ apps.</div>
+          <div class="d">Open <a href="https://dashboard.composio.dev" target="_blank" rel="noopener">dashboard.composio.dev</a>.<br>
+            <b>Project key:</b> Settings → Project Settings → API Keys → <b>ak_…</b> (best).<br>
+            <b>Consumer key:</b> Connect / For You → Settings → Sessions &amp; API Key → <b>ck_…</b> (also supported).<br>
+            Both let the agents use Gmail, Drive, YouTube and 1,500+ apps.</div>
           <input class="inp" id="cComposio" type="password" placeholder="ak_…" />
           <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn blue" id="btnComposio">Verify</button></div>
         </div>
@@ -1349,6 +1352,12 @@ async function viaProxy(targetUrl, method, headers){
   const data=await readJson(r);
   return {status:r.status, data:data};
 }
+async function proxyRaw(targetUrl, method, headers, payload){
+  const body=JSON.stringify({targetUrl:targetUrl, method:method||'POST', headers:headers||{}, payload:payload||null});
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  let text=''; try{ text=await r.text(); }catch(e){}
+  return {status:r.status, text:text};
+}
 function errText(x){
   if(x==null) return '';
   if(typeof x==='string') return x;
@@ -1395,29 +1404,53 @@ async function verifyGithub(){
 
 async function verifyComposio(){
   const key=($('cComposio').value||'').trim();
-  if(key.length<8){ toast('Paste the Composio project key (ak_…).'); return false; }
-  const endpoints=[
-    'https://backend.composio.dev/api/v3.1/toolkits?limit=1',
-    'https://backend.composio.dev/api/v3.1/tools?limit=1',
-    'https://backend.composio.dev/api/v3/tools?limit=1'
-  ];
+  if(key.length<8){ toast('Composio key daalo (ak_… ya ck_…).'); return false; }
+  const isConsumer = key.indexOf('ck_')===0;
   let lastMsg='', lastStatus=0;
-  for(let i=0;i<endpoints.length;i++){
-    let res=null;
-    try{ res=await viaProxy(endpoints[i],'GET',{'x-api-key':key}); }
-    catch(e){ lastMsg='proxy error: '+errText(e); continue; }
-    const data=res.data, st=res.status;
-    const bad = (st>=400) || (data && (data.error || data.success===false)) || !data;
-    if(!bad){
-      state.composio=key; state.conn.composio=true; save(); updateConnUI();
-      toast('Composio connected'); return true;
+
+  if(!isConsumer){
+    const endpoints=[
+      'https://backend.composio.dev/api/v3.1/toolkits?limit=1',
+      'https://backend.composio.dev/api/v3.1/tools?limit=1',
+      'https://backend.composio.dev/api/v3/tools?limit=1'
+    ];
+    for(let i=0;i<endpoints.length;i++){
+      let res=null;
+      try{ res=await viaProxy(endpoints[i],'GET',{'x-api-key':key}); }catch(e){ lastMsg='proxy error: '+errText(e); continue; }
+      const data=res.data, st=res.status;
+      const bad=(st>=400)||(data&&(data.error||data.success===false))||!data;
+      if(!bad){ state.composio=key; state.conn.composio=true; save(); updateConnUI(); toast('Composio connected (project key)'); return true; }
+      lastStatus=st; lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
     }
-    lastStatus=st;
-    lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
   }
+
+  // consumer key (ck_…) — try backend with consumer header, then the MCP handshake
+  try{
+    const r=await viaProxy('https://backend.composio.dev/api/v3.1/toolkits?limit=1','GET',{'x-consumer-api-key':key});
+    const st=r.status, data=r.data;
+    const bad=(st>=400)||(data&&(data.error||data.success===false))||!data;
+    if(!bad){ state.composio=key; state.conn.composio=true; save(); updateConnUI(); toast('Composio connected (consumer key)'); return true; }
+    lastStatus=st; lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
+  }catch(e){ lastMsg=errText(e); }
+
+  try{
+    const init={jsonrpc:'2.0',id:1,method:'initialize',
+      params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'gk-agent-os',version:'1.0'}}};
+    const r=await proxyRaw('https://connect.composio.dev/mcp','POST',
+      {'x-consumer-api-key':key,'Accept':'application/json, text/event-stream'},init);
+    if(r.status===200 && /"result"|serverInfo|protocolVersion/.test(r.text||'')){
+      state.composio=key; state.conn.composio=true; save(); updateConnUI();
+      toast('Composio connected (MCP consumer key)'); return true;
+    }
+    lastStatus=r.status;
+    if(!lastMsg) lastMsg=(r.text||'').slice(0,160)||('HTTP '+r.status);
+  }catch(e){ if(!lastMsg) lastMsg=errText(e); }
+
   let hint='';
-  if(lastStatus===401||lastStatus===403) hint=' — key type galat lag raha hai. Composio dashboard → Settings → Project Settings → API Keys se ak_… wali Project key lo (ck_… consumer key se API nahi chalti).';
-  toast('Composio: '+String(lastMsg).slice(0,140)+hint);
+  if(lastStatus===401||lastStatus===403){
+    hint=' — Composio dashboard me Platform (developer) side kholo → Settings → Project Settings → API Keys se ak_… key lo. ck_… sirf Connect/MCP ke liye hoti hai.';
+  }
+  toast('Composio: '+String(lastMsg).slice(0,150)+hint);
   return false;
 }
 

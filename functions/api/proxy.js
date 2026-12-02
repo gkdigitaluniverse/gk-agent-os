@@ -5,6 +5,7 @@ export async function onRequestPost(context) {
     const { targetUrl, method = "POST", headers = {}, payload = null } = body;
     const allowed = [
       "https://backend.composio.dev/",
+      "https://connect.composio.dev/",
       "https://generativelanguage.googleapis.com/",
       "https://api.groq.com/",
       "https://openrouter.ai/api/",
