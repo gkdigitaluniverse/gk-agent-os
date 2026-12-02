@@ -84,12 +84,30 @@ async function startLive(){
   connectLive();
 }
 
+let liveTimer=null;
 function connectLive(){
   const model=LIVE_MODELS[Math.min(liveModelIdx,LIVE_MODELS.length-1)];
   const url=LIVE_WS+'?key='+encodeURIComponent(allKeys()[0]);
-  setLiveStatus('Connecting…','');
+  setLiveStatus('Connecting… ('+model.replace('gemini-','')+')','');
   try{ liveWS=new WebSocket(url); }
-  catch(e){ setLiveStatus('WebSocket blocked','err'); return; }
+  catch(e){ setLiveStatus('WebSocket blocked by browser','err'); return; }
+
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(function(){
+    if(!liveReady){
+      const why='Model "'+model+'" ne 10 second me jawab nahi diya';
+      try{ if(liveWS){ liveWS.onclose=null; liveWS.close(); } }catch(e){}
+      liveWS=null;
+      if(liveModelIdx<LIVE_MODELS.length-1){
+        liveModelIdx++;
+        setLiveStatus('Dusra model try kar raha hoon…','');
+        connectLive();
+      }else{
+        setLiveStatus('Connect nahi hua','err');
+        showLiveError(why);
+      }
+    }
+  },10000);
 
   liveWS.onopen=function(){
     const agent=agentById(state.team[0])||AGENTS[0];
@@ -129,13 +147,33 @@ function connectLive(){
 
   liveWS.onerror=function(){ setLiveStatus('Connection error','err'); };
   liveWS.onclose=function(ev){
-    if(liveReady){ setLiveStatus('Call ended',''); }
+    clearTimeout(liveTimer);
+    if(!liveReady){
+      const why='Connection band ho gaya (code '+ev.code+(ev.reason?(' — '+ev.reason):'')+')';
+      if(liveModelIdx<LIVE_MODELS.length-1){
+        liveModelIdx++;
+        setLiveStatus('Dusra model try…','');
+        setTimeout(connectLive,400);
+      }else{
+        setLiveStatus('Connect nahi hua','err');
+        showLiveError(why);
+      }
+    }else{
+      setLiveStatus('Call ended','');
+    }
     liveReady=false;
   };
 }
 
+function showLiveError(txt){
+  const t=$('liveCapTxt'); if(t) t.textContent=txt;
+  const w=$('liveCapWho'); if(w) w.textContent='Error';
+  toast(txt);
+}
 function handleLive(msg){
+  if(msg.error){ showLiveError('Server: '+(msg.error.message||JSON.stringify(msg.error)).slice(0,140)); return; }
   if(msg.setupComplete){
+    clearTimeout(liveTimer);
     liveReady=true;
     setLiveStatus('Live','on');
     $('liveTitle').textContent='Listening — just speak';
