@@ -1351,6 +1351,12 @@ function handleLive(msg){
     $('liveTitle').textContent='Listening — just speak';
     $('liveSub').textContent='The team answers out loud. You can interrupt anytime.';
     try{ startMicStream(); }catch(e){ const t=$('liveCapTxt'); if(t) t.textContent='Mic start nahi hua: '+(e.message||e); }
+    setTimeout(function(){
+      try{
+        liveWS.send(JSON.stringify({ clientContent:{ turns:[{ role:'user', parts:[{ text:'Namaste team. Ek-ek line me apna naam batao aur bolo aaj kya karna hai.' }] }], turnComplete:true } }));
+        const t=$('liveCapTxt'); if(t) t.textContent='Team se shuruaati baat bheji…';
+      }catch(e){}
+    }, 600);
     return;
   }
   const sc=msg.serverContent;
@@ -1377,14 +1383,32 @@ function handleLive(msg){
   }
 }
 
+function downsampleTo16k(input, inRate){
+  if(inRate===16000) return input;
+  const ratio=inRate/16000;
+  const outLen=Math.floor(input.length/ratio);
+  const out=new Float32Array(outLen);
+  for(let i=0;i<outLen;i++){
+    const start=Math.floor(i*ratio), end=Math.min(input.length, Math.floor((i+1)*ratio));
+    let sum=0,n=0;
+    for(let j=start;j<end;j++){ sum+=input[j]; n++; }
+    out[i]=n?sum/n:0;
+  }
+  return out;
+}
 function startMicStream(){
   if(!liveMicCtx||!liveStream||liveNode) return;
+  const srcRate=liveMicCtx.sampleRate||48000;
   const src=liveMicCtx.createMediaStreamSource(liveStream);
   liveNode=liveMicCtx.createScriptProcessor(2048,1,1);
   const gain=liveMicCtx.createGain(); gain.gain.value=0;
   liveNode.onaudioprocess=function(ev){
     if(!liveReady||liveMuted||!liveWS||liveWS.readyState!==1) return;
-    const f=ev.inputBuffer.getChannelData(0);
+    const raw=ev.inputBuffer.getChannelData(0);
+    // level indicator
+    let peak=0; for(let i=0;i<raw.length;i+=16){ if(Math.abs(raw[i])>peak) peak=Math.abs(raw[i]); }
+    const rec=$('liveRec'); if(rec) rec.style.opacity=peak>0.02?'1':'0.35';
+    const f=downsampleTo16k(raw, srcRate);
     const pcm=new Int16Array(f.length);
     for(let i=0;i<f.length;i++){ const x=Math.max(-1,Math.min(1,f[i])); pcm[i]=x<0?x*0x8000:x*0x7FFF; }
     const bytes=new Uint8Array(pcm.buffer);
