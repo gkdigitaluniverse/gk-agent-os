@@ -161,6 +161,7 @@ async function createGithubRepo(name, isPrivate){
 async function composioToolkits(){
   const key=state.composio||'';
   if(!key) throw new Error('Composio not connected');
+  if(key.indexOf('ck_')===0){ return await composioMcpTools(); }
   const header=key.indexOf('ck_')===0?'x-consumer-api-key':'x-api-key';
   const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({targetUrl:'https://backend.composio.dev/api/v3.1/toolkits?limit=20', method:'GET', headers:(function(){var h={};h[header]=key;return h;})()})});
@@ -190,6 +191,10 @@ async function toolContextFor(text){
 async function composioExecute(slug, argsJson){
   const key=state.composio||'';
   if(!key) throw new Error('Composio not connected');
+  if(key.indexOf('ck_')===0){
+    let a={}; if(typeof argsJson==='string'&&argsJson.trim()){ try{ a=JSON.parse(argsJson); }catch(e){} } else if(argsJson&&typeof argsJson==='object'){ a=argsJson; }
+    return await composioMcpCall(slug, a);
+  }
   let args={};
   if(typeof argsJson==='string' && argsJson.trim()){ try{ args=JSON.parse(argsJson); }catch(e){ args={}; } }
   else if(argsJson && typeof argsJson==='object'){ args=argsJson; }
@@ -223,4 +228,44 @@ function toolHint(msg){
     return 'FIX: limit lag gayi hai. Kuchh der baad try karo ya Key pool me dusri key daalo.';
   }
   return '';
+}
+
+/* ---------- Composio MCP client (consumer ck_ keys) ---------- */
+let mcpSession='';
+async function mcpCall(method, params){
+  const key=state.composio||'';
+  const h={'x-consumer-api-key':key,'Accept':'application/json, text/event-stream'};
+  if(mcpSession) h['mcp-session-id']=mcpSession;
+  const payload={jsonrpc:'2.0',id:Date.now(),method:method,params:params||{}};
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://connect.composio.dev/mcp',method:'POST',headers:h,payload:payload})});
+  const wrap=await readJson(r);
+  if(wrap&&wrap.mcpSessionId) mcpSession=wrap.mcpSessionId;
+  const text=(wrap&&wrap.body)||'';
+  let data=null;
+  try{ data=JSON.parse(text); }catch(e){
+    const m=String(text).match(/data:\s*(\{[\s\S]*\})/);
+    if(m){ try{ data=JSON.parse(m[1]); }catch(e2){} }
+  }
+  return {status:(wrap&&wrap.status)||r.status, raw:text, data:data};
+}
+async function mcpInit(){
+  const r=await mcpCall('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'gk-agent-os',version:'1'}});
+  if(!r.data||!r.data.result) throw new Error((r.raw||'').slice(0,200)||'MCP init failed');
+  await mcpCall('notifications/initialized',{});
+  return true;
+}
+async function composioMcpTools(){
+  if(!mcpSession) await mcpInit();
+  const r=await mcpCall('tools/list',{});
+  if(r.data&&r.data.error) throw new Error(errText(r.data.error));
+  const tools=(r.data&&r.data.result&&r.data.result.tools)||[];
+  if(!tools.length && r.raw) throw new Error(r.raw.slice(0,180));
+  return tools.map(function(t){ return t.name; });
+}
+async function composioMcpCall(name,args){
+  if(!mcpSession) await mcpInit();
+  const r=await mcpCall('tools/call',{name:name,arguments:args||{}});
+  if(r.data&&r.data.error) throw new Error(errText(r.data.error));
+  return (r.data&&r.data.result)||r.raw;
 }

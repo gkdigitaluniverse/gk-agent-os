@@ -23,6 +23,18 @@ export async function onRequestPost(context) {
       body: payload ? JSON.stringify(payload) : undefined
     });
     const text = await upstream.text();
+    // MCP servers need the session id back to the browser, so wrap those responses.
+    if (targetUrl.indexOf("connect.composio.dev") !== -1) {
+      return new Response(JSON.stringify({
+        status: upstream.status,
+        mcpSessionId: upstream.headers.get("mcp-session-id") || upstream.headers.get("Mcp-Session-Id") || "",
+        contentType: upstream.headers.get("Content-Type") || "",
+        body: text
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+      });
+    }
     return new Response(text, {
       status: upstream.status,
       headers: {
