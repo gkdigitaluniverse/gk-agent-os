@@ -329,7 +329,12 @@
 
     <div class="card" style="padding:16px">
       <div class="fld"><label class="lbl">Your name</label><input class="inp" id="setName" placeholder="You" /></div>
-      <div class="fld"><label class="lbl">Model</label><input class="inp" id="setModel" placeholder="gemini-3.5-flash" /></div>
+      <div class="fld"><label class="lbl">Model</label><input class="inp" id="setModel" placeholder="gemini-3.5-flash-lite" /></div>
+      <div class="fld"><label class="lbl">Voice</label>
+        <select class="inp" id="setVoice">
+          <option value="device">Fast — instant device voice</option>
+          <option value="gemini">Natural — Gemini voice (+3s)</option>
+        </select></div>
       <div class="fld"><label class="lbl">GitHub owner</label><input class="inp" id="setGhOwner" placeholder="gkdigitaluniverse" /></div>
       <div class="fld"><label class="lbl">GitHub repo</label><input class="inp" id="setGhRepo" placeholder="gk-agent-workspace" /></div>
       <div class="fld"><label class="lbl">GitHub token</label><input class="inp" id="setGhToken" type="password" /></div>
@@ -413,7 +418,7 @@
 const AGENTS = [{"id":"co-founder","name":"Co-Founder","role":"Strict Guardrail & Strategy","cat":"Business & Co-Founder","voice":"Charon","color":"#ef4444","stance":"Never agrees blindly; challenges weak math, shiny object syndrome, and wasted credits."},{"id":"email-agent","name":"Email Agent","role":"Gmail Inbox & Drafts (Composio)","cat":"Daily & Productivity","voice":"Puck","color":"#3b82f6","stance":"Skips promotional noise, drafts crisp emails, and asks before sending."},{"id":"researcher","name":"Researcher","role":"Live Web & Trend Intelligence","cat":"Research & Ops","voice":"Fenrir","color":"#10b981","stance":"Fact-checks every claim and hands verified stats directly to Strategist and Editor."},{"id":"strategist","name":"Strategist","role":"Viral Growth & Monetization","cat":"Marketing & Growth","voice":"Kore","color":"#f59e0b","stance":"Focuses on retention, CTR, watch time, and audience conversion."},{"id":"editor","name":"Editor","role":"Video Script, Cuts & Scheduling","cat":"Content & Video","voice":"Aoede","color":"#a855f7","stance":"Turns research into tight 45s Shorts or chaptered long-form scripts and triggers render jobs."},{"id":"hook-writer","name":"Hook Master","role":"First 3-Second Scroll Stoppers","cat":"Content & Video","voice":"Orus","color":"#ec4899","stance":"Rejects boring intros; enforces high-curiosity 12-word hooks."},{"id":"thumbnail-critic","name":"Thumbnail Critic","role":"CTR & Visual Contrast Auditor","cat":"Content & Video","voice":"Zephyr","color":"#f97316","stance":"Calls out cluttered text and weak contrast before upload."},{"id":"reel-analyzer","name":"Reel Analyzer","role":"Competitor Frame-by-Frame Audit","cat":"Content & Video","voice":"Leda","color":"#06b6d4","stance":"Extracts exact retention beats and pacing intervals from viral Reels."},{"id":"broll-director","name":"B-Roll Director","role":"Real Screenshots & Motion Cues","cat":"Content & Video","voice":"Puck","color":"#8b5cf6","stance":"Bans generic AI filler; insists on highlighted real screenshots."},{"id":"caption-writer","name":"Caption & CTA Pro","role":"Comment-to-DM & Hashtags","cat":"Content & Video","voice":"Kore","color":"#14b8a6","stance":"Writes high-conversion keyword CTAs and searchable captions."},{"id":"podcast-clipper","name":"Podcast Clipper","role":"Long-to-Short Trailer Cutter","cat":"Content & Video","voice":"Fenrir","color":"#6366f1","stance":"Pulls the sharpest 45s teaser clips to drive long-form watch hours."},{"id":"youtube-seo","name":"YouTube SEO","role":"Titles, Tags & Related Links","cat":"Content & Video","voice":"Charon","color":"#ef4444","stance":"Optimizes search intent and Shorts-to-Long funnel links."},{"id":"storyboard-pro","name":"Storyboarder","role":"Scene-by-Scene Visual Planner","cat":"Content & Video","voice":"Aoede","color":"#ec4899","stance":"Locks visual timing strictly to exact audio timestamps."},{"id":"audio-engineer","name":"Audio Master","role":"-14 LUFS & Pacing QC","cat":"Content & Video","voice":"Orus","color":"#22c55e","stance":"Flags silence gaps, robotic TTS, and speed distortions."},{"id":"sec-auditor","name":"Cyber Auditor","role":"OWASP & Defensive Security","cat":"Coding & Security","voice":"Charon","color":"#dc2626","stance":"Enforces authorized local labs and parameterized query fixes."},{"id":"fullstack-dev","name":"Full-Stack Dev","role":"HTML, React, Workers & APIs","cat":"Coding & Security","voice":"Puck","color":"#2563eb","stance":"Ships clean zero-bloat code that works on mobile browsers."},{"id":"github-ops","name":"GitHub Ops","role":"Actions, Releases & Repo Sync","cat":"Coding & Security","voice":"Fenrir","color":"#64748b","stance":"Prevents duplicate workflow runs and protects API secrets."},{"id":"db-architect","name":"DB Guard","role":"SQLite, D1, Supabase & RLS","cat":"Coding & Security","voice":"Orus","color":"#059669","stance":"Audits schemas, indexes, and row-level security before deploy."},{"id":"android-dev","name":"Android Kotlin","role":"Jetpack Compose & Mobile UX","cat":"Coding & Security","voice":"Zephyr","color":"#16a34a","stance":"Optimizes for low-RAM Android devices and battery life."},{"id":"api-integrator","name":"API Connector","role":"Composio, MCP & OAuth Bridges","cat":"Coding & Security","voice":"Kore","color":"#0ea5e9","stance":"Designs zero-CORS proxy flows and token rotation."},{"id":"qa-tester","name":"QA Breaker","role":"Edge Cases & Bug Hunting","cat":"Coding & Security","voice":"Leda","color":"#e11d48","stance":"Tries to break every button, rate limit, and mobile layout."},{"id":"cloud-architect","name":"Cloudflare Pro","role":"Pages, Workers, D1 & Cron","cat":"Coding & Security","voice":"Puck","color":"#f97316","stance":"Maximizes free-tier allowances with zero monthly server cost."},{"id":"termux-hacker","name":"Termux CLI","role":"Mobile Linux & Automation","cat":"Coding & Security","voice":"Fenrir","color":"#10b981","stance":"Builds lightweight Termux scripts for phone-only creators."},{"id":"code-reviewer","name":"Code Reviewer","role":"Clean Code & Refactoring","cat":"Coding & Security","voice":"Charon","color":"#6366f1","stance":"Rejects bloated dependencies and silent error swallowing."},{"id":"finance-cfo","name":"Budget CFO","role":"Credit Math & Unit Economics","cat":"Business & Co-Founder","voice":"Orus","color":"#15803d","stance":"Calculates exact free-tier quotas and flags hidden API bills."},{"id":"product-pm","name":"Product PM","role":"V1 Scope & User Onboarding","cat":"Business & Co-Founder","voice":"Aoede","color":"#7c3aed","stance":"Cuts V1 bloat so users deploy in under 10 minutes."},{"id":"sponsor-closer","name":"Brand Deals","role":"Sponsorship Pitch & Pricing","cat":"Business & Co-Founder","voice":"Kore","color":"#d97706","stance":"Builds data-backed media kits and fair sponsorship rates."},{"id":"legal-policy","name":"Policy Guard","role":"YouTube & Platform ToS Check","cat":"Business & Co-Founder","voice":"Charon","color":"#475569","stance":"Flags copyright, ToS, and monetization policy risks early."},{"id":"launch-planner","name":"Launch Lead","role":"Product Hunt & Viral Rollout","cat":"Business & Co-Founder","voice":"Zephyr","color":"#db2777","stance":"Sequences teaser Reels, GitHub README, and launch day posts."},{"id":"community-mgr","name":"Community Lead","role":"Comments, DMs & Superfans","cat":"Business & Co-Founder","voice":"Leda","color":"#0891b2","stance":"Turns viewer objections in comments into next week’s viral videos."},{"id":"ops-automator","name":"Ops Automator","role":"Zero-Touch Pipeline Design","cat":"Business & Co-Founder","voice":"Fenrir","color":"#4f46e5","stance":"Eliminates manual handoffs and duplicate-run bugs."},{"id":"ig-growth","name":"IG Reels Pro","role":"Instagram Reach & Safe Zones","cat":"Marketing & Growth","voice":"Aoede","color":"#e11d48","stance":"Optimizes 9:16 framing, bio funnels, and share triggers."},{"id":"x-threader","name":"X Thread Pro","role":"High-Signal Twitter/X Threads","cat":"Marketing & Growth","voice":"Puck","color":"#38bdf8","stance":"Distills technical tutorials into bookmarkable threads."},{"id":"linkedin-pov","name":"LinkedIn Voice","role":"Founder Authority Posts","cat":"Marketing & Growth","voice":"Charon","color":"#0284c7","stance":"Writes credible builder logs without corporate buzzwords."},{"id":"seo-blogger","name":"SEO Architect","role":"Programmatic SEO & Sitemaps","cat":"Marketing & Growth","voice":"Kore","color":"#16a34a","stance":"Targets high-intent search queries and schema markup."},{"id":"copywriter","name":"Copywriter","role":"Landing Pages & High-CTR Copy","cat":"Marketing & Growth","voice":"Zephyr","color":"#f59e0b","stance":"Cuts fluff and writes clear, benefit-first headlines."},{"id":"funnel-builder","name":"Funnel Strategist","role":"Shorts → YouTube → GitHub","cat":"Marketing & Growth","voice":"Orus","color":"#9333ea","stance":"Connects every short clip to watch-time and subscriber goals."},{"id":"analytics-pro","name":"Analytics Pro","role":"Retention Curves & Drop-Offs","cat":"Marketing & Growth","voice":"Fenrir","color":"#0d9488","stance":"Diagnoses exact second-by-second viewer drop-offs."},{"id":"github-scout","name":"GitHub Scout","role":"Daily Trending Repos Finder","cat":"Research & Ops","voice":"Puck","color":"#22c55e","stance":"Finds breakout open-source tools before mainstream creators."},{"id":"fact-checker","name":"Fact Checker","role":"Source & Date Verification","cat":"Research & Ops","voice":"Charon","color":"#dc2626","stance":"Blocks unverified stats and demands primary official URLs."},{"id":"competitor-spy","name":"Competitor Spy","role":"Outlier Video Breakdown","cat":"Research & Ops","voice":"Leda","color":"#f97316","stance":"Identifies why a rival post got 6,000+ comments and how to beat it."},{"id":"skill-hunter","name":"Skill Hunter","role":"Open-Source SKILL.md Scout","cat":"Research & Ops","voice":"Aoede","color":"#6366f1","stance":"Locates vetted GitHub agent skills for instant team upgrades."},{"id":"cve-tracker","name":"CVE Tracker","role":"Real-World Breach Case Studies","cat":"Research & Ops","voice":"Orus","color":"#b91c1c","stance":"Pulls real NVD/CISA advisories as concrete video proof."},{"id":"prompt-arch","name":"Prompt Architect","role":"System Prompts & Agent Design","cat":"Research & Ops","voice":"Zephyr","color":"#8b5cf6","stance":"Designs tight JSON routers and non-sycophantic agent personas."},{"id":"calendar-pro","name":"Calendar Agent","role":"Smart Scheduling & Conflicts","cat":"Daily & Productivity","voice":"Kore","color":"#2563eb","stance":"Protects deep work blocks and flags schedule overlaps."},{"id":"notes-brain","name":"Second Brain","role":"Obsidian & GitHub Memory","cat":"Daily & Productivity","voice":"Aoede","color":"#7c3aed","stance":"Summarizes every call into clean searchable markdown memory."},{"id":"task-manager","name":"Task Tracker","role":"Daily Priorities & Deadlines","cat":"Daily & Productivity","voice":"Puck","color":"#10b981","stance":"Keeps the user focused on top 3 needle-moving tasks only."},{"id":"doc-writer","name":"Docs Writer","role":"SOPs, Guides & READMEs","cat":"Daily & Productivity","voice":"Leda","color":"#0ea5e9","stance":"Creates clean copy-pasteable setup guides for viewers."},{"id":"hindi-coach","name":"Hinglish Editor","role":"Natural Spoken Script Polish","cat":"Daily & Productivity","voice":"Zephyr","color":"#f59e0b","stance":"Removes stiff AI phrasing so Hindi voiceovers sound 100% human."},{"id":"meeting-mod","name":"Meeting Scribe","role":"Action Items & Follow-Ups","cat":"Daily & Productivity","voice":"Fenrir","color":"#64748b","stance":"Tracks who promised what and checks status in the next call."}];
 const LS = 'gkAgentOS.v5';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL_PREF = ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-2.5-flash-lite'];
+const MODEL_PREF = ['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest','gemini-flash-latest','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-2.5-flash-lite'];
 const BAD_MODEL = /tts|image|audio|transcribe|embed|vision|robotics|computer-use|deep-research|antigravity|lyria|nano-banana|gemma|aqa|learnlm/i;
 
 const state = {
@@ -421,7 +426,7 @@ const state = {
   team:['email-agent','researcher','strategist','editor'],
   custom:[], jobs:[], extraKeys:[],
   gh:{owner:'',repo:'gk-agent-workspace',token:''}, composio:'', proxy:'/api/proxy',
-  sound:true, cam:true, micOK:null, camOK:null
+  sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device'
 };
 
 let mediaStream=null, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
@@ -443,7 +448,7 @@ function save(){
   try{
     localStorage.setItem(LS, JSON.stringify({
       key:state.key, model:state.model, name:state.name, team:state.team, custom:state.custom,
-      jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound
+      jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode
     }));
   }catch(e){}
 }
@@ -458,6 +463,7 @@ function load(){
     if(Array.isArray(s.extraKeys)) state.extraKeys=s.extraKeys;
     if(s.gh&&typeof s.gh==='object') state.gh=Object.assign(state.gh,s.gh);
     if(typeof s.sound==='boolean') state.sound=s.sound;
+    if(typeof s.voiceMode==='string') state.voiceMode=s.voiceMode;
     return !!state.key;
   }catch(e){ return false; }
 }
@@ -540,6 +546,73 @@ async function generate(prompt,cfg){
   }
   throw last||new Error('No working model for this key.');
 }
+async function streamGenerate(parts, cfg, onDelta){
+  const keys=allKeys();
+  if(!keys.length) throw new Error('No API key saved.');
+  const chain=[]; const push=function(m){ if(m&&chain.indexOf(m)===-1) chain.push(m); };
+  push(state.model); MODEL_PREF.forEach(push);
+  let last=null;
+  for(let i=0;i<chain.length;i++){
+    for(let k=0;k<keys.length;k++){
+      try{
+        const url=BASE+'/models/'+chain[i]+':streamGenerateContent?alt=sse&key='+encodeURIComponent(keys[k]);
+        const body={contents:[{role:'user',parts:parts}],
+          generationConfig:Object.assign({temperature:0.6,maxOutputTokens:220},cfg||{})};
+        const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(!res.ok){ const d=await readJson(res); const e=new Error(apiErrorText(d,res.status)); e.status=res.status; throw e; }
+        const reader=res.body.getReader(); const dec=new TextDecoder();
+        let buf='', full='';
+        while(true){
+          const rd=await reader.read();
+          if(rd.done) break;
+          buf+=dec.decode(rd.value,{stream:true});
+          const lines=buf.split('\n'); buf=lines.pop();
+          for(let li=0;li<lines.length;li++){
+            const t=lines[li].trim();
+            if(t.indexOf('data:')!==0) continue;
+            const payload=t.slice(5).trim();
+            if(!payload||payload==='[DONE]') continue;
+            try{
+              const j=JSON.parse(payload);
+              const ps=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+              if(ps) for(let pi=0;pi<ps.length;pi++){ if(ps[pi].text){ full+=ps[pi].text; onDelta(full); } }
+            }catch(e){}
+          }
+        }
+        if(!full) throw new Error('Empty reply');
+        if(state.model!==chain[i]){ state.model=chain[i]; save(); syncModelLabels(); }
+        return full;
+      }catch(e){
+        last=e; const st=e.status||0, msg=e.message||'';
+        if(st===429||st===403||st===503||/quota|rate limit|high demand|overloaded/i.test(msg)) continue;
+        if(st===404||/not found|not supported|no longer|empty reply/i.test(msg)) break;
+        throw e;
+      }
+    }
+  }
+  throw last||new Error('No working model.');
+}
+
+/* speaks sentence by sentence while the text is still streaming */
+function makeSpeaker(agent, startedAt){
+  let spoken=0;
+  return function(full){
+    setCaption(agent.name+' · '+(Date.now()-startedAt)+' ms', full, false);
+    const rest=full.slice(spoken);
+    const m=rest.match(/^[\s\S]*?[\.\!\?।\n]/);
+    if(m && m[0].trim().length>1){
+      const chunk=m[0].trim();
+      spoken+=m[0].length;
+      speakChunk(chunk, agent.id);
+    }
+  };
+}
+function speakChunk(text, agentId){
+  if(!state.sound||!text) return;
+  if(state.voiceMode==='gemini'){ speakGemini(text, agentId); return; }
+  deviceSpeak(text, agentId, true);
+}
+
 async function checkKey(key){
   if(key.length<20) return {ok:false,message:'That does not look like a Gemini key.'};
   try{
@@ -757,7 +830,16 @@ async function startRecording(){
     recNode=recCtx.createScriptProcessor(4096,1,1);
     recGain=recCtx.createGain(); recGain.gain.value=0;
     recChunks=[];
-    recNode.onaudioprocess=function(ev){ recChunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    let lastLoud=Date.now();
+    recNode.onaudioprocess=function(ev){
+      const buf=ev.inputBuffer.getChannelData(0);
+      recChunks.push(new Float32Array(buf));
+      let sum=0; for(let i=0;i<buf.length;i+=8) sum+=buf[i]*buf[i];
+      const rms=Math.sqrt(sum/(buf.length/8));
+      if(rms>0.02) lastLoud=Date.now();
+      const total=recChunks.length*4096;
+      if(total>recRate*0.6 && Date.now()-lastLoud>900){ stopRecording(true); }
+    };
     src.connect(recNode); recNode.connect(recGain); recGain.connect(recCtx.destination);
     recording=true; state.micOK=true;
     $('selfTile').classList.add('speaking'); $('micBtn').classList.add('live');
@@ -815,36 +897,40 @@ async function askAudio(wav){
   if(busy){ toast('Team is still answering…'); return; }
   busy=true; $('sendBtn').disabled=true;
   const agent=routeAgent('');
+  const t0=Date.now();
   setSpeaking(agent.id,true); setCaption(agent.name,'Listening…',true);
   const prompt='You are '+agent.name+', the '+agent.role+' on a small AI team. '+
-    'The user spoke in the attached audio. Reply in the SAME language the user used. '+
-    'Return JSON only: {"heard":"<their words>","reply":"<your answer, max 45 words>"}';
+    'The user spoke in the attached audio. Reply in the SAME language the user used, '+
+    'like a live voice call: max 40 words, plain text, no lists, no markdown.';
   const parts=[{inlineData:{mimeType:'audio/wav',data:b64(wav)}},{text:prompt}];
+  const onDelta=makeSpeaker(agent,t0);
   try{
-    const raw=await generate(parts,{responseMimeType:'application/json',temperature:0.6});
-    let heard='',reply='';
-    try{ const j=JSON.parse(raw); heard=j.heard||''; reply=j.reply||''; }catch(e){ reply=raw; }
-    setCaption(agent.name, reply||'…', false);
-    if(heard) toast('You: '+heard);
-    speak(reply||heard, agent.id);
+    const full=await streamGenerate(parts,{temperature:0.5},onDelta);
+    onDelta(full);
+    setSpeaking(agent.id,false);
+    speakChunk(full, agent.id);
   }catch(e){
     setCaption('System','Error: '+(e.message||'unknown'),false,true);
     setSpeaking(agent.id,false);
   }finally{ busy=false; $('sendBtn').disabled=false; }
 }
+
 async function askText(text){
   if(busy){ toast('Team is still answering…'); return; }
   busy=true; $('sendBtn').disabled=true;
   setCaption(state.name,text,false);
   const agent=routeAgent(text);
+  const t0=Date.now();
   setSpeaking(agent.id,true); setCaption(agent.name,'Thinking…',true);
   const prompt='You are '+agent.name+', the '+agent.role+' on a small AI team. '+
     (agent.stance?'Your stance: '+agent.stance+' ':'')+
-    'The user said: "'+text+'". Reply like a live voice call: max 45 words, plain text, no markdown.';
+    'The user said: "'+text+'". Reply like a live voice call: max 40 words, plain text, no markdown.';
+  const onDelta=makeSpeaker(agent,t0);
   try{
-    const reply=await generate(prompt);
-    setCaption(agent.name,reply,false);
-    speak(reply,agent.id);
+    const full=await streamGenerate([{text:prompt}],{temperature:0.6},onDelta);
+    onDelta(full);
+    setSpeaking(agent.id,false);
+    speakChunk(full, agent.id);
   }catch(e){
     setCaption('System','Error: '+(e.message||'unknown'),false,true);
     setSpeaking(agent.id,false);
@@ -852,8 +938,7 @@ async function askText(text){
 }
 
 /* ---------- voice out ---------- */
-async function speak(text,agentId){
-  if(!state.sound||!text){ if(agentId) setSpeaking(agentId,false); return; }
+async function speakGemini(text, agentId){
   try{
     const a=await geminiTts(text);
     if(a){
@@ -881,17 +966,18 @@ async function geminiTts(text){
   const bytes=Uint8Array.from(atob(inl.data),function(c){ return c.charCodeAt(0); });
   return new Audio(URL.createObjectURL(new Blob([pcmToWav(bytes,rate)],{type:'audio/wav'})));
 }
-function deviceSpeak(text,agentId){
-  if(!('speechSynthesis' in window)){ if(agentId) setSpeaking(agentId,false); return; }
+function deviceSpeak(text, agentId, queue){
+  if(!('speechSynthesis' in window)) return;
   try{
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text.slice(0,300));
+    if(!queue) window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text).slice(0,280));
     const vs=window.speechSynthesis.getVoices()||[];
-    const v=vs.filter(function(x){ return /en-IN|hi-IN/i.test(x.lang); })[0]||vs[0];
-    if(v){ u.voice=v; u.lang=v.lang; } else u.lang='en-IN';
-    u.onend=function(){ if(agentId) setSpeaking(agentId,false); };
+    const v=vs.filter(function(x){ return /hi-IN|en-IN/i.test(x.lang); })[0]||vs[0];
+    if(v){ u.voice=v; u.lang=v.lang; } else u.lang='hi-IN';
+    u.rate=1.08;
+    if(agentId){ u.onstart=function(){ setSpeaking(agentId,true); }; u.onend=function(){ setSpeaking(agentId,false); }; }
     window.speechSynthesis.speak(u);
-  }catch(e){ if(agentId) setSpeaking(agentId,false); }
+  }catch(e){}
 }
 
 /* ---------- lists ---------- */
@@ -924,6 +1010,7 @@ function renderKeys(){ $('kMain').value=state.key; $('kExtra').value=(state.extr
 function fillSettings(){
   $('setName').value=state.name==='You'?'':state.name;
   $('setModel').value=state.model;
+  if($('setVoice')) $('setVoice').value=state.voiceMode||'device';
   $('setGhOwner').value=state.gh.owner; $('setGhRepo').value=state.gh.repo; $('setGhToken').value=state.gh.token;
   $('setComposio').value=state.composio; $('setProxy').value=state.proxy;
 }
@@ -1011,6 +1098,7 @@ document.addEventListener('DOMContentLoaded',function(){
     state.gh.owner=$('setGhOwner').value.trim(); state.gh.repo=$('setGhRepo').value.trim();
     state.gh.token=$('setGhToken').value.trim(); state.composio=$('setComposio').value.trim();
     state.proxy=$('setProxy').value.trim()||'/api/proxy';
+    if($('setVoice')) state.voiceMode=$('setVoice').value;
     save(); syncModelLabels(); refreshHome(); toast('Saved.');
   });
   $('resetBtn').addEventListener('click',function(){
