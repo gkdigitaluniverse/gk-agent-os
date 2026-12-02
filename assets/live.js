@@ -12,7 +12,7 @@ const LIVE_TOOLS=[{functionDeclarations:[
 const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
 
 let liveWS=null, liveMicCtx=null, liveStream=null, liveNode=null, liveReady=false,
-    livePlaying=null, livePlayHead=0, liveSources=[], liveMuted=false, liveModelIdx=0, liveTurnCount=0;
+    livePlaying=null, livePlayHead=0, liveSources=[], liveMuted=false, liveModelIdx=0, liveTurnCount=0, liveNoTools=false;
 
 function setLiveStatus(txt, state){
   const st=$('liveStatus'); if(st) st.textContent=txt;
@@ -88,17 +88,21 @@ let liveTimer=null;
 function connectLive(){
   const model=LIVE_MODELS[Math.min(liveModelIdx,LIVE_MODELS.length-1)];
   const url=LIVE_WS+'?key='+encodeURIComponent(allKeys()[0]);
-  setLiveStatus('Connecting… ('+model.replace('gemini-','')+')','');
+  setLiveStatus('Connecting… ('+model.replace('gemini-','')+(liveNoTools?' · no tools':'')+')','');
   try{ liveWS=new WebSocket(url); }
   catch(e){ setLiveStatus('WebSocket blocked by browser','err'); return; }
 
   clearTimeout(liveTimer);
   liveTimer=setTimeout(function(){
     if(!liveReady){
-      const why='Model "'+model+'" ne 10 second me jawab nahi diya';
+      const why='Model "'+model+'" ne 5 second me jawab nahi diya';
       try{ if(liveWS){ liveWS.onclose=null; liveWS.close(); } }catch(e){}
       liveWS=null;
-      if(liveModelIdx<LIVE_MODELS.length-1){
+      if(!liveNoTools){
+        liveNoTools=true;
+        setLiveStatus('Tools ke bina try kar raha hoon…','');
+        connectLive();
+      }else if(liveModelIdx<LIVE_MODELS.length-1){
         liveModelIdx++;
         setLiveStatus('Dusra model try kar raha hoon…','');
         connectLive();
@@ -107,7 +111,7 @@ function connectLive(){
         showLiveError(why);
       }
     }
-  },10000);
+  },5000);
 
   liveWS.onopen=function(){
     const agent=agentById(state.team[0])||AGENTS[0];
@@ -132,7 +136,7 @@ function connectLive(){
       systemInstruction:{ parts:[{ text:sys }] },
       inputAudioTranscription:{},
       outputAudioTranscription:{},
-      tools:LIVE_TOOLS
+      ...(liveNoTools?{}:{tools:LIVE_TOOLS})
     }};
     try{ liveWS.send(JSON.stringify(setup)); }catch(e){}
   };
@@ -150,10 +154,14 @@ function connectLive(){
     clearTimeout(liveTimer);
     if(!liveReady){
       const why='Connection band ho gaya (code '+ev.code+(ev.reason?(' — '+ev.reason):'')+')';
-      if(liveModelIdx<LIVE_MODELS.length-1){
+      if(!liveNoTools){
+        liveNoTools=true;
+        setLiveStatus('Tools ke bina try…','');
+        setTimeout(connectLive,300);
+      }else if(liveModelIdx<LIVE_MODELS.length-1){
         liveModelIdx++;
         setLiveStatus('Dusra model try…','');
-        setTimeout(connectLive,400);
+        setTimeout(connectLive,300);
       }else{
         setLiveStatus('Connect nahi hua','err');
         showLiveError(why);
