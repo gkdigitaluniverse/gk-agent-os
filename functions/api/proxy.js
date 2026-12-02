@@ -37,3 +37,21 @@ export async function onRequestPost(context) {
     });
   }
 }
+
+// GET/OPTIONS are not used by the app; answer cleanly instead of erroring.
+export async function onRequestGet() {
+  return new Response(JSON.stringify({ error: "Use POST" }), {
+    status: 405,
+    headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+  });
+}
+export async function onRequestOptions() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    }
+  });
+}
