@@ -95,6 +95,9 @@
   .inline-note{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);
     background:var(--panel-2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.5}
   .inline-note b{color:#cdd5e3}
+  .key-detail{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;border:1px solid var(--line);word-break:break-word}
+  .key-detail.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35);color:#a7e9c4}
+  .key-detail.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#ffb4b4}
 
   /* ---------- app shell ---------- */
   #appScreen{min-height:100vh;display:grid;grid-template-columns:236px 1fr}
@@ -384,6 +387,11 @@
             <div class="hint">Used for agent replies and voice.</div>
           </div>
           <div class="field">
+            <label>Model</label>
+            <input class="input" id="setModel" placeholder="gemini-2.5-flash" />
+            <div class="hint">Detected automatically when you test the key. Leave empty to auto-pick.</div>
+          </div>
+          <div class="field">
             <label>Extra keys (one per line, auto-failover)</label>
             <textarea class="input" id="setExtraKeys" rows="3" placeholder="AIza…"></textarea>
           </div>
@@ -431,7 +439,7 @@ const DEFAULT_TEAM = ['co-founder','researcher','strategist','editor','hook-writ
 const LS_KEY = 'gkAgentOS.v2';
 
 const state = {
-  setup: { geminiKey:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' },
+  setup: { geminiKey:'', model:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' },
   setupComplete: false,
   wizardStep: 1,
   team: DEFAULT_TEAM.slice(),
@@ -451,7 +459,7 @@ function load(){
     if(!raw) return;
     const saved = JSON.parse(raw);
     Object.assign(state, saved);
-    state.setup = Object.assign({ geminiKey:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' }, saved.setup || {});
+    state.setup = Object.assign({ geminiKey:'', model:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' }, saved.setup || {});
     if(!Array.isArray(state.team) || !state.team.length) state.team = DEFAULT_TEAM.slice();
     if(!Array.isArray(state.custom)) state.custom = [];
     if(!Array.isArray(state.jobs)) state.jobs = [];
@@ -513,9 +521,10 @@ function renderStepBody(step){
       '<div class="field"><label>Gemini API key</label>' +
       '<input class="input" id="wizGemini" type="password" placeholder="AIza…" value="' + escapeAttr(s.geminiKey) + '" />' +
       '<div class="hint">Get a free key at aistudio.google.com → “Get API key”. It stays in this browser.</div></div>' +
-      '<div style="display:flex;gap:8px;align-items:center">' +
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<button class="btn sm" id="wizTestKey">Test key</button>' +
       '<span id="wizKeyStatus" style="font-size:12.5px;color:var(--muted-2)"></span></div>' +
+      '<div id="wizKeyDetail" class="key-detail hidden"></div>' +
       '<div class="inline-note" style="margin-top:16px"><span>ℹ️</span><div>Add more keys later in <b>Settings</b> to auto-switch when one hits a rate limit.</div></div>';
   }
   if(step === 2){
@@ -548,20 +557,30 @@ function bindStepEvents(step){
   if(step === 1){
     const btn = document.getElementById('wizTestKey');
     if(btn) btn.addEventListener('click', async () => {
-      const key = document.getElementById('wizGemini').value.trim();
       const status = document.getElementById('wizKeyStatus');
+      const detail = document.getElementById('wizKeyDetail');
+      const key = cleanKey(document.getElementById('wizGemini').value);
       if(key.length < 10){ status.textContent = 'That key looks too short.'; status.style.color = '#f7c777'; return; }
-      status.textContent = 'Testing…'; status.style.color = 'var(--muted-2)';
-      const ok = await testGeminiKey(key);
-      status.textContent = ok ? 'Key works.' : 'Key did not work — check it and try again.';
-      status.style.color = ok ? '#7ee2a8' : '#ff9f9f';
+      status.textContent = 'Checking…'; status.style.color = 'var(--muted-2)';
+      detail.className = 'key-detail hidden';
+      const r = await validateGeminiKey(key);
+      status.textContent = r.ok ? 'Key works' : 'Key problem';
+      status.style.color = r.ok ? '#7ee2a8' : '#ff9f9f';
+      detail.className = 'key-detail ' + (r.ok ? 'ok' : 'bad');
+      detail.textContent = r.message;
+      if(r.ok){
+        state.setup.geminiKey = key;
+        if(r.model) state.setup.model = r.model;
+        save();
+        document.getElementById('wizGemini').value = key;
+      }
     });
   }
 }
 
 function collectStep(step){
   const s = state.setup;
-  if(step === 1){ const el = document.getElementById('wizGemini'); if(el) s.geminiKey = el.value.trim(); }
+  if(step === 1){ const el = document.getElementById('wizGemini'); if(el) s.geminiKey = cleanKey(el.value); }
   if(step === 2){
     const a = document.getElementById('wizGhOwner'), b = document.getElementById('wizGhRepo'), c = document.getElementById('wizGhToken');
     if(a) s.ghOwner = a.value.trim(); if(b) s.ghRepo = b.value.trim(); if(c) s.ghToken = c.value.trim();
@@ -706,49 +725,139 @@ function setSpeaking(id, on){
 }
 
 async function askAgent(agent, userText){
-  const key = state.setup.geminiKey;
+  const key = cleanKey(state.setup.geminiKey);
   if(!key || key.length < 10) return 'Add your Gemini API key in Settings so I can actually answer.';
   const system = 'You are ' + agent.name + ', the ' + agent.role + ' on a small AI team. ' +
     'Your stance: ' + (agent.stance || 'Be direct and useful.') +
     ' Answer in at most 90 words, plain text, no markdown.';
   const history = state.transcript.slice(-6).map(m => (m.role === 'me' ? 'User: ' : m.name + ': ') + m.text).join('\n');
   const prompt = system + '\n\nConversation so far:\n' + history + '\n\nUser: ' + userText + '\n' + agent.name + ':';
-  try{
-    const res = await geminiCall(prompt, key);
-    return res || 'I could not reach the model just now. Try again in a moment.';
-  }catch(e){
-    return 'Connection problem: ' + (e && e.message ? e.message : 'unknown error') + '. Check your key in Settings.';
+  const chain = [state.setup.model].concat(MODEL_PREF).filter((m, i, arr) => m && arr.indexOf(m) === i);
+  let lastErr = 'unknown error';
+  for(let i = 0; i < chain.length; i++){
+    try{
+      const out = await geminiGenerate(prompt, key, chain[i]);
+      if(chain[i] !== state.setup.model){ state.setup.model = chain[i]; save(); }
+      return out;
+    }catch(e){
+      lastErr = (e && e.message) ? e.message : 'unknown error';
+      if(/not found|not supported|does not exist|unsupported|no longer/i.test(lastErr)) continue;
+      break;
+    }
   }
+  return 'I could not get a reply: ' + lastErr;
 }
 
-async function geminiCall(prompt, key){
-  const url = (state.setup.proxyUrl || '/api/proxy');
-  const target = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
-  const body = { contents: [{ parts: [{ text: prompt }] }] };
-  const payload = { targetUrl: target, method:'POST', headers: { 'x-goog-api-key': key }, payload: body };
+// ================= GEMINI KEY + MODEL HELPERS =================
+const GOOGLE_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const MODEL_PREF = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest','gemini-1.5-flash','gemini-1.5-flash-8b'];
+
+function cleanKey(raw){
+  return String(raw == null ? '' : raw)
+    .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
+    .trim()
+    .replace(/^["'`]+/, '')
+    .replace(/["'`]+$/, '')
+    .replace(/^Bearer\s+/i, '')
+    .replace(/\s+/g, '');
+}
+
+function apiErrorText(data, status){
+  const msg = data && data.error && data.error.message;
+  if(msg) return msg;
+  if(status === 400) return 'Google rejected the request (HTTP 400). This usually means the API key is wrong or has a typo.';
+  if(status === 401) return 'The key was not accepted (HTTP 401).';
+  if(status === 403) return 'Access denied (HTTP 403). The key may be restricted, or the Gemini API is not enabled for it.';
+  if(status === 404) return 'Model not found (HTTP 404). The key itself may still be valid.';
+  if(status === 429) return 'Rate limit reached (HTTP 429). The key is valid but out of quota right now.';
+  return 'Request failed (HTTP ' + status + ').';
+}
+
+async function readJson(res){
+  let txt = '';
+  try { txt = await res.text(); } catch(e) { txt = ''; }
+  try { return JSON.parse(txt); }
+  catch(e){ return { error: { message: 'Unexpected response from the server (HTTP ' + res.status + ').' } }; }
+}
+
+async function listGeminiModels(key){
+  const res = await fetch(GOOGLE_BASE + '/models?pageSize=200&key=' + encodeURIComponent(key));
+  const data = await readJson(res);
+  if(!res.ok) throw new Error(apiErrorText(data, res.status));
+  const models = ((data && data.models) || []).filter(function(m){
+    return (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1;
+  });
+  return models.map(function(m){ return String(m.name || '').replace(/^models\//, ''); }).filter(Boolean);
+}
+
+function pickModel(names){
+  for(let i = 0; i < MODEL_PREF.length; i++){
+    if(names.indexOf(MODEL_PREF[i]) !== -1) return MODEL_PREF[i];
+  }
+  const flash = names.filter(function(n){ return n.indexOf('flash') !== -1 && n.indexOf('thinking') === -1; });
+  return flash[0] || names[0] || '';
+}
+
+async function geminiGenerate(prompt, key, model){
+  const base = GOOGLE_BASE + '/models/' + model + ':generateContent';
+  const body = {
+    contents: [{ role:'user', parts: [{ text: prompt }] }],
+    generationConfig: { temperature: 0.7, maxOutputTokens: 400 }
+  };
   let res, data;
   try{
-    res = await fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
-    data = await res.json();
-  }catch(e){
-    // fall back to calling Google directly (works from the browser)
-    res = await fetch(target, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
-    data = await res.json();
+    res = await fetch(base + '?key=' + encodeURIComponent(key), {
+      method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body)
+    });
+    data = await readJson(res);
+  }catch(netErr){
+    const proxy = state.setup.proxyUrl || '/api/proxy';
+    res = await fetch(proxy, {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ targetUrl: base, method:'POST', headers:{ 'x-goog-api-key': key }, payload: body })
+    });
+    data = await readJson(res);
   }
-  if(data && data.candidates && data.candidates[0]){
-    const parts = (data.candidates[0].content && data.candidates[0].content.parts) || [];
-    const out = parts.map(p => p.text || '').join(' ').trim();
-    if(out) return out;
+  if(!res.ok || (data && data.error)) throw new Error(apiErrorText(data, res.status));
+  const cand = data && data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.map(function(p){ return p.text || ''; }).join(' ').trim();
+  if(!text){
+    const why = cand && cand.finishReason;
+    throw new Error('The model returned no text' + (why ? ' (finish reason: ' + why + ')' : '') + '.');
   }
-  if(data && data.error) throw new Error(data.error.message || 'API error');
-  return '';
+  return text;
 }
 
-async function testGeminiKey(key){
+async function validateGeminiKey(rawKey){
+  const key = cleanKey(rawKey);
+  if(key.length < 20){
+    return { ok:false, message:'This does not look like a Gemini API key. A normal key starts with "AIza" and is about 39 characters long.' };
+  }
   try{
-    const out = await geminiCall('Reply with the single word: OK', key);
-    return !!out;
-  }catch(e){ return false; }
+    const names = await listGeminiModels(key);
+    if(!names.length){
+      return { ok:false, message:'The key was accepted, but no text model is enabled on it. Create a new key in Google AI Studio.' };
+    }
+    const model = pickModel(names);
+    return { ok:true, model: model, message:'Key is valid. ' + names.length + ' models available — using ' + model + '.' };
+  }catch(err){
+    const msg = (err && err.message) ? err.message : 'Network error';
+    if(/failed to fetch|networkerror|load failed|network request failed/i.test(msg)){
+      return await probeViaProxy(key);
+    }
+    return { ok:false, message: msg };
+  }
+}
+
+async function probeViaProxy(key){
+  const model = state.setup.model || MODEL_PREF[0];
+  try{
+    await geminiGenerate('Reply with the single word: OK', key, model);
+    return { ok:true, model: model, message:'Key is valid (checked through the proxy). Using ' + model + '.' };
+  }catch(e){
+    return { ok:false, message:(e && e.message) ? e.message : 'Could not reach Google.' };
+  }
 }
 
 function speak(text){
@@ -885,14 +994,15 @@ function deleteJob(i){
 function fillSettings(){
   const s = state.setup;
   const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ''; };
-  set('setGemini', s.geminiKey); set('setExtraKeys', s.extraKeys);
+  set('setGemini', s.geminiKey); set('setModel', s.model); set('setExtraKeys', s.extraKeys);
   set('setGhOwner', s.ghOwner); set('setGhRepo', s.ghRepo); set('setGhToken', s.ghToken);
   set('setComposio', s.composioKey); set('setProxy', s.proxyUrl || '/api/proxy');
 }
 
 function saveSettings(){
   const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-  state.setup.geminiKey = v('setGemini');
+  state.setup.geminiKey = cleanKey(v('setGemini'));
+  state.setup.model = v('setModel');
   state.setup.extraKeys = v('setExtraKeys');
   state.setup.ghOwner = v('setGhOwner');
   state.setup.ghRepo = v('setGhRepo');
@@ -950,11 +1060,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
   document.getElementById('btnReset').addEventListener('click', resetApp);
   document.getElementById('btnTestKey').addEventListener('click', async () => {
-    const key = document.getElementById('setGemini').value.trim();
+    const key = cleanKey(document.getElementById('setGemini').value);
     if(key.length < 10){ toast('Enter a key first.', true); return; }
-    toast('Testing…');
-    const ok = await testGeminiKey(key);
-    toast(ok ? 'Key works.' : 'Key did not work.', !ok);
+    toast('Checking key…');
+    const r = await validateGeminiKey(key);
+    if(r.ok){
+      state.setup.geminiKey = key;
+      if(r.model) state.setup.model = r.model;
+      save();
+      document.getElementById('setModel').value = state.setup.model;
+    }
+    toast(r.message, !r.ok);
   });
 
   if(state.setupComplete){
