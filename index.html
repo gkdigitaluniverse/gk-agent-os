@@ -219,6 +219,19 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(244,63,94,.34)}
   .lend svg{width:25px;height:25px}
 
+  /* connect */
+  .step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .num{width:28px;height:28px;border-radius:50%;background:#eef0ff;color:#4f46e5;font-weight:800;
+    font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .step.done .num{background:#dcfce7;color:#047857}
+  .step .body{flex:1;min-width:0}
+  .step .t{font-weight:750;font-size:14.5px;margin-bottom:2px}
+  .step .d{font-size:12.5px;color:var(--muted2);line-height:1.45;margin-bottom:8px}
+  .step a{color:#4f46e5;font-weight:700;text-decoration:none}
+  .lockbar{display:flex;align-items:center;gap:10px;background:#fff7ed;border:1px solid #fed7aa;
+    color:#9a3412;border-radius:16px;padding:11px 13px;font-size:12.5px;line-height:1.4;margin-bottom:12px}
+
   /* lists */
   .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:0}
@@ -288,7 +301,9 @@
     <div class="hero">
       <h3>Hi <span id="homeName">there</span> 👋</h3>
       <p>Your AI team of 4 is ready. Start a meeting and talk — they reply with voice.</p>
-      <button class="btn block" id="startLive" style="margin-bottom:10px">Start live call</button>
+      <div class="lockbar" id="lockBar"><span>🔒</span><div style="flex:1">Connect Gemini, GitHub and Composio first — the meeting stays locked until all three are verified.</div>
+        <button class="pbtn" id="goConnect">Connect</button></div>
+      <button class="btn block" id="startLive" style="margin-bottom:10px" disabled>Start live call</button>
       <button class="btn ghost block" id="startMeet">Text / tap-to-talk meeting</button>
       <div class="fine" id="micStatus">Mic &amp; camera permission will be asked first.</div>
     </div>
@@ -411,6 +426,47 @@
     <p class="hint" style="text-align:center;margin-top:10px">Tap "Allow" and the browser will show its permission popup.</p>
   </section>
 
+  <!-- CONNECT -->
+  <section id="scr-connect" class="screen hidden">
+    <div class="topbar"><h2>Connect accounts</h2><div class="grow"></div><span class="chip" id="connChip">0 / 3</span></div>
+    <p class="hint" style="margin-bottom:14px">The meeting unlocks after all three are connected. Each key is stored only in this browser.</p>
+
+    <div class="card" style="padding:16px">
+      <div class="step" id="step-gemini">
+        <div class="num">1</div>
+        <div class="body">
+          <div class="t">Gemini API key <span class="chip" id="chk-gemini">needed</span></div>
+          <div class="d">Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → “Create API key” → copy it.</div>
+          <input class="inp" id="cGemini" type="password" placeholder="AIza… or AQ.…" />
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn blue" id="btnGemini">Verify</button></div>
+        </div>
+      </div>
+
+      <div class="step" id="step-github">
+        <div class="num">2</div>
+        <div class="body">
+          <div class="t">GitHub token <span class="chip" id="chk-github">needed</span></div>
+          <div class="d">Open <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a> → “Generate new token (classic)” → tick <b>repo</b> → Generate → copy the <b>ghp_…</b> value.</div>
+          <input class="inp" id="cGithub" type="password" placeholder="ghp_…" />
+          <div class="fld" style="margin-top:8px"><input class="inp" id="cGhUser" placeholder="GitHub username (e.g. gkdigitaluniverse)" /></div>
+          <div style="display:flex;gap:8px"><button class="pbtn blue" id="btnGithub">Verify</button></div>
+        </div>
+      </div>
+
+      <div class="step" id="step-composio">
+        <div class="num">3</div>
+        <div class="body">
+          <div class="t">Composio API key <span class="chip" id="chk-composio">needed</span></div>
+          <div class="d">Open <a href="https://dashboard.composio.dev" target="_blank" rel="noopener">dashboard.composio.dev</a> → Settings → Project Settings → API Keys → copy the <b>ak_…</b> project key. This is what lets agents use Gmail, Drive, YouTube and 1,500+ apps.</div>
+          <input class="inp" id="cComposio" type="password" placeholder="ak_…" />
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn blue" id="btnComposio">Verify</button></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" style="margin-top:14px">Built-in endpoints used: Gemini <code>generativelanguage.googleapis.com</code>, GitHub <code>api.github.com</code>, Composio <code>backend.composio.dev</code> + MCP <code>connect.composio.dev/mcp</code>. You only paste your own account keys.</p>
+  </section>
+
   <!-- LIVE CALL -->
   <section id="liveScreen" class="hidden">
     <div class="live-top">
@@ -494,7 +550,8 @@ const state = {
   team:['email-agent','researcher','strategist','editor'],
   custom:[], jobs:[], extraKeys:[],
   gh:{owner:'',repo:'gk-agent-workspace',token:''}, composio:'', proxy:'/api/proxy',
-  sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device'
+  sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device',
+  conn:{gemini:false, github:false, composio:false}, ghUser:''
 };
 
 let mediaStream=null, recHasSpeech=false, recSpeechFrames=0, recLastLoud=0, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
@@ -516,7 +573,7 @@ function save(){
   try{
     localStorage.setItem(LS, JSON.stringify({
       key:state.key, model:state.model, name:state.name, team:state.team, custom:state.custom,
-      jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode
+      jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode, conn:state.conn, ghUser:state.ghUser
     }));
   }catch(e){}
 }
@@ -532,6 +589,8 @@ function load(){
     if(s.gh&&typeof s.gh==='object') state.gh=Object.assign(state.gh,s.gh);
     if(typeof s.sound==='boolean') state.sound=s.sound;
     if(typeof s.voiceMode==='string') state.voiceMode=s.voiceMode;
+    if(s.conn&&typeof s.conn==='object') state.conn=Object.assign(state.conn,s.conn);
+    if(typeof s.ghUser==='string') state.ghUser=s.ghUser;
     return !!state.key;
   }catch(e){ return false; }
 }
@@ -711,7 +770,7 @@ function routeAgent(text){
 
 /* ---------- nav ---------- */
 function show(scr){
-  ['home','agents','jobs','keys','settings'].forEach(function(s){
+  ['home','agents','jobs','keys','settings','connect'].forEach(function(s){
     const el=$('scr-'+s); if(el) el.classList.toggle('hidden', s!==scr);
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
@@ -724,6 +783,7 @@ function show(scr){
   if(scr==='keys') renderKeys();
   if(scr==='settings'){ fillSettings(); refreshPermUI(); }
   if(scr==='home') refreshHome();
+  if(scr==='connect') fillConnect();
   if(scr==='lobby'){ prepLobby(); refreshPermUI(); }
 }
 
@@ -830,6 +890,7 @@ function refreshHome(){
   $('keyChip').className='chip '+(state.key?'ok':'bad');
   $('jobCount').textContent=state.jobs.length+' jobs';
   $('keyCount').textContent=allKeys().length+' keys';
+  updateConnUI();
   const ms=$('micStatus');
   if(state.micOK===true) ms.textContent='Mic allowed ✓ · camera '+(state.camOK?'allowed ✓':'off');
   else if(state.micOK===false) ms.textContent='Mic blocked — allow it in Settings';
@@ -850,7 +911,10 @@ function prepLobby(){
   $('lobbyTag').textContent=state.name||'You';
   if(mediaStream) attachStream();
 }
-async function startMeeting(){ show('lobby'); }
+async function startMeeting(){
+  if(!allConnected()){ show('connect'); toast('Connect Gemini, GitHub and Composio first.'); return; }
+  show('lobby');
+}
 async function joinNow(){
   if(!mediaStream && state.micOK!==true){ await askPermissions(); }
   else attachStream();
@@ -1093,6 +1157,7 @@ function appendLiveLine(who, text, me){
 
 async function startLive(){
   if(liveWS) return;
+  if(!allConnected()){ show('connect'); toast('Connect Gemini, GitHub and Composio first.'); return; }
   show('live');
   renderLiveAgents();
   $('liveLog').innerHTML='';
@@ -1132,10 +1197,13 @@ function connectLive(){
 
   liveWS.onopen=function(){
     const agent=agentById(state.team[0])||AGENTS[0];
-    const sys='You are the AI team on a LIVE voice call: '+state.team.map(function(id){
-      const a=agentById(id); return a?a.name+' ('+a.role+')':''; }).filter(Boolean).join(', ')+'. '+
-      'Speak naturally and briefly, like a human on a call — one or two short sentences per turn. '+
-      'Reply in the same language the user speaks. Never mention that you are a model.';
+    const team=state.team.map(function(id){ const a=agentById(id); return a?a.name+' ('+a.role+')':''; }).filter(Boolean).join(', ');
+    const sys='You are a TEAM of AI specialists on one live voice call. Team members: '+team+'. '+
+      'RULES: (1) Before answering, always say which agent is speaking, e.g. "Email Agent here —" or "Researcher speaking:". '+
+      '(2) Answer as the ONE agent best suited to the question. '+
+      '(3) The agents may talk to each other on the call: you can have one agent ask another a short question and the other reply, then summarise for the user. Keep such exchanges to two short turns. '+
+      '(4) Speak naturally and briefly, one or two short sentences per turn, like a real meeting. '+
+      '(5) Reply in the same language the user speaks. Never mention that you are a model.';
     const setup={ setup:{
       model:'models/'+model,
       generationConfig:{ responseModalities:['AUDIO'],
@@ -1250,6 +1318,74 @@ function endLive(){
   show('home');
 }
 
+/* ---------- CONNECT / VERIFY ---------- */
+function allConnected(){ return state.conn.gemini && state.conn.github && state.conn.composio; }
+
+function updateConnUI(){
+  const n=[state.conn.gemini,state.conn.github,state.conn.composio].filter(Boolean).length;
+  const chip=$('connChip'); if(chip) chip.textContent=n+' / 3';
+  [['gemini','chk-gemini','step-gemini'],['github','chk-github','step-github'],['composio','chk-composio','step-composio']]
+  .forEach(function(row){
+    const ok=!!state.conn[row[0]];
+    const c=$(row[1]); if(c){ c.textContent=ok?'connected':'needed'; c.className='chip '+(ok?'ok':'warn'); }
+    const st=$(row[2]); if(st) st.classList.toggle('done',ok);
+  });
+  const bar=$('lockBar'), live=$('startLive'), meet=$('startMeet');
+  const okAll=allConnected();
+  if(bar) bar.classList.toggle('hidden', okAll);
+  if(live) live.disabled=!okAll;
+  if(meet) meet.disabled=!okAll;
+}
+function fillConnect(){
+  $('cGemini').value=state.key||'';
+  $('cGithub').value=(state.gh&&state.gh.token)||'';
+  $('cGhUser').value=state.ghUser||(state.gh&&state.gh.owner)||'';
+  $('cComposio').value=state.composio||'';
+  updateConnUI();
+}
+async function viaProxy(targetUrl, method, headers){
+  const body=JSON.stringify({targetUrl:targetUrl, method:method||'GET', headers:headers||{}});
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:body});
+  return await readJson(r);
+}
+async function verifyGemini(){
+  const key=cleanKey($('cGemini').value);
+  const res=await checkKey(key);
+  if(!res.ok){ toast(res.message); return false; }
+  state.key=key; if(res.model) state.model=res.model; state.conn.gemini=true; save(); updateConnUI();
+  toast('Gemini connected · model '+state.model); return true;
+}
+async function verifyGithub(){
+  const token=($('cGithub').value||'').trim();
+  const user=($('cGhUser').value||'').trim();
+  if(token.length<10){ toast('Paste the GitHub token (ghp_…).'); return false; }
+  let data=null;
+  try{ data=await viaProxy('https://api.github.com/user','GET',{'Authorization':'Bearer '+token,'User-Agent':'gk-agent-os'}); }
+  catch(e){ data=null; }
+  if(!data||data.message){
+    try{
+      const r=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+token}});
+      data=await r.json();
+    }catch(e){ data=null; }
+  }
+  if(!data||!data.login){ toast('GitHub token did not work: '+((data&&data.message)||'no response')); return false; }
+  state.gh=state.gh||{}; state.gh.token=token;
+  state.gh.owner=user||data.login; state.ghUser=data.login;
+  state.conn.github=true; save(); updateConnUI();
+  toast('GitHub connected as '+data.login); return true;
+}
+async function verifyComposio(){
+  const key=($('cComposio').value||'').trim();
+  if(key.length<8){ toast('Paste the Composio project key (ak_…).'); return false; }
+  let data=null;
+  try{ data=await viaProxy('https://backend.composio.dev/api/v3.1/tools','GET',{'x-api-key':key}); }
+  catch(e){ data=null; }
+  if(!data){ toast('Could not reach Composio. Check the key.'); return false; }
+  if(data.error||data.message){ toast('Composio: '+String(data.error||data.message).slice(0,120)); return false; }
+  state.composio=key; state.conn.composio=true; save(); updateConnUI();
+  toast('Composio connected'); return true;
+}
+
 /* ---------- lists ---------- */
 function renderAgents(term){
   const t=(term||'').toLowerCase();
@@ -1291,7 +1427,7 @@ document.addEventListener('DOMContentLoaded',function(){
   if(hadKey){
     $('setupScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
-    syncModelLabels(); show('home'); refreshPermUI();
+    syncModelLabels(); show('home'); refreshPermUI(); updateConnUI();
   }else{
     $('setupScreen').classList.remove('hidden');
     $('appScreen').classList.add('hidden');
@@ -1305,6 +1441,10 @@ document.addEventListener('DOMContentLoaded',function(){
 
   $('startMeet').addEventListener('click',startMeeting);
   $('startLive').addEventListener('click',startLive);
+  $('goConnect').addEventListener('click',function(){ show('connect'); });
+  $('btnGemini').addEventListener('click',verifyGemini);
+  $('btnGithub').addEventListener('click',verifyGithub);
+  $('btnComposio').addEventListener('click',verifyComposio);
   $('liveBack').addEventListener('click',endLive);
   $('liveEndBtn').addEventListener('click',endLive);
   $('liveMuteBtn').addEventListener('click',function(){
