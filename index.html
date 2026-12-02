@@ -240,7 +240,7 @@
   <!-- HOME -->
   <section id="scr-home" class="screen">
     <div class="topbar"><h2>GK Agent OS</h2><div class="grow"></div>
-      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v7</span></div>
+      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v9</span></div>
 
     <div class="hero">
       <h3>Hi <span id="homeName">there</span> 👋</h3>
@@ -429,7 +429,7 @@ const state = {
   sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device'
 };
 
-let mediaStream=null, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
+let mediaStream=null, recHasSpeech=false, recSpeechFrames=0, recLastLoud=0, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
     recChunks=[], recRate=48000, recTimer=null, busy=false, currentAudio=null, rotate=-1;
 
 const $ = id => document.getElementById(id);
@@ -830,21 +830,22 @@ async function startRecording(){
     recNode=recCtx.createScriptProcessor(4096,1,1);
     recGain=recCtx.createGain(); recGain.gain.value=0;
     recChunks=[];
-    let lastLoud=Date.now();
+    recHasSpeech=false; recSpeechFrames=0; recLastLoud=0;
     recNode.onaudioprocess=function(ev){
       const buf=ev.inputBuffer.getChannelData(0);
       recChunks.push(new Float32Array(buf));
-      let sum=0; for(let i=0;i<buf.length;i+=8) sum+=buf[i]*buf[i];
+      let sum=0;
+      for(let i=0;i<buf.length;i+=8) sum+=buf[i]*buf[i];
       const rms=Math.sqrt(sum/(buf.length/8));
-      if(rms>0.02) lastLoud=Date.now();
-      const total=recChunks.length*4096;
-      if(total>recRate*0.6 && Date.now()-lastLoud>900){ stopRecording(true); }
+      if(rms>0.015){ recHasSpeech=true; recSpeechFrames++; recLastLoud=Date.now(); }
+      // stop ONLY after the user actually spoke, then stayed quiet for 1.6s
+      if(recHasSpeech && recLastLoud && (Date.now()-recLastLoud)>1600){ stopRecording(true); }
     };
     src.connect(recNode); recNode.connect(recGain); recGain.connect(recCtx.destination);
     recording=true; state.micOK=true;
     $('selfTile').classList.add('speaking'); $('micBtn').classList.add('live');
-    setCaption('You','Listening… speak, then tap mic again',true);
-    recTimer=setTimeout(function(){ stopRecording(true); },15000);
+    setCaption('You','Listening… bolo. Jab ruk jaoge (~1.6s), khud bhej dunga.',true);
+    recTimer=setTimeout(function(){ stopRecording(true); },25000);
   }catch(e){ cleanupRec(); toast('Mic could not start.'); }
 }
 function cleanupRec(){
@@ -861,6 +862,9 @@ async function stopRecording(send){
   const rate=recRate, chunks=recChunks.slice();
   cleanupRec();
   let total=0; chunks.forEach(function(c){ total+=c.length; });
+  const speechSec=recSpeechFrames*4096/rate;
+  recHasSpeech=false; recSpeechFrames=0; recLastLoud=0;
+  if(!speechSec || speechSec<0.25){ toast('Kuch suna nahi gaya — mic on karke bolo, phir ruk jao.'); return; }
   if(total<rate*0.35){ toast('Too short — speak again.'); return; }
   const pcm=new Float32Array(total); let off=0;
   chunks.forEach(function(c){ pcm.set(c,off); off+=c.length; });
