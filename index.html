@@ -1612,7 +1612,7 @@ function closeAgent(){ $('agentModal').classList.add('hidden'); }
 
 function toggleAgent(id){
   const i=state.team.indexOf(id);
-  if(i===-1){ if(state.team.length>=8){ toast('Max 8 in a call.'); return; } state.team.push(id); }
+  if(i===-1){ state.team.push(id); }
   else state.team.splice(i,1);
   save(); renderAgents($('agentSearch').value); renderGrid();
 }
