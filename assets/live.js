@@ -1,5 +1,12 @@
 /* ---------- LIVE CALL (Gemini Live API, WebSocket) ---------- */
 const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+const LIVE_TOOLS=[{functionDeclarations:[
+  {name:'github_list_repos',description:'List the user GitHub repositories. Use when the user asks about their repos or GitHub.',parameters:{type:'OBJECT',properties:{}}},
+  {name:'github_create_repo',description:'Create a new private GitHub repository.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'repo name'}},required:['name']}},
+  {name:'composio_list_apps',description:'List connected Composio apps/toolkits (Gmail, Drive, YouTube etc).',parameters:{type:'OBJECT',properties:{}}},
+  {name:'composio_execute',description:'Run a Composio tool by slug, e.g. YOUTUBE_GET_CHANNEL_STATISTICS. Pass arguments as a JSON string.',parameters:{type:'OBJECT',properties:{tool_slug:{type:'STRING'},args_json:{type:'STRING'}},required:['tool_slug']}}
+]}];
+
 const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
 
 let liveWS=null, liveMicCtx=null, liveStream=null, liveNode=null, liveReady=false,
@@ -85,7 +92,9 @@ function connectLive(){
       '(3) The agents may talk to each other on the call: you can have one agent ask another a short question and the other reply, then summarise for the user. Keep such exchanges to two short turns. '+
       '(4) Speak naturally and briefly, one or two short sentences per turn, like a real meeting. '+
       '(5) Reply in the same language the user speaks. Never mention that you are a model. '+
-      '(6) You have real tools: GitHub is connected (you can list repos and create repos), Composio is connected (Gmail, Drive, YouTube and 1500+ apps). Never ask the user for a link or an API key — use the tools you already have. '+
+      '(6) You have REAL TOOLS — github_list_repos, github_create_repo, composio_list_apps, composio_execute. '+
+      'Whenever the user mentions their GitHub, YouTube channel, Gmail or Drive, CALL the matching tool immediately instead of asking for a name, link or ID. '+
+      'For YouTube use composio_execute with a YouTube tool slug. Only ask the user if a tool returns an error saying something is missing. Never ask for links you can fetch yourself. '+
       '(7) Remember the conversation: refer back to what was said earlier in this call. '+
       '(8) If a fast model hits its limit, say so briefly and continue with the next model.'+
       (memoryText(12)?('\nMemory of this call:\n'+memoryText(12)):'');
@@ -95,7 +104,8 @@ function connectLive(){
         speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:'Kore' } } } },
       systemInstruction:{ parts:[{ text:sys }] },
       inputAudioTranscription:{},
-      outputAudioTranscription:{}
+      outputAudioTranscription:{},
+      tools:LIVE_TOOLS
     }};
     try{ liveWS.send(JSON.stringify(setup)); }catch(e){}
   };
@@ -124,6 +134,10 @@ function handleLive(msg){
     startMicStream();
     return;
   }
+  if(msg.toolCall && msg.toolCall.functionCalls){
+    handleToolCalls(msg.toolCall.functionCalls);
+    return;
+  }
   const sc=msg.serverContent;
   if(!sc) return;
 
@@ -145,6 +159,24 @@ function handleLive(msg){
     liveTurnCount++;
     liveSpeakMark(state.team[0],false);
   }
+}
+
+async function handleToolCalls(calls){
+  const responses=[];
+  for(let i=0;i<calls.length;i++){
+    const fc=calls[i];
+    let result;
+    try{
+      if(fc.name==='github_list_repos') result=await listGithubRepos();
+      else if(fc.name==='github_create_repo') result=await createGithubRepo((fc.args&&fc.args.name)||'gk-agent-repo',true);
+      else if(fc.name==='composio_list_apps') result=await composioToolkits();
+      else if(fc.name==='composio_execute') result=await composioExecute(fc.args&&fc.args.tool_slug, fc.args&&fc.args.args_json);
+      else result={error:'unknown tool '+fc.name};
+    }catch(e){ result={error:errText(e)}; }
+    appendLiveLine('Tool', fc.name+' → '+(result&&result.error?('error: '+result.error):'ok'), false);
+    responses.push({id:fc.id, name:fc.name, response:{result:result}});
+  }
+  try{ liveWS.send(JSON.stringify({toolResponse:{functionResponses:responses}})); }catch(e){}
 }
 
 function startMicStream(){

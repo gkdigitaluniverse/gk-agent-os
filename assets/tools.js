@@ -179,3 +179,20 @@ async function toolContextFor(text){
   }
   return lines.join('\n');
 }
+
+/* ---------- Composio tool execution ---------- */
+async function composioExecute(slug, argsJson){
+  const key=state.composio||'';
+  if(!key) throw new Error('Composio not connected');
+  let args={};
+  if(typeof argsJson==='string' && argsJson.trim()){ try{ args=JSON.parse(argsJson); }catch(e){ args={}; } }
+  else if(argsJson && typeof argsJson==='object'){ args=argsJson; }
+  const header=key.indexOf('ck_')===0?'x-consumer-api-key':'x-api-key';
+  const h={}; h[header]=key;
+  const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://backend.composio.dev/api/v3.1/tools/execute', method:'POST', headers:h,
+      payload:{tool_slug:slug, arguments:args, connected_account_id:undefined}})});
+  const d=await readJson(r);
+  if(d && d.error) throw new Error(errText(d.error));
+  return d;
+}
