@@ -1153,6 +1153,59 @@ function deviceSpeak(text, agentId, queue){
 }
 
 /* ---------- LIVE CALL (Gemini Live API, WebSocket) ---------- */
+/* ---------- GitHub memory (shared-memory.md + meetings) ---------- */
+let liveMemory='';
+function ghHeaders(){
+  const t=(state.gh&&state.gh.token)||'';
+  return {'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','User-Agent':'gk-agent-os','Content-Type':'application/json'};
+}
+async function ghGet(path){
+  const t=(state.gh&&state.gh.token)||'', o=(state.gh&&state.gh.owner)||'', r=(state.gh&&state.gh.repo)||'';
+  if(!t||!o||!r) throw new Error('GitHub owner/repo/token set nahi hai');
+  const res=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://api.github.com/repos/'+o+'/'+r+'/contents/'+path, method:'GET', headers:ghHeaders()})});
+  const d=await readJson(res);
+  if(d && d.content){ return decodeURIComponent(escape(atob(String(d.content).replace(/\n/g,'')))); }
+  if(d && d.message) throw new Error(d.message);
+  throw new Error('read fail');
+}
+async function ghPut(path, text, message){
+  const t=(state.gh&&state.gh.token)||'', o=(state.gh&&state.gh.owner)||'', r=(state.gh&&state.gh.repo)||'';
+  if(!t||!o||!r) throw new Error('GitHub owner/repo/token set nahi hai');
+  let sha=null;
+  try{ const cur=await ghGet(path); const res=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({targetUrl:'https://api.github.com/repos/'+o+'/'+r+'/contents/'+path, method:'GET', headers:ghHeaders()})});
+      const d=await readJson(res); if(d&&d.sha) sha=d.sha; }catch(e){}
+  const body={message:message||'memory update', content:btoa(unescape(encodeURIComponent(text)))};
+  if(sha) body.sha=sha;
+  const res=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({targetUrl:'https://api.github.com/repos/'+o+'/'+r+'/contents/'+path, method:'PUT', headers:ghHeaders(), payload:body})});
+  const d=await readJson(res);
+  if(d && d.content) return true;
+  throw new Error((d&&d.message)||'write fail');
+}
+async function loadMemory(){
+  try{
+    liveMemory=await ghGet('memory/shared-memory.md');
+    const t=$('liveCapTxt'); if(t) t.textContent='Purani memory load ho gayi.';
+  }catch(e){ liveMemory=''; }
+}
+function todayFile(){
+  const d=new Date();
+  const p=function(n){ return (n<10?'0':'')+n; };
+  return 'memory/meetings/'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.md';
+}
+async function saveMemory(){
+  if(!(state.gh&&state.gh.token)) return;
+  const lines=(state.transcript||[]).slice(-40).map(function(m){ return '- '+(m.role==='me'?'You':(m.name||'Team'))+': '+m.text; });
+  const stamp=new Date().toISOString();
+  try{
+    await ghPut(todayFile(), '# Meeting '+stamp+'\n\n'+lines.join('\n')+'\n', 'memory: meeting '+stamp);
+    await ghPut('memory/shared-memory.md', (liveMemory||'# GK Agent OS shared memory\n')+'\n## '+stamp+'\n'+lines.join('\n')+'\n', 'memory: update');
+    toast('Memory GitHub me save ho gayi');
+  }catch(e){ toast('Memory save fail: '+(e.message||e)); }
+}
+
 const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
 
@@ -1221,6 +1274,7 @@ async function startLive(){
   try{ refreshPermUI(); }catch(e){}
 
   connectLive();
+  loadMemory();
 }
 
 let liveWatch=null;
@@ -1256,7 +1310,8 @@ function connectLive(){
       '(2) Answer as the ONE agent best suited to the question. '+
       '(3) The agents may talk to each other on the call: you can have one agent ask another a short question and the other reply, then summarise for the user. Keep such exchanges to two short turns. '+
       '(4) Speak naturally and briefly, one or two short sentences per turn, like a real meeting. '+
-      '(5) Reply in the same language the user speaks. Never mention that you are a model.';
+      '(5) Reply in the same language the user speaks. Never mention that you are a model. '+
+      (liveMemory?('\n\nMEMORY (pichhli baatein, yaad rakho):\n'+liveMemory.slice(0,3000)):'');
     const setup={ setup:{
       model:'models/'+model,
       generationConfig:{ responseModalities:['AUDIO'],
@@ -1317,6 +1372,7 @@ function handleLive(msg){
   }
   if(sc.turnComplete){
     liveTurnCount++;
+    if(liveTurnCount%5===0){ saveMemory(); }
     liveSpeakMark(state.team[0],false);
   }
 }
