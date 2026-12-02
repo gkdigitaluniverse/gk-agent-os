@@ -296,7 +296,7 @@
   <!-- HOME -->
   <section id="scr-home" class="screen">
     <div class="topbar"><h2>GK Agent OS</h2><div class="grow"></div>
-      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v9</span></div>
+      <span class="chip ok" id="keyChip">Key saved</span><span class="chip">v12</span></div>
 
     <div class="hero">
       <h3>Hi <span id="homeName">there</span> 👋</h3>
@@ -1346,7 +1346,25 @@ function fillConnect(){
 async function viaProxy(targetUrl, method, headers){
   const body=JSON.stringify({targetUrl:targetUrl, method:method||'GET', headers:headers||{}});
   const r=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:body});
-  return await readJson(r);
+  const data=await readJson(r);
+  return {status:r.status, data:data};
+}
+function errText(x){
+  if(x==null) return '';
+  if(typeof x==='string') return x;
+  if(typeof x==='object'){
+    if(x.message&&typeof x.message==='string') return x.message;
+    if(x.error&&typeof x.error==='string') return x.error;
+    if(x.error&&typeof x.error==='object') return errText(x.error);
+    try{ return JSON.stringify(x).slice(0,220); }catch(e){ return 'unknown error'; }
+  }
+  return String(x);
+}
+function looksOk(data){
+  if(!data) return false;
+  if(Array.isArray(data)) return true;
+  if(typeof data==='object' && !data.error && !data.success===false) return true;
+  return false;
 }
 async function verifyGemini(){
   const key=cleanKey($('cGemini').value);
@@ -1360,30 +1378,47 @@ async function verifyGithub(){
   const user=($('cGhUser').value||'').trim();
   if(token.length<10){ toast('Paste the GitHub token (ghp_…).'); return false; }
   let data=null;
-  try{ data=await viaProxy('https://api.github.com/user','GET',{'Authorization':'Bearer '+token,'User-Agent':'gk-agent-os'}); }
+  try{ const r=await viaProxy('https://api.github.com/user','GET',{'Authorization':'Bearer '+token,'User-Agent':'gk-agent-os'}); data=r.data; }
   catch(e){ data=null; }
-  if(!data||data.message){
+  if(!data||!data.login){
     try{
-      const r=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+token}});
-      data=await r.json();
+      const r2=await fetch('https://api.github.com/user',{headers:{'Authorization':'Bearer '+token}});
+      data=await r2.json();
     }catch(e){ data=null; }
   }
-  if(!data||!data.login){ toast('GitHub token did not work: '+((data&&data.message)||'no response')); return false; }
+  if(!data||!data.login){ toast('GitHub: '+errText(data||'no response')); return false; }
   state.gh=state.gh||{}; state.gh.token=token;
   state.gh.owner=user||data.login; state.ghUser=data.login;
   state.conn.github=true; save(); updateConnUI();
   toast('GitHub connected as '+data.login); return true;
 }
+
 async function verifyComposio(){
   const key=($('cComposio').value||'').trim();
   if(key.length<8){ toast('Paste the Composio project key (ak_…).'); return false; }
-  let data=null;
-  try{ data=await viaProxy('https://backend.composio.dev/api/v3.1/tools','GET',{'x-api-key':key}); }
-  catch(e){ data=null; }
-  if(!data){ toast('Could not reach Composio. Check the key.'); return false; }
-  if(data.error||data.message){ toast('Composio: '+String(data.error||data.message).slice(0,120)); return false; }
-  state.composio=key; state.conn.composio=true; save(); updateConnUI();
-  toast('Composio connected'); return true;
+  const endpoints=[
+    'https://backend.composio.dev/api/v3.1/toolkits?limit=1',
+    'https://backend.composio.dev/api/v3.1/tools?limit=1',
+    'https://backend.composio.dev/api/v3/tools?limit=1'
+  ];
+  let lastMsg='', lastStatus=0;
+  for(let i=0;i<endpoints.length;i++){
+    let res=null;
+    try{ res=await viaProxy(endpoints[i],'GET',{'x-api-key':key}); }
+    catch(e){ lastMsg='proxy error: '+errText(e); continue; }
+    const data=res.data, st=res.status;
+    const bad = (st>=400) || (data && (data.error || data.success===false)) || !data;
+    if(!bad){
+      state.composio=key; state.conn.composio=true; save(); updateConnUI();
+      toast('Composio connected'); return true;
+    }
+    lastStatus=st;
+    lastMsg=errText(data&&(data.error||data.message||data))||('HTTP '+st);
+  }
+  let hint='';
+  if(lastStatus===401||lastStatus===403) hint=' — key type galat lag raha hai. Composio dashboard → Settings → Project Settings → API Keys se ak_… wali Project key lo (ck_… consumer key se API nahi chalti).';
+  toast('Composio: '+String(lastMsg).slice(0,140)+hint);
+  return false;
 }
 
 /* ---------- lists ---------- */
