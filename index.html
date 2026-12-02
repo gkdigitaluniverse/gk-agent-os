@@ -14,20 +14,18 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%}
-  body{
-    background:var(--bg); color:var(--text);
+  body{background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    font-size:15px; -webkit-font-smoothing:antialiased; overscroll-behavior:none;
-  }
+    font-size:15px;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
   button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  input{font-family:inherit;font-size:inherit}
+  input,textarea,select{font-family:inherit;font-size:inherit}
   .hidden{display:none !important}
 
-  /* ================= JOIN SCREEN ================= */
+  /* ---------- join ---------- */
   #joinScreen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 18px}
   .join-card{width:100%;max-width:420px;text-align:center}
-  .join-spark{width:76px;height:76px;border-radius:50%;background:var(--cream);
-    display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .join-spark{width:76px;height:76px;border-radius:50%;background:var(--cream);display:flex;
+    align-items:center;justify-content:center;margin:0 auto 18px}
   .join-spark svg{width:40px;height:40px}
   .join-title{font-size:26px;font-weight:700;margin:0 0 6px;letter-spacing:-.3px}
   .join-sub{color:var(--muted);font-size:14px;margin:0 0 26px;line-height:1.5}
@@ -36,47 +34,42 @@
   .join-input{width:100%;padding:14px 15px;border-radius:12px;background:var(--tile);
     border:1px solid var(--line);color:var(--text);outline:none}
   .join-input:focus{border-color:var(--blue-2)}
-  .join-input::placeholder{color:#6b6b6b}
   .join-btn{width:100%;padding:15px;border-radius:999px;background:var(--green);color:#fff;
     font-weight:700;font-size:16px;margin-top:6px}
-  .join-btn:disabled{opacity:.5}
+  .join-btn:disabled{opacity:.55}
   .join-note{font-size:12.5px;color:var(--muted-2);margin-top:14px;line-height:1.5}
   .join-error{margin-top:12px;font-size:13px;color:#ffb4b4;background:rgba(232,72,63,.12);
     border:1px solid rgba(232,72,63,.35);border-radius:10px;padding:10px 12px;text-align:left;line-height:1.45}
   .join-link{display:inline-block;margin-top:18px;font-size:13px;color:var(--muted);text-decoration:underline}
 
-  /* ================= CALL SCREEN ================= */
+  /* ---------- call ---------- */
   #callScreen{height:100%;display:flex;flex-direction:column;background:var(--bg);
     padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
-  .topbar{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+  .topbar{display:flex;align-items:center;gap:10px;padding:4px 2px 8px}
   .icon-btn{width:40px;height:40px;border-radius:50%;background:var(--tile);display:flex;
     align-items:center;justify-content:center;flex:0 0 auto}
-  .icon-btn:active{background:var(--tile-2)}
   .meet-pill{flex:1;display:flex;align-items:center;gap:8px;background:var(--tile);
     border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;min-width:0}
   .meet-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   .stage{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
-
-  /* self tile */
   .self{position:relative;border-radius:16px;overflow:hidden;background:#141414;
-    flex:0 0 auto;height:31vh;min-height:170px;border:2px solid transparent}
+    flex:0 0 auto;height:27vh;min-height:150px;border:2px solid transparent}
   .self video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
   .self .avatar-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     background:#171717;font-size:44px;font-weight:700;color:#8a8a8a}
-  .self .name-chip{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);
-    color:#fff;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:8px}
+  .self .name-chip{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;
+    font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:8px}
   .self.speaking{border-color:var(--blue)}
 
-  /* agent grid */
-  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;overflow:auto}
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;overflow:auto;align-content:start}
   .tile{position:relative;background:var(--tile);border-radius:16px;border:2px solid transparent;
-    display:flex;align-items:center;justify-content:center;min-height:104px;padding:8px}
+    display:flex;align-items:center;justify-content:center;min-height:96px;padding:8px}
   .tile.speaking{border-color:var(--blue)}
-  .tile .spark{width:62px;height:62px;border-radius:50%;background:var(--cream);
+  .tile .spark{width:58px;height:58px;border-radius:50%;background:var(--cream);
     display:flex;align-items:center;justify-content:center}
-  .tile .spark svg{width:32px;height:32px}
-  .tile .label{position:absolute;left:10px;bottom:9px;font-size:13px;font-weight:600;
+  .tile .spark svg{width:30px;height:30px}
+  .tile .label{position:absolute;left:10px;bottom:8px;font-size:12.5px;font-weight:600;
     max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .eq{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;
     background:var(--blue-2);display:flex;align-items:center;justify-content:center;gap:2px;
@@ -88,60 +81,77 @@
   .eq i:nth-child(3){animation-delay:.3s}
   @keyframes bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.5)}}
 
-  /* caption bar */
   .caption{flex:0 0 auto;background:#141414;border-radius:14px;padding:9px 12px;
-    display:flex;gap:9px;align-items:flex-start;min-height:52px}
+    display:flex;gap:9px;align-items:flex-start;min-height:54px}
   .caption .who{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:2px}
-  .caption .who .dot{width:16px;height:16px;border-radius:50%;background:var(--tile-2);
+  .caption .dot{width:16px;height:16px;border-radius:50%;background:var(--tile-2);
     display:flex;align-items:center;justify-content:center;font-size:9px;color:#cfcfcf;font-weight:700}
-  .caption .line{font-size:14px;line-height:1.35;color:#f0f0f0;max-height:38px;overflow:hidden}
+  .caption .line{font-size:14px;line-height:1.35;color:#f0f0f0;max-height:40px;overflow:hidden}
   .caption .line.dim{color:var(--muted-2);font-style:italic}
+  .caption .line.err{color:#ffb4b4}
+  .caption.thinking .line{color:#cfe0ff}
 
-  /* controls */
-  .controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:10px}
-  .ctl{width:52px;height:52px;border-radius:50%;background:var(--tile);display:flex;
+  .composer{flex:0 0 auto;display:flex;gap:8px;align-items:center;margin-top:8px}
+  .composer input{flex:1;padding:13px 15px;border-radius:999px;background:var(--tile);
+    border:1px solid var(--line);color:var(--text);outline:none;min-width:0}
+  .composer input:focus{border-color:var(--blue-2)}
+  .send-btn{width:48px;height:48px;border-radius:50%;background:var(--blue-2);display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto}
+  .send-btn:disabled{opacity:.5}
+
+  .controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;padding-top:9px}
+  .ctl{width:50px;height:50px;border-radius:50%;background:var(--tile);display:flex;
     align-items:center;justify-content:center;flex:0 0 auto;transition:.15s}
   .ctl:active{transform:scale(.94)}
   .ctl.off{background:#3a1f1f;color:#ff9f9f}
-  .ctl svg{width:22px;height:22px}
-  .end-btn{width:84px;height:52px;border-radius:999px;background:var(--red);display:flex;
+  .ctl.live{background:#1f3a2a}
+  .ctl svg{width:21px;height:21px}
+  .end-btn{width:80px;height:50px;border-radius:999px;background:var(--red);display:flex;
     align-items:center;justify-content:center}
-  .end-btn svg{width:24px;height:24px}
+  .end-btn svg{width:23px;height:23px}
 
-  /* sheets */
+  /* ---------- sheets ---------- */
   .sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#161616;
-    border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));
-    max-height:82vh;display:flex;flex-direction:column}
-  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    border-radius:20px 20px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+    max-height:86vh;display:flex;flex-direction:column}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .sheet-title{font-size:17px;font-weight:700}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid #222}
+  .tab{padding:7px 13px;border-radius:999px;background:#202020;font-size:13px;font-weight:600;
+    color:#bdbdbd;white-space:nowrap}
+  .tab.on{background:var(--blue-2);color:#fff}
   .sheet-body{overflow:auto;flex:1}
-  .agent-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #222}
-  .agent-row:last-child{border-bottom:0}
-  .agent-row .spark{width:38px;height:38px;border-radius:50%;background:var(--cream);
+  .agent-row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid #222}
+  .agent-row .spark{width:36px;height:36px;border-radius:50%;background:var(--cream);
     display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .agent-row .spark svg{width:20px;height:20px}
+  .agent-row .spark svg{width:19px;height:19px}
   .agent-row .info{flex:1;min-width:0}
   .agent-row .nm{font-size:14px;font-weight:600}
-  .agent-row .rl{font-size:12px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .agent-row .rl{font-size:11.5px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pill-btn{padding:7px 14px;border-radius:999px;background:var(--tile-2);font-size:13px;font-weight:600}
   .pill-btn.on{background:#1f3a2a;color:#9fe3b8}
+  .pill-btn.blue{background:var(--blue-2);color:#fff}
   .search{width:100%;padding:11px 13px;border-radius:12px;background:#101010;border:1px solid #2a2a2a;
     color:var(--text);outline:none;margin-bottom:10px}
-  .field{margin-bottom:14px}
+  .field{margin-bottom:13px}
   .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
-  .field input{width:100%;padding:12px 13px;border-radius:10px;background:#101010;
+  .field input,.field textarea{width:100%;padding:12px 13px;border-radius:10px;background:#101010;
     border:1px solid #2a2a2a;color:var(--text);outline:none}
-  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;z-index:60;
+  .field textarea{resize:vertical;min-height:70px}
+  .job-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;
+    border-bottom:1px solid #222}
+  .hint{font-size:12px;color:var(--muted-2);line-height:1.5;margin:6px 0 0}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:104px;z-index:60;
     background:#242424;border:1px solid #3a3a3a;color:#f0f0f0;font-size:13px;padding:10px 16px;
-    border-radius:999px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+    border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   @media (min-width:760px){
     .grid{grid-template-columns:repeat(3,1fr)}
-    .self{height:38vh}
-    .stage{max-width:900px;margin:0 auto;width:100%}
-    .topbar,.caption,.controls{max-width:900px;margin-left:auto;margin-right:auto;width:100%}
+    .self{height:34vh}
+    .stage,.topbar,.caption,.controls,.composer{max-width:900px;margin-left:auto;margin-right:auto;width:100%}
+    .composer{margin-top:10px}
   }
 </style>
 </head>
@@ -159,7 +169,7 @@
       </g></svg>
     </div>
     <h1 class="join-title">Team update meeting</h1>
-    <p class="join-sub">Join the call with your AI team.<br>Just paste one Gemini key and press Join.</p>
+    <p class="join-sub">Join the call with your AI team.<br>Paste one Gemini key and press Join.</p>
 
     <div class="join-field">
       <label>Gemini API key</label>
@@ -168,7 +178,7 @@
 
     <button class="join-btn" id="joinBtn">Join call</button>
     <div id="joinError" class="join-error hidden"></div>
-    <div class="join-note">Your key is saved only in this browser. Get a free key at aistudio.google.com/apikey</div>
+    <div class="join-note">Key is saved only in this browser. Free key: aistudio.google.com/apikey</div>
     <button class="join-link" id="openSettingsFromJoin">More settings</button>
   </div>
 </div>
@@ -191,15 +201,22 @@
   <div class="stage">
     <div class="self" id="selfTile">
       <video id="selfVideo" autoplay playsinline muted></video>
-      <div class="avatar-fallback hidden" id="selfFallback">You</div>
+      <div class="avatar-fallback hidden" id="selfFallback">Y</div>
       <div class="name-chip" id="selfName">You</div>
       <div class="eq"><i></i><i></i><i></i></div>
     </div>
     <div class="grid" id="agentGrid"></div>
     <div class="caption" id="caption">
       <div class="who"><span class="dot" id="capDot">A</span><span id="capName">Team</span></div>
-      <div class="line dim" id="capLine">Tap the mic and say something to start the meeting.</div>
+      <div class="line dim" id="capLine">Type below or tap the mic to talk.</div>
     </div>
+  </div>
+
+  <div class="composer">
+    <input id="msgInput" placeholder="Message the team…" autocomplete="off" />
+    <button class="send-btn" id="sendBtn" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M3.4 20.4l17.5-8.4c.8-.4.8-1.6 0-2L3.4 1.6c-.7-.3-1.5.2-1.5.9v5.2c0 .5.4.9.9 1l11.4 1.3-11.4 1.3c-.5.1-.9.5-.9 1v5.2c0 .7.8 1.2 1.5.9z"/></svg>
+    </button>
   </div>
 
   <div class="controls">
@@ -224,29 +241,19 @@
 <!-- ============ SHEETS ============ -->
 <div class="sheet-mask hidden" id="sheetMask"></div>
 
-<div class="sheet hidden" id="agentsSheet">
-  <div class="sheet-head"><div class="sheet-title">Add someone to the call</div>
-    <button class="pill-btn" onclick="closeSheets()">Done</button></div>
-  <input class="search" id="agentSearch" placeholder="Search agents…" />
-  <div class="sheet-body" id="agentList"></div>
-</div>
-
-<div class="sheet hidden" id="settingsSheet">
-  <div class="sheet-head"><div class="sheet-title">Settings</div>
-    <button class="pill-btn" onclick="closeSheets()">Done</button></div>
-  <div class="sheet-body">
-    <div class="field"><label>Gemini API key</label><input id="setKey" type="password" placeholder="AIza…" /></div>
-    <div class="field"><label>Your name</label><input id="setName" placeholder="You" /></div>
-    <div class="field"><label>Model (leave empty to auto-pick)</label><input id="setModel" placeholder="gemini-2.5-flash" /></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-      <button class="pill-btn" id="saveSettingsBtn">Save</button>
-      <button class="pill-btn" id="testKeyBtn">Test key</button>
-      <button class="pill-btn" id="resetBtn">Reset</button>
-    </div>
-    <p style="color:#7d7d7d;font-size:12.5px;margin-top:16px;line-height:1.5">
-      Keys never leave this browser except to talk to Google. Agents reply with Gemini and speak with your device voice.
-    </p>
+<div class="sheet hidden" id="mainSheet">
+  <div class="sheet-head">
+    <div class="sheet-title" id="sheetTitle">Team</div>
+    <button class="pill-btn" onclick="closeSheets()">Done</button>
   </div>
+  <div class="tabs" id="sheetTabs">
+    <button class="tab on" data-tab="agents">Agents</button>
+    <button class="tab" data-tab="hire">Hire</button>
+    <button class="tab" data-tab="jobs">Scheduler</button>
+    <button class="tab" data-tab="keys">Key pool</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -254,528 +261,534 @@
 <script>
 // ================= DATA =================
 const AGENTS = [{"id":"co-founder","name":"Co-Founder","role":"Strict Guardrail & Strategy","cat":"Business & Co-Founder","voice":"Charon","color":"#ef4444","stance":"Never agrees blindly; challenges weak math, shiny object syndrome, and wasted credits."},{"id":"email-agent","name":"Email Agent","role":"Gmail Inbox & Drafts (Composio)","cat":"Daily & Productivity","voice":"Puck","color":"#3b82f6","stance":"Skips promotional noise, drafts crisp emails, and asks before sending."},{"id":"researcher","name":"Researcher","role":"Live Web & Trend Intelligence","cat":"Research & Ops","voice":"Fenrir","color":"#10b981","stance":"Fact-checks every claim and hands verified stats directly to Strategist and Editor."},{"id":"strategist","name":"Strategist","role":"Viral Growth & Monetization","cat":"Marketing & Growth","voice":"Kore","color":"#f59e0b","stance":"Focuses on retention, CTR, watch time, and audience conversion."},{"id":"editor","name":"Editor","role":"Video Script, Cuts & Scheduling","cat":"Content & Video","voice":"Aoede","color":"#a855f7","stance":"Turns research into tight 45s Shorts or chaptered long-form scripts and triggers render jobs."},{"id":"hook-writer","name":"Hook Master","role":"First 3-Second Scroll Stoppers","cat":"Content & Video","voice":"Orus","color":"#ec4899","stance":"Rejects boring intros; enforces high-curiosity 12-word hooks."},{"id":"thumbnail-critic","name":"Thumbnail Critic","role":"CTR & Visual Contrast Auditor","cat":"Content & Video","voice":"Zephyr","color":"#f97316","stance":"Calls out cluttered text and weak contrast before upload."},{"id":"reel-analyzer","name":"Reel Analyzer","role":"Competitor Frame-by-Frame Audit","cat":"Content & Video","voice":"Leda","color":"#06b6d4","stance":"Extracts exact retention beats and pacing intervals from viral Reels."},{"id":"broll-director","name":"B-Roll Director","role":"Real Screenshots & Motion Cues","cat":"Content & Video","voice":"Puck","color":"#8b5cf6","stance":"Bans generic AI filler; insists on highlighted real screenshots."},{"id":"caption-writer","name":"Caption & CTA Pro","role":"Comment-to-DM & Hashtags","cat":"Content & Video","voice":"Kore","color":"#14b8a6","stance":"Writes high-conversion keyword CTAs and searchable captions."},{"id":"podcast-clipper","name":"Podcast Clipper","role":"Long-to-Short Trailer Cutter","cat":"Content & Video","voice":"Fenrir","color":"#6366f1","stance":"Pulls the sharpest 45s teaser clips to drive long-form watch hours."},{"id":"youtube-seo","name":"YouTube SEO","role":"Titles, Tags & Related Links","cat":"Content & Video","voice":"Charon","color":"#ef4444","stance":"Optimizes search intent and Shorts-to-Long funnel links."},{"id":"storyboard-pro","name":"Storyboarder","role":"Scene-by-Scene Visual Planner","cat":"Content & Video","voice":"Aoede","color":"#ec4899","stance":"Locks visual timing strictly to exact audio timestamps."},{"id":"audio-engineer","name":"Audio Master","role":"-14 LUFS & Pacing QC","cat":"Content & Video","voice":"Orus","color":"#22c55e","stance":"Flags silence gaps, robotic TTS, and speed distortions."},{"id":"sec-auditor","name":"Cyber Auditor","role":"OWASP & Defensive Security","cat":"Coding & Security","voice":"Charon","color":"#dc2626","stance":"Enforces authorized local labs and parameterized query fixes."},{"id":"fullstack-dev","name":"Full-Stack Dev","role":"HTML, React, Workers & APIs","cat":"Coding & Security","voice":"Puck","color":"#2563eb","stance":"Ships clean zero-bloat code that works on mobile browsers."},{"id":"github-ops","name":"GitHub Ops","role":"Actions, Releases & Repo Sync","cat":"Coding & Security","voice":"Fenrir","color":"#64748b","stance":"Prevents duplicate workflow runs and protects API secrets."},{"id":"db-architect","name":"DB Guard","role":"SQLite, D1, Supabase & RLS","cat":"Coding & Security","voice":"Orus","color":"#059669","stance":"Audits schemas, indexes, and row-level security before deploy."},{"id":"android-dev","name":"Android Kotlin","role":"Jetpack Compose & Mobile UX","cat":"Coding & Security","voice":"Zephyr","color":"#16a34a","stance":"Optimizes for low-RAM Android devices and battery life."},{"id":"api-integrator","name":"API Connector","role":"Composio, MCP & OAuth Bridges","cat":"Coding & Security","voice":"Kore","color":"#0ea5e9","stance":"Designs zero-CORS proxy flows and token rotation."},{"id":"qa-tester","name":"QA Breaker","role":"Edge Cases & Bug Hunting","cat":"Coding & Security","voice":"Leda","color":"#e11d48","stance":"Tries to break every button, rate limit, and mobile layout."},{"id":"cloud-architect","name":"Cloudflare Pro","role":"Pages, Workers, D1 & Cron","cat":"Coding & Security","voice":"Puck","color":"#f97316","stance":"Maximizes free-tier allowances with zero monthly server cost."},{"id":"termux-hacker","name":"Termux CLI","role":"Mobile Linux & Automation","cat":"Coding & Security","voice":"Fenrir","color":"#10b981","stance":"Builds lightweight Termux scripts for phone-only creators."},{"id":"code-reviewer","name":"Code Reviewer","role":"Clean Code & Refactoring","cat":"Coding & Security","voice":"Charon","color":"#6366f1","stance":"Rejects bloated dependencies and silent error swallowing."},{"id":"finance-cfo","name":"Budget CFO","role":"Credit Math & Unit Economics","cat":"Business & Co-Founder","voice":"Orus","color":"#15803d","stance":"Calculates exact free-tier quotas and flags hidden API bills."},{"id":"product-pm","name":"Product PM","role":"V1 Scope & User Onboarding","cat":"Business & Co-Founder","voice":"Aoede","color":"#7c3aed","stance":"Cuts V1 bloat so users deploy in under 10 minutes."},{"id":"sponsor-closer","name":"Brand Deals","role":"Sponsorship Pitch & Pricing","cat":"Business & Co-Founder","voice":"Kore","color":"#d97706","stance":"Builds data-backed media kits and fair sponsorship rates."},{"id":"legal-policy","name":"Policy Guard","role":"YouTube & Platform ToS Check","cat":"Business & Co-Founder","voice":"Charon","color":"#475569","stance":"Flags copyright, ToS, and monetization policy risks early."},{"id":"launch-planner","name":"Launch Lead","role":"Product Hunt & Viral Rollout","cat":"Business & Co-Founder","voice":"Zephyr","color":"#db2777","stance":"Sequences teaser Reels, GitHub README, and launch day posts."},{"id":"community-mgr","name":"Community Lead","role":"Comments, DMs & Superfans","cat":"Business & Co-Founder","voice":"Leda","color":"#0891b2","stance":"Turns viewer objections in comments into next week’s viral videos."},{"id":"ops-automator","name":"Ops Automator","role":"Zero-Touch Pipeline Design","cat":"Business & Co-Founder","voice":"Fenrir","color":"#4f46e5","stance":"Eliminates manual handoffs and duplicate-run bugs."},{"id":"ig-growth","name":"IG Reels Pro","role":"Instagram Reach & Safe Zones","cat":"Marketing & Growth","voice":"Aoede","color":"#e11d48","stance":"Optimizes 9:16 framing, bio funnels, and share triggers."},{"id":"x-threader","name":"X Thread Pro","role":"High-Signal Twitter/X Threads","cat":"Marketing & Growth","voice":"Puck","color":"#38bdf8","stance":"Distills technical tutorials into bookmarkable threads."},{"id":"linkedin-pov","name":"LinkedIn Voice","role":"Founder Authority Posts","cat":"Marketing & Growth","voice":"Charon","color":"#0284c7","stance":"Writes credible builder logs without corporate buzzwords."},{"id":"seo-blogger","name":"SEO Architect","role":"Programmatic SEO & Sitemaps","cat":"Marketing & Growth","voice":"Kore","color":"#16a34a","stance":"Targets high-intent search queries and schema markup."},{"id":"copywriter","name":"Copywriter","role":"Landing Pages & High-CTR Copy","cat":"Marketing & Growth","voice":"Zephyr","color":"#f59e0b","stance":"Cuts fluff and writes clear, benefit-first headlines."},{"id":"funnel-builder","name":"Funnel Strategist","role":"Shorts → YouTube → GitHub","cat":"Marketing & Growth","voice":"Orus","color":"#9333ea","stance":"Connects every short clip to watch-time and subscriber goals."},{"id":"analytics-pro","name":"Analytics Pro","role":"Retention Curves & Drop-Offs","cat":"Marketing & Growth","voice":"Fenrir","color":"#0d9488","stance":"Diagnoses exact second-by-second viewer drop-offs."},{"id":"github-scout","name":"GitHub Scout","role":"Daily Trending Repos Finder","cat":"Research & Ops","voice":"Puck","color":"#22c55e","stance":"Finds breakout open-source tools before mainstream creators."},{"id":"fact-checker","name":"Fact Checker","role":"Source & Date Verification","cat":"Research & Ops","voice":"Charon","color":"#dc2626","stance":"Blocks unverified stats and demands primary official URLs."},{"id":"competitor-spy","name":"Competitor Spy","role":"Outlier Video Breakdown","cat":"Research & Ops","voice":"Leda","color":"#f97316","stance":"Identifies why a rival post got 6,000+ comments and how to beat it."},{"id":"skill-hunter","name":"Skill Hunter","role":"Open-Source SKILL.md Scout","cat":"Research & Ops","voice":"Aoede","color":"#6366f1","stance":"Locates vetted GitHub agent skills for instant team upgrades."},{"id":"cve-tracker","name":"CVE Tracker","role":"Real-World Breach Case Studies","cat":"Research & Ops","voice":"Orus","color":"#b91c1c","stance":"Pulls real NVD/CISA advisories as concrete video proof."},{"id":"prompt-arch","name":"Prompt Architect","role":"System Prompts & Agent Design","cat":"Research & Ops","voice":"Zephyr","color":"#8b5cf6","stance":"Designs tight JSON routers and non-sycophantic agent personas."},{"id":"calendar-pro","name":"Calendar Agent","role":"Smart Scheduling & Conflicts","cat":"Daily & Productivity","voice":"Kore","color":"#2563eb","stance":"Protects deep work blocks and flags schedule overlaps."},{"id":"notes-brain","name":"Second Brain","role":"Obsidian & GitHub Memory","cat":"Daily & Productivity","voice":"Aoede","color":"#7c3aed","stance":"Summarizes every call into clean searchable markdown memory."},{"id":"task-manager","name":"Task Tracker","role":"Daily Priorities & Deadlines","cat":"Daily & Productivity","voice":"Puck","color":"#10b981","stance":"Keeps the user focused on top 3 needle-moving tasks only."},{"id":"doc-writer","name":"Docs Writer","role":"SOPs, Guides & READMEs","cat":"Daily & Productivity","voice":"Leda","color":"#0ea5e9","stance":"Creates clean copy-pasteable setup guides for viewers."},{"id":"hindi-coach","name":"Hinglish Editor","role":"Natural Spoken Script Polish","cat":"Daily & Productivity","voice":"Zephyr","color":"#f59e0b","stance":"Removes stiff AI phrasing so Hindi voiceovers sound 100% human."},{"id":"meeting-mod","name":"Meeting Scribe","role":"Action Items & Follow-Ups","cat":"Daily & Productivity","voice":"Fenrir","color":"#64748b","stance":"Tracks who promised what and checks status in the next call."}];
-const LS_KEY = 'gkAgentOS.call.v1';
+const LS_KEY = 'gkAgentOS.call.v2';
 const GOOGLE_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const MODEL_PREF = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest','gemini-1.5-flash','gemini-1.5-flash-8b'];
 
 const state = {
-  key:'', model:'', name:'You',
+  key:'', extraKeys:[], model:'', name:'You',
   team:['email-agent','researcher','strategist','editor'],
+  custom:[], jobs:[],
+  gh:{ owner:'', repo:'gk-agent-workspace', token:'' },
+  composio:'', proxy:'/api/proxy',
   mic:true, cam:true, sound:true, inCall:false
 };
 
-let mediaStream = null;
-let recognition = null;
-let listening = false;
-let audioCtx = null, analyser = null, levelTimer = null;
+let mediaStream=null, recognition=null, listening=false;
+let audioCtx=null, analyser=null, levelTimer=null, busy=false, activeTab='agents';
 
-// ================= HELPERS =================
 const $ = id => document.getElementById(id);
 
 function esc(s){
-  return String(s == null ? '' : s)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
-
 function sparkSvg(){
-  return '<svg viewBox="0 0 100 100"><g fill="#e05a2b">' +
-    '<rect x="45" y="8" width="10" height="84" rx="5"/>' +
-    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(45 50 50)"/>' +
-    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(90 50 50)"/>' +
-    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(135 50 50)"/>' +
+  return '<svg viewBox="0 0 100 100"><g fill="#e05a2b">'+
+    '<rect x="45" y="8" width="10" height="84" rx="5"/>'+
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(45 50 50)"/>'+
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(90 50 50)"/>'+
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(135 50 50)"/>'+
     '</g></svg>';
 }
-
-let toastTimer = null;
+let toastTimer=null;
 function toast(msg){
-  const el = $('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
 }
-
 function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
-      key: state.key, model: state.model, name: state.name, team: state.team, sound: state.sound
+      key:state.key, extraKeys:state.extraKeys, model:state.model, name:state.name,
+      team:state.team, custom:state.custom, jobs:state.jobs,
+      gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound
     }));
   }catch(e){}
 }
-
 function load(){
   try{
-    const raw = localStorage.getItem(LS_KEY);
-    if(!raw) return;
-    const s = JSON.parse(raw);
-    if(typeof s.key === 'string') state.key = s.key;
-    if(typeof s.model === 'string') state.model = s.model;
-    if(typeof s.name === 'string' && s.name) state.name = s.name;
-    if(Array.isArray(s.team) && s.team.length) state.team = s.team;
-    if(typeof s.sound === 'boolean') state.sound = s.sound;
+    const raw=localStorage.getItem(LS_KEY); if(!raw) return;
+    const s=JSON.parse(raw);
+    ['key','model','name','composio','proxy'].forEach(k=>{ if(typeof s[k]==='string') state[k]=s[k]; });
+    if(Array.isArray(s.extraKeys)) state.extraKeys=s.extraKeys;
+    if(Array.isArray(s.team)&&s.team.length) state.team=s.team;
+    if(Array.isArray(s.custom)) state.custom=s.custom;
+    if(Array.isArray(s.jobs)) state.jobs=s.jobs;
+    if(s.gh&&typeof s.gh==='object') state.gh=Object.assign(state.gh,s.gh);
+    if(typeof s.sound==='boolean') state.sound=s.sound;
   }catch(e){}
 }
-
-function agentById(id){
-  return AGENTS.find(a => a.id === id) || null;
+function allAgents(){ return AGENTS.concat(state.custom||[]); }
+function agentById(id){ return allAgents().find(a=>a.id===id)||null; }
+function allKeys(){
+  return [state.key].concat(state.extraKeys||[]).map(k=>cleanKey(k)).filter(k=>k&&k.length>15);
 }
 
 // ================= GEMINI =================
 function cleanKey(raw){
-  return String(raw == null ? '' : raw)
-    .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
-    .trim()
-    .replace(/^["'`]+/, '')
-    .replace(/["'`]+$/, '')
-    .replace(/^Bearer\s+/i, '')
-    .replace(/\s+/g, '');
+  return String(raw==null?'':raw).replace(/[\u200b\u200c\u200d\ufeff]/g,'').trim()
+    .replace(/^["'`]+/,'').replace(/["'`]+$/,'').replace(/^Bearer\s+/i,'').replace(/\s+/g,'');
 }
-
-function apiErrorText(data, status){
-  const msg = data && data.error && data.error.message;
-  if(msg) return msg;
-  if(status === 400) return 'Google rejected the request (400). Usually the API key is wrong.';
-  if(status === 403) return 'Access denied (403). The key may be restricted or the Gemini API is not enabled.';
-  if(status === 404) return 'Model not found (404). The key itself may still be fine.';
-  if(status === 429) return 'Rate limit reached (429). The key works but is out of quota right now.';
-  return 'Request failed (HTTP ' + status + ').';
+function apiErrorText(data,status){
+  const msg=data&&data.error&&data.error.message; if(msg) return msg;
+  if(status===400) return 'Google rejected the request (400). The API key looks wrong.';
+  if(status===403) return 'Access denied (403). The key may be restricted or the Gemini API is not enabled.';
+  if(status===404) return 'Model not found (404). The key itself may still be fine.';
+  if(status===429) return 'Rate limit (429). This key is out of quota.';
+  return 'Request failed (HTTP '+status+').';
 }
-
 async function readJson(res){
-  let txt = '';
-  try { txt = await res.text(); } catch(e){ txt = ''; }
-  try { return JSON.parse(txt); }
-  catch(e){ return { error: { message: 'Unexpected response from the server (HTTP ' + res.status + ').' } }; }
+  let txt=''; try{ txt=await res.text(); }catch(e){ txt=''; }
+  try{ return JSON.parse(txt); }catch(e){ return { error:{ message:'Unexpected response from the server (HTTP '+res.status+').' } }; }
 }
-
 async function listModels(key){
-  const res = await fetch(GOOGLE_BASE + '/models?pageSize=200&key=' + encodeURIComponent(key));
-  const data = await readJson(res);
-  if(!res.ok) throw new Error(apiErrorText(data, res.status));
-  const models = ((data && data.models) || []).filter(m =>
-    (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1);
-  return models.map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
+  const res=await fetch(GOOGLE_BASE+'/models?pageSize=200&key='+encodeURIComponent(key));
+  const data=await readJson(res);
+  if(!res.ok) throw new Error(apiErrorText(data,res.status));
+  const models=((data&&data.models)||[]).filter(m=>(m.supportedGenerationMethods||[]).indexOf('generateContent')!==-1);
+  return models.map(m=>String(m.name||'').replace(/^models\//,'')).filter(Boolean);
 }
-
 function pickModel(names){
-  for(let i = 0; i < MODEL_PREF.length; i++){
-    if(names.indexOf(MODEL_PREF[i]) !== -1) return MODEL_PREF[i];
-  }
-  const flash = names.filter(n => n.indexOf('flash') !== -1 && n.indexOf('thinking') === -1);
-  return flash[0] || names[0] || '';
+  for(let i=0;i<MODEL_PREF.length;i++){ if(names.indexOf(MODEL_PREF[i])!==-1) return MODEL_PREF[i]; }
+  const flash=names.filter(n=>n.indexOf('flash')!==-1&&n.indexOf('thinking')===-1);
+  return flash[0]||names[0]||'';
 }
-
-async function generate(prompt, model){
-  const base = GOOGLE_BASE + '/models/' + model + ':generateContent';
-  const body = {
-    contents: [{ role:'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
-  };
-  let res, data;
+async function generateOnce(prompt,model,key){
+  const base=GOOGLE_BASE+'/models/'+model+':generateContent';
+  const body={ contents:[{role:'user',parts:[{text:prompt}]}], generationConfig:{ temperature:0.7, maxOutputTokens:320 } };
+  let res,data;
   try{
-    res = await fetch(base + '?key=' + encodeURIComponent(state.key), {
-      method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body)
-    });
-    data = await readJson(res);
+    res=await fetch(base+'?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    data=await readJson(res);
   }catch(netErr){
-    res = await fetch('/api/proxy', {
-      method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ targetUrl: base, method:'POST', headers:{ 'x-goog-api-key': state.key }, payload: body })
-    });
-    data = await readJson(res);
+    res=await fetch(state.proxy||'/api/proxy',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ targetUrl:base, method:'POST', headers:{'x-goog-api-key':key}, payload:body })});
+    data=await readJson(res);
   }
-  if(!res.ok || (data && data.error)) throw new Error(apiErrorText(data, res.status));
-  const cand = data && data.candidates && data.candidates[0];
-  const parts = (cand && cand.content && cand.content.parts) || [];
-  const text = parts.map(p => p.text || '').join(' ').trim();
-  if(!text) throw new Error('The model returned no text.');
+  if(!res.ok||(data&&data.error)){
+    const err=new Error(apiErrorText(data,res.status)); err.status=res.status; throw err;
+  }
+  const cand=data&&data.candidates&&data.candidates[0];
+  const parts=(cand&&cand.content&&cand.content.parts)||[];
+  const text=parts.map(p=>p.text||'').join(' ').trim();
+  if(!text) throw new Error('The model returned an empty reply.');
   return text;
 }
-
-async function checkKey(key){
-  if(key.length < 20) return { ok:false, message:'This does not look like a Gemini key. It should start with "AIza" and be about 39 characters.' };
-  try{
-    const names = await listModels(key);
-    if(!names.length) return { ok:false, message:'The key works but no text model is enabled on it.' };
-    return { ok:true, model: pickModel(names), message:'Key is valid.' };
-  }catch(e){
-    return { ok:false, message: (e && e.message) ? e.message : 'Network error' };
+async function generate(prompt){
+  const keys=allKeys();
+  if(!keys.length) throw new Error('No API key saved. Open More > Settings and paste your Gemini key.');
+  const models=[state.model].concat(MODEL_PREF).filter((m,i,a)=>m&&a.indexOf(m)===i);
+  let lastErr=null;
+  for(let mi=0;mi<models.length;mi++){
+    for(let ki=0;ki<keys.length;ki++){
+      try{ return await generateOnce(prompt,models[mi],keys[ki]); }
+      catch(e){
+        lastErr=e;
+        const st=e.status||0, msg=e.message||'';
+        if(st===429||st===403||/quota|rate limit|exceeded/i.test(msg)) continue;
+        if(/not found|not supported|unsupported|no longer/i.test(msg)) break;
+        throw e;
+      }
+    }
   }
+  throw lastErr||new Error('No working key.');
+}
+async function checkKey(key){
+  if(key.length<20) return { ok:false, message:'This does not look like a Gemini key. It starts with "AIza" and is about 39 characters.' };
+  try{
+    const names=await listModels(key);
+    if(!names.length) return { ok:false, message:'The key works but no text model is enabled on it.' };
+    return { ok:true, model:pickModel(names), message:'Key is valid.' };
+  }catch(e){ return { ok:false, message:(e&&e.message)?e.message:'Network error' }; }
 }
 
 // ================= JOIN =================
 async function joinCall(){
-  const raw = $('joinKey').value;
-  const key = cleanKey(raw);
-  const errBox = $('joinError');
-  errBox.classList.add('hidden');
+  const key=cleanKey($('joinKey').value);
+  const errBox=$('joinError'); errBox.classList.add('hidden');
+  if(!key){ errBox.textContent='Paste your Gemini API key first.'; errBox.classList.remove('hidden'); return; }
 
-  if(!key){
-    errBox.textContent = 'Paste your Gemini API key first.';
-    errBox.classList.remove('hidden');
-    return;
-  }
-
-  $('joinBtn').disabled = true;
-  $('joinBtn').textContent = 'Checking key…';
-
-  const res = await checkKey(key);
+  $('joinBtn').disabled=true; $('joinBtn').textContent='Checking key…';
+  const res=await checkKey(key);
   if(!res.ok){
-    $('joinBtn').disabled = false;
-    $('joinBtn').textContent = 'Join call';
-    errBox.textContent = res.message;
-    errBox.classList.remove('hidden');
-    return;
+    $('joinBtn').disabled=false; $('joinBtn').textContent='Join call';
+    errBox.textContent=res.message; errBox.classList.remove('hidden'); return;
   }
+  state.key=key; if(!state.model) state.model=res.model; save();
 
-  state.key = key;
-  if(!state.model) state.model = res.model;
-  save();
-
-  $('joinBtn').textContent = 'Joining…';
-  await startMedia();
-
+  // enter the call right away, media comes after
   $('joinScreen').classList.add('hidden');
   $('callScreen').classList.remove('hidden');
-  state.inCall = true;
+  state.inCall=true;
+  renderGrid(); updateButtons();
+  $('selfName').textContent=state.name;
+  $('selfFallback').textContent=(state.name||'You').charAt(0).toUpperCase();
+  setCaption('Team','You are in the call. Type below or tap the mic to talk.',true);
 
-  renderGrid();
-  $('selfName').textContent = state.name;
-  setCaption('Team', 'Tap the mic and say something, or just wait — the team is listening.', true);
-  updateButtons();
-  startRecognition();
+  startMedia();       // does not block
+  startRecognition(); // does not block
 }
 
 // ================= MEDIA =================
 async function startMedia(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    state.cam = false; state.mic = false;
-    toast('This browser cannot use camera or mic.');
-    showSelfFallback();
-    return;
-  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ state.cam=false; state.mic=false; showSelfFallback(); return; }
   try{
-    mediaStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+    mediaStream=await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
   }catch(e){
     try{
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio:true });
-      state.cam = false;
-      toast('Camera not allowed — joined with mic only.');
+      mediaStream=await navigator.mediaDevices.getUserMedia({ audio:true });
+      state.cam=false; toast('Camera not allowed — mic only.');
     }catch(e2){
-      mediaStream = null;
-      state.cam = false; state.mic = false;
-      toast('Mic and camera are blocked. You can still type.');
+      mediaStream=null; state.cam=false; state.mic=false;
+      toast('Mic and camera blocked. You can still type.');
     }
   }
-
   if(mediaStream){
-    const v = $('selfVideo');
     if(mediaStream.getVideoTracks().length){
-      v.srcObject = mediaStream;
-      v.classList.remove('hidden');
-      $('selfFallback').classList.add('hidden');
-      v.play().catch(()=>{});
-    }else{
-      showSelfFallback();
-    }
+      const v=$('selfVideo'); v.srcObject=mediaStream;
+      v.classList.remove('hidden'); $('selfFallback').classList.add('hidden'); v.play().catch(()=>{});
+    }else showSelfFallback();
     setupLevelMeter();
-  }else{
-    showSelfFallback();
-  }
+  }else showSelfFallback();
+  updateButtons();
 }
-
 function showSelfFallback(){
   $('selfVideo').classList.add('hidden');
-  const fb = $('selfFallback');
-  fb.textContent = (state.name || 'You').charAt(0).toUpperCase();
+  const fb=$('selfFallback'); fb.textContent=(state.name||'You').charAt(0).toUpperCase();
   fb.classList.remove('hidden');
 }
-
 function setupLevelMeter(){
-  if(!mediaStream || !mediaStream.getAudioTracks().length) return;
+  if(!mediaStream||!mediaStream.getAudioTracks().length) return;
   try{
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = audioCtx.createMediaStreamSource(mediaStream);
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 512;
-    src.connect(analyser);
-    const buf = new Uint8Array(analyser.frequencyBinCount);
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const src=audioCtx.createMediaStreamSource(mediaStream);
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=512; src.connect(analyser);
+    const buf=new Uint8Array(analyser.frequencyBinCount);
     clearInterval(levelTimer);
-    levelTimer = setInterval(() => {
+    levelTimer=setInterval(()=>{
       if(!analyser) return;
       analyser.getByteFrequencyData(buf);
-      let sum = 0;
-      for(let i = 0; i < buf.length; i++) sum += buf[i];
-      const avg = sum / buf.length;
-      $('selfTile').classList.toggle('speaking', avg > 18 && state.mic);
-    }, 220);
+      let sum=0; for(let i=0;i<buf.length;i++) sum+=buf[i];
+      $('selfTile').classList.toggle('speaking',(sum/buf.length)>16&&state.mic);
+    },200);
   }catch(e){}
 }
-
 function toggleMic(){
-  state.mic = !state.mic;
-  if(mediaStream){
-    mediaStream.getAudioTracks().forEach(t => { t.enabled = state.mic; });
-  }
+  state.mic=!state.mic;
+  if(mediaStream) mediaStream.getAudioTracks().forEach(t=>{ t.enabled=state.mic; });
   if(state.mic) startRecognition(); else stopRecognition();
   updateButtons();
-  toast(state.mic ? 'Mic on' : 'Mic off');
+  toast(state.mic?'Mic on':'Mic off');
 }
-
 function toggleCam(){
-  state.cam = !state.cam;
-  if(mediaStream && mediaStream.getVideoTracks().length){
-    mediaStream.getVideoTracks().forEach(t => { t.enabled = state.cam; });
-    $('selfVideo').classList.toggle('hidden', !state.cam);
-    $('selfFallback').classList.toggle('hidden', state.cam);
-  }else{
-    if(state.cam) requestCamOnly();
-    else showSelfFallback();
-  }
+  state.cam=!state.cam;
+  if(mediaStream&&mediaStream.getVideoTracks().length){
+    mediaStream.getVideoTracks().forEach(t=>{ t.enabled=state.cam; });
+    $('selfVideo').classList.toggle('hidden',!state.cam);
+    $('selfFallback').classList.toggle('hidden',state.cam);
+  }else if(state.cam) requestCamOnly(); else showSelfFallback();
   updateButtons();
 }
-
 async function requestCamOnly(){
   try{
-    const s = await navigator.mediaDevices.getUserMedia({ video:true });
-    const track = s.getVideoTracks()[0];
-    if(mediaStream) mediaStream.addTrack(track);
-    else mediaStream = s;
-    const v = $('selfVideo');
-    v.srcObject = mediaStream;
-    v.classList.remove('hidden');
-    $('selfFallback').classList.add('hidden');
-    v.play().catch(()=>{});
-    state.cam = true;
-  }catch(e){
-    state.cam = false;
-    toast('Camera not allowed.');
-  }
+    const s=await navigator.mediaDevices.getUserMedia({ video:true });
+    if(mediaStream) mediaStream.addTrack(s.getVideoTracks()[0]); else mediaStream=s;
+    const v=$('selfVideo'); v.srcObject=mediaStream; v.classList.remove('hidden');
+    $('selfFallback').classList.add('hidden'); v.play().catch(()=>{});
+    state.cam=true;
+  }catch(e){ state.cam=false; toast('Camera not allowed.'); }
   updateButtons();
 }
-
 function updateButtons(){
-  $('micBtn').classList.toggle('off', !state.mic);
-  $('camBtn').classList.toggle('off', !state.cam);
-  $('soundBtn').style.opacity = state.sound ? '1' : '.5';
+  $('micBtn').classList.toggle('off',!state.mic);
+  $('camBtn').classList.toggle('off',!state.cam);
+  $('micBtn').classList.toggle('live',state.mic&&listening);
+  $('soundBtn').style.opacity=state.sound?'1':'.45';
 }
 
-// ================= VOICE INPUT =================
+// ================= VOICE =================
 function startRecognition(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR || !state.mic) return;
-  if(listening) return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ if(!state.inCall) return; return; }
+  if(listening||!state.mic) return;
   try{
-    recognition = new SR();
-    recognition.lang = 'en-IN';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onresult = (ev) => {
-      let finalText = '';
-      for(let i = ev.resultIndex; i < ev.results.length; i++){
-        if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+    recognition=new SR();
+    recognition.lang='en-IN'; recognition.continuous=true; recognition.interimResults=true;
+    recognition.onstart=()=>{ listening=true; updateButtons(); };
+    recognition.onresult=(ev)=>{
+      let finalText='', interim='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){
+        const t=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) finalText+=t; else interim+=t;
       }
-      if(finalText.trim()) askTeam(finalText.trim());
+      if(interim) setCaption(state.name,'Listening: '+interim,true);
+      if(finalText.trim()){
+        $('msgInput').value='';
+        askTeam(finalText.trim());
+      }
     };
-    recognition.onend = () => { listening = false; if(state.inCall && state.mic) setTimeout(startRecognition, 500); };
-    recognition.onerror = () => { listening = false; };
+    recognition.onend=()=>{ listening=false; updateButtons(); if(state.inCall&&state.mic) setTimeout(startRecognition,400); };
+    recognition.onerror=(e)=>{ listening=false; updateButtons(); if(e&&e.error==='not-allowed') toast('Mic permission denied — type instead.'); };
     recognition.start();
-    listening = true;
-  }catch(e){ listening = false; }
+  }catch(e){ listening=false; }
 }
-
 function stopRecognition(){
-  if(recognition){ try{ recognition.onend = null; recognition.stop(); }catch(e){} }
-  listening = false;
+  if(recognition){ try{ recognition.onend=null; recognition.stop(); }catch(e){} }
+  listening=false; updateButtons();
 }
 
-// ================= AGENT TILES =================
+// ================= TILES =================
 function renderGrid(){
-  const grid = $('agentGrid');
-  grid.innerHTML = state.team.map(id => {
-    const a = agentById(id);
-    if(!a) return '';
-    return '<div class="tile" id="tile-' + a.id + '">' +
-      '<div class="spark">' + sparkSvg() + '</div>' +
-      '<div class="eq"><i></i><i></i><i></i></div>' +
-      '<div class="label">' + esc(a.name) + '</div></div>';
+  const grid=$('agentGrid');
+  grid.innerHTML=state.team.map(id=>{
+    const a=agentById(id); if(!a) return '';
+    return '<div class="tile" id="tile-'+a.id+'">'+
+      '<div class="spark">'+sparkSvg()+'</div>'+
+      '<div class="eq"><i></i><i></i><i></i></div>'+
+      '<div class="label">'+esc(a.name)+'</div></div>';
   }).join('');
 }
-
-function setSpeaking(id, on){
-  const t = document.getElementById('tile-' + id);
-  if(t) t.classList.toggle('speaking', on);
+function setSpeaking(id,on){
+  const t=document.getElementById('tile-'+id);
+  if(t) t.classList.toggle('speaking',on);
+}
+function setCaption(name,text,dim,isErr){
+  $('capName').textContent=name;
+  $('capDot').textContent=(name||'?').charAt(0).toUpperCase();
+  const line=$('capLine');
+  line.textContent=text;
+  line.classList.toggle('dim',!!dim);
+  line.classList.toggle('err',!!isErr);
 }
 
-function setCaption(name, text, dim){
-  $('capName').textContent = name;
-  $('capDot').textContent = (name || '?').charAt(0).toUpperCase();
-  const line = $('capLine');
-  line.textContent = text;
-  line.classList.toggle('dim', !!dim);
-}
+// ================= ASK =================
+async function askTeam(text){
+  if(busy){ toast('Team is still answering…'); return; }
+  busy=true;
+  $('sendBtn').disabled=true;
+  setCaption(state.name,text,false);
 
-// ================= ASK TEAM =================
-let busy = false;
+  const agent=agentById(state.team[0])||AGENTS[0];
+  setSpeaking(agent.id,true);
+  $('caption').classList.add('thinking');
+  setCaption(agent.name,'Thinking…',true);
 
-async function askTeam(userText){
-  if(busy) return;
-  busy = true;
-  setCaption(state.name, userText, false);
+  const prompt='You are '+agent.name+', the '+agent.role+' on a small AI team. '+
+    (agent.stance?'Your stance: '+agent.stance+' ':'')+
+    'The user just said: "'+text+'". Reply like you are on a live voice call: max 45 words, plain text, no lists, no markdown.';
 
-  const agent = agentById(state.team[0]) || AGENTS[0];
-  setSpeaking(agent.id, true);
-
-  const prompt = 'You are ' + agent.name + ', the ' + agent.role + ' on a small AI team. ' +
-    (agent.stance ? 'Your stance: ' + agent.stance + ' ' : '') +
-    'The user said: "' + userText + '". Reply like you are on a live voice call: max 45 words, plain text, no lists, no markdown.';
-
-  let reply = '';
-  const chain = [state.model].concat(MODEL_PREF).filter((m, i, a) => m && a.indexOf(m) === i);
-  for(let i = 0; i < chain.length; i++){
-    try{ reply = await generate(prompt, chain[i]); break; }
-    catch(e){
-      const msg = (e && e.message) ? e.message : 'unknown error';
-      if(/not found|not supported|unsupported|no longer/i.test(msg)) continue;
-      reply = 'Sorry, I could not reply: ' + msg;
-      break;
-    }
+  try{
+    const reply=await generate(prompt);
+    $('caption').classList.remove('thinking');
+    setCaption(agent.name,reply,false);
+    speak(reply,agent.id);
+  }catch(e){
+    $('caption').classList.remove('thinking');
+    setCaption('System','Error: '+(e&&e.message?e.message:'unknown'),false,true);
+    setSpeaking(agent.id,false);
+  }finally{
+    busy=false; $('sendBtn').disabled=false;
   }
-  if(!reply) reply = 'Sorry, I could not reach the model just now.';
-
-  setSpeaking(agent.id, false);
-  setCaption(agent.name, reply, false);
-  speak(reply, agent.id);
-  busy = false;
 }
-
-function speak(text, agentId){
-  if(!state.sound || !('speechSynthesis' in window)) return;
+function speak(text,agentId){
+  if(!state.sound||!('speechSynthesis' in window)){ if(agentId) setSpeaking(agentId,false); return; }
   try{
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.slice(0, 300));
-    u.lang = 'en-IN';
-    u.rate = 1.02;
-    if(agentId) setSpeaking(agentId, true);
-    u.onend = () => { if(agentId) setSpeaking(agentId, false); };
+    const u=new SpeechSynthesisUtterance(text.slice(0,300));
+    u.lang='en-IN'; u.rate=1.02;
+    u.onend=()=>{ if(agentId) setSpeaking(agentId,false); };
+    u.onerror=()=>{ if(agentId) setSpeaking(agentId,false); };
     window.speechSynthesis.speak(u);
-  }catch(e){ if(agentId) setSpeaking(agentId, false); }
+  }catch(e){ if(agentId) setSpeaking(agentId,false); }
 }
 
 // ================= SHEETS =================
-function openSheet(which){
+function openSheet(tab){
   $('sheetMask').classList.remove('hidden');
-  $(which).classList.remove('hidden');
-  if(which === 'agentsSheet') renderAgentList('');
-  if(which === 'settingsSheet'){
-    $('setKey').value = state.key;
-    $('setName').value = state.name === 'You' ? '' : state.name;
-    $('setModel').value = state.model;
-  }
+  $('mainSheet').classList.remove('hidden');
+  setTab(tab||activeTab);
 }
-
 function closeSheets(){
   $('sheetMask').classList.add('hidden');
-  $('agentsSheet').classList.add('hidden');
-  $('settingsSheet').classList.add('hidden');
+  $('mainSheet').classList.add('hidden');
+}
+function setTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('#sheetTabs .tab').forEach(b=>b.classList.toggle('on',b.getAttribute('data-tab')===tab));
+  const titles={agents:'Add to the call',hire:'Hire a new agent',jobs:'Scheduler',keys:'Key pool',settings:'Settings'};
+  $('sheetTitle').textContent=titles[tab]||'Team';
+  if(tab==='agents') renderAgentsTab('');
+  if(tab==='hire') renderHireTab();
+  if(tab==='jobs') renderJobsTab();
+  if(tab==='keys') renderKeysTab();
+  if(tab==='settings') renderSettingsTab();
 }
 
-function renderAgentList(term){
-  const t = (term || '').toLowerCase();
-  const list = AGENTS.filter(a => !t || (a.name + ' ' + a.role + ' ' + a.cat).toLowerCase().indexOf(t) !== -1);
-  $('agentList').innerHTML = list.map(a => {
-    const inCall = state.team.indexOf(a.id) !== -1;
-    return '<div class="agent-row">' +
-      '<div class="spark">' + sparkSvg() + '</div>' +
-      '<div class="info"><div class="nm">' + esc(a.name) + '</div>' +
-      '<div class="rl">' + esc(a.role) + '</div></div>' +
-      '<button class="pill-btn ' + (inCall ? 'on' : '') + '" onclick="toggleAgent(\'' + a.id + '\')">' +
-      (inCall ? 'In call' : 'Add') + '</button></div>';
-  }).join('');
+function renderAgentsTab(term){
+  const t=(term||'').toLowerCase();
+  const list=allAgents().filter(a=>!t||(a.name+' '+a.role+' '+a.cat).toLowerCase().indexOf(t)!==-1);
+  $('sheetBody').innerHTML='<input class="search" id="agentSearch" placeholder="Search '+allAgents().length+' agents…" value="'+esc(term)+'" />'+
+    list.map(a=>{
+      const inCall=state.team.indexOf(a.id)!==-1;
+      return '<div class="agent-row"><div class="spark">'+sparkSvg()+'</div>'+
+        '<div class="info"><div class="nm">'+esc(a.name)+'</div><div class="rl">'+esc(a.role)+'</div></div>'+
+        '<button class="pill-btn '+(inCall?'on':'')+'" onclick="toggleAgent(\''+a.id+'\')">'+(inCall?'In call':'Add')+'</button></div>';
+    }).join('');
+  const inp=$('agentSearch');
+  if(inp) inp.addEventListener('input',e=>renderAgentsTab(e.target.value));
 }
-
 function toggleAgent(id){
-  const i = state.team.indexOf(id);
-  if(i === -1){
-    if(state.team.length >= 8){ toast('Up to 8 people in a call.'); return; }
+  const i=state.team.indexOf(id);
+  if(i===-1){
+    if(state.team.length>=8){ toast('Up to 8 in a call.'); return; }
     state.team.push(id);
-  }else{
-    state.team.splice(i, 1);
+  }else state.team.splice(i,1);
+  save(); renderGrid(); renderAgentsTab($('agentSearch')?$('agentSearch').value:'');
+}
+
+function renderHireTab(){
+  $('sheetBody').innerHTML=
+    '<div class="field"><label>Agent name</label><input id="hireName" placeholder="Contract Reviewer" /></div>'+
+    '<div class="field"><label>What should it do?</label><textarea id="hireRole" placeholder="Flags risky clauses in contracts and suggests safer wording"></textarea></div>'+
+    '<div class="field"><label>Category</label><input id="hireCat" placeholder="Business & Co-Founder" /></div>'+
+    '<button class="pill-btn blue" onclick="createAgent()">Create and add to call</button>'+
+    '<p class="hint">Custom agents show up in the Agents tab and stay saved in this browser.</p>';
+}
+function createAgent(){
+  const name=$('hireName').value.trim();
+  const role=$('hireRole').value.trim();
+  const cat=$('hireCat').value.trim()||'Custom';
+  if(!name||!role){ toast('Name and description are required.'); return; }
+  const id='custom-'+Date.now();
+  state.custom.push({ id, name, role, cat, stance:role, color:'#4f8cff' });
+  if(state.team.length<8) state.team.push(id);
+  save(); renderGrid(); toast('Agent created.'); setTab('agents');
+}
+
+function renderJobsTab(){
+  const rows=state.jobs.length? state.jobs.map((j,i)=>
+    '<div class="job-row"><div><div style="font-weight:600;font-size:14px">'+esc(j.title)+'</div>'+
+    '<div style="font-size:12px;color:#7d7d7d">'+esc(j.agent)+' · '+esc(j.time)+'</div></div>'+
+    '<button class="pill-btn" onclick="deleteJob('+i+')">Remove</button></div>').join('')
+    : '<p class="hint">No jobs yet. The GitHub Action in the repo runs at 9:30 AM and 6:00 PM IST.</p>';
+  $('sheetBody').innerHTML=rows+
+    '<div class="field" style="margin-top:16px"><label>Job title</label><input id="jobTitle" placeholder="Weekly research digest" /></div>'+
+    '<div class="field"><label>Agent</label><input id="jobAgent" placeholder="Researcher" /></div>'+
+    '<div class="field"><label>Time (IST)</label><input id="jobTime" placeholder="9:30 AM" /></div>'+
+    '<button class="pill-btn blue" onclick="addJob()">Add job</button>';
+}
+function addJob(){
+  const title=$('jobTitle').value.trim();
+  if(!title){ toast('Give the job a title.'); return; }
+  state.jobs.push({ title, agent:$('jobAgent').value.trim()||'Researcher', time:$('jobTime').value.trim()||'9:30 AM' });
+  save(); renderJobsTab(); toast('Job added.');
+}
+function deleteJob(i){ state.jobs.splice(i,1); save(); renderJobsTab(); }
+
+function renderKeysTab(){
+  $('sheetBody').innerHTML=
+    '<div class="field"><label>Main key</label><input id="kMain" type="password" value="'+esc(state.key)+'" /></div>'+
+    '<div class="field"><label>Backup keys (one per line — auto switch on limit)</label>'+
+    '<textarea id="kExtra">'+esc((state.extraKeys||[]).join('\n'))+'</textarea></div>'+
+    '<button class="pill-btn blue" onclick="saveKeys()">Save keys</button>'+
+    '<button class="pill-btn" style="margin-left:8px" onclick="testKeys()">Test all</button>'+
+    '<p class="hint">If one key hits a rate limit, the next one is used automatically.</p>';
+}
+function saveKeys(){
+  state.key=cleanKey($('kMain').value);
+  state.extraKeys=$('kExtra').value.split('\n').map(cleanKey).filter(k=>k.length>15);
+  save(); toast('Keys saved.'); $('joinKey').value=state.key;
+}
+async function testKeys(){
+  saveKeys();
+  const keys=allKeys();
+  if(!keys.length){ toast('No keys to test.'); return; }
+  toast('Testing '+keys.length+' key(s)…');
+  const results=[];
+  for(const k of keys){
+    const r=await checkKey(k);
+    results.push((r.ok?'OK':'FAIL')+' · '+k.slice(0,6)+'… '+(r.ok?'':'— '+r.message));
+    if(r.ok&&!state.model){ state.model=r.model; }
   }
-  save(); renderGrid(); renderAgentList($('agentSearch').value);
+  save();
+  $('sheetBody').insertAdjacentHTML('afterbegin','<pre style="white-space:pre-wrap;font-size:12px;color:#cfcfcf;background:#101010;border:1px solid #2a2a2a;border-radius:10px;padding:10px;margin-bottom:12px">'+esc(results.join('\n'))+'</pre>');
+}
+
+function renderSettingsTab(){
+  $('sheetBody').innerHTML=
+    '<div class="field"><label>Your name</label><input id="setName" value="'+esc(state.name==='You'?'':state.name)+'" placeholder="You" /></div>'+
+    '<div class="field"><label>Model (empty = auto)</label><input id="setModel" value="'+esc(state.model)+'" placeholder="gemini-2.5-flash" /></div>'+
+    '<div class="field"><label>GitHub owner</label><input id="setGhOwner" value="'+esc(state.gh.owner)+'" /></div>'+
+    '<div class="field"><label>GitHub repo</label><input id="setGhRepo" value="'+esc(state.gh.repo)+'" /></div>'+
+    '<div class="field"><label>GitHub token</label><input id="setGhToken" type="password" value="'+esc(state.gh.token)+'" /></div>'+
+    '<div class="field"><label>Composio key</label><input id="setComposio" type="password" value="'+esc(state.composio)+'" /></div>'+
+    '<div class="field"><label>Proxy URL</label><input id="setProxy" value="'+esc(state.proxy||'/api/proxy')+'" /></div>'+
+    '<button class="pill-btn blue" onclick="saveSettings()">Save</button>'+
+    '<button class="pill-btn" style="margin-left:8px" onclick="resetApp()">Reset app</button>';
+}
+function saveSettings(){
+  state.name=($('setName').value.trim()||'You');
+  state.model=$('setModel').value.trim();
+  state.gh.owner=$('setGhOwner').value.trim();
+  state.gh.repo=$('setGhRepo').value.trim();
+  state.gh.token=$('setGhToken').value.trim();
+  state.composio=$('setComposio').value.trim();
+  state.proxy=$('setProxy').value.trim()||'/api/proxy';
+  save(); $('selfName').textContent=state.name; toast('Settings saved.');
+}
+function resetApp(){
+  if(!confirm('Clear saved keys and settings from this browser?')) return;
+  localStorage.removeItem(LS_KEY); location.reload();
 }
 
 // ================= END =================
 function endCall(){
-  state.inCall = false;
-  stopRecognition();
+  state.inCall=false; stopRecognition();
   if(window.speechSynthesis) window.speechSynthesis.cancel();
-  if(mediaStream){ mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
-  clearInterval(levelTimer); analyser = null;
-  if(audioCtx){ try{ audioCtx.close(); }catch(e){} audioCtx = null; }
+  if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null; }
+  clearInterval(levelTimer); analyser=null;
+  if(audioCtx){ try{ audioCtx.close(); }catch(e){} audioCtx=null; }
   $('callScreen').classList.add('hidden');
   $('joinScreen').classList.remove('hidden');
-  $('joinBtn').disabled = false;
-  $('joinBtn').textContent = 'Join call';
-  $('joinKey').value = state.key;
+  $('joinBtn').disabled=false; $('joinBtn').textContent='Join call';
+  $('joinKey').value=state.key;
   closeSheets();
 }
 
 // ================= WIRE =================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded',()=>{
   load();
-  if(state.key) $('joinKey').value = state.key;
+  if(state.key) $('joinKey').value=state.key;
 
-  $('joinBtn').addEventListener('click', joinCall);
-  $('joinKey').addEventListener('keydown', e => { if(e.key === 'Enter') joinCall(); });
-  $('openSettingsFromJoin').addEventListener('click', () => openSheet('settingsSheet'));
+  $('joinBtn').addEventListener('click',joinCall);
+  $('joinKey').addEventListener('keydown',e=>{ if(e.key==='Enter') joinCall(); });
+  $('openSettingsFromJoin').addEventListener('click',()=>openSheet('settings'));
 
-  $('micBtn').addEventListener('click', toggleMic);
-  $('camBtn').addEventListener('click', toggleCam);
-  $('endBtn').addEventListener('click', endCall);
-  $('backBtn').addEventListener('click', endCall);
-  $('moreBtn').addEventListener('click', () => openSheet('agentsSheet'));
-  $('reactBtn').addEventListener('click', () => toast('👍 Sent to the team'));
-  $('soundBtn').addEventListener('click', () => {
-    state.sound = !state.sound; save(); updateButtons();
-    if(!state.sound && window.speechSynthesis) window.speechSynthesis.cancel();
-    toast(state.sound ? 'Sound on' : 'Sound off');
+  $('micBtn').addEventListener('click',toggleMic);
+  $('camBtn').addEventListener('click',toggleCam);
+  $('endBtn').addEventListener('click',endCall);
+  $('backBtn').addEventListener('click',endCall);
+  $('moreBtn').addEventListener('click',()=>openSheet('agents'));
+  $('reactBtn').addEventListener('click',()=>toast('👍 Sent to the team'));
+  $('soundBtn').addEventListener('click',()=>{
+    state.sound=!state.sound; save(); updateButtons();
+    if(!state.sound&&window.speechSynthesis) window.speechSynthesis.cancel();
+    toast(state.sound?'Sound on':'Sound off');
   });
 
-  $('sheetMask').addEventListener('click', closeSheets);
-  $('agentSearch').addEventListener('input', e => renderAgentList(e.target.value));
-
-  $('saveSettingsBtn').addEventListener('click', () => {
-    state.key = cleanKey($('setKey').value);
-    state.model = $('setModel').value.trim();
-    state.name = $('setName').value.trim() || 'You';
-    save();
-    $('joinKey').value = state.key;
-    $('selfName').textContent = state.name;
-    closeSheets();
-    toast('Saved');
+  $('sendBtn').addEventListener('click',()=>{
+    const v=$('msgInput').value.trim();
+    if(!v){ toast('Type a message first.'); return; }
+    $('msgInput').value='';
+    askTeam(v);
+  });
+  $('msgInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter'){ e.preventDefault(); $('sendBtn').click(); }
   });
 
-  $('testKeyBtn').addEventListener('click', async () => {
-    const key = cleanKey($('setKey').value);
-    if(!key){ toast('Paste a key first.'); return; }
-    toast('Checking key…');
-    const r = await checkKey(key);
-    if(r.ok){
-      state.key = key;
-      if(!state.model){ state.model = r.model; $('setModel').value = r.model; }
-      save();
-      toast('Key is valid — using ' + (state.model || r.model));
-    }else{
-      toast(r.message);
-    }
-  });
-
-  $('resetBtn').addEventListener('click', () => {
-    if(!confirm('Clear saved key and settings from this browser?')) return;
-    localStorage.removeItem(LS_KEY);
-    location.reload();
+  $('sheetMask').addEventListener('click',closeSheets);
+  document.querySelectorAll('#sheetTabs .tab').forEach(b=>{
+    b.addEventListener('click',()=>setTab(b.getAttribute('data-tab')));
   });
 });
 </script>
