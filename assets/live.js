@@ -4,6 +4,7 @@ const LIVE_TOOLS=[{functionDeclarations:[
   {name:'composio_search',description:'Search Composio for the right tool. Call this FIRST for any app task (YouTube, Gmail, Drive, Calendar). Returns tool slugs and their input schema.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}},
   {name:'composio_run',description:'Run a Composio tool. Use a tool_slug returned by composio_search. arguments must match that tool schema.',parameters:{type:'OBJECT',properties:{tool_slug:{type:'STRING'},args_json:{type:'STRING'}},required:['tool_slug']}},
   {name:'composio_connect',description:'Start connecting an app (e.g. youtube, gmail, google_drive). Returns an OAuth link the user must open.',parameters:{type:'OBJECT',properties:{toolkit:{type:'STRING'}},required:['toolkit']}},
+  {name:'add_agent',description:'Add a specialist agent to this live call when the user asks for one. Pass the agent name.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'}},required:['name']}},
   {name:'github_list_repos',description:'List the user GitHub repositories.',parameters:{type:'OBJECT',properties:{}}},
   {name:'github_create_repo',description:'Create a new private GitHub repository.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'}},required:['name']}}
 ]}];
@@ -97,7 +98,8 @@ function connectLive(){
       'Whenever the user mentions their GitHub, YouTube channel, Gmail or Drive, CALL the matching tool immediately instead of asking for a name, link or ID. '+
       'For YouTube use composio_execute with a YouTube tool slug. Only ask the user if a tool returns an error saying something is missing. Never ask for links you can fetch yourself. '+
       '(7) Remember the conversation: refer back to what was said earlier in this call. '+
-      '(8) If a fast model hits its limit, say so briefly and continue with the next model.'+
+      '(8) If the user asks for a new agent / specialist, call add_agent with the closest name, then welcome them and ask what work they want done. '+
+      '(9) If a fast model hits its limit, say so briefly and continue with the next model.'+
       (memoryText(12)?('\nMemory of this call:\n'+memoryText(12)):'');
     const setup={ setup:{
       model:'models/'+model,
@@ -168,7 +170,8 @@ async function handleToolCalls(calls){
     const fc=calls[i];
     let result;
     try{
-      if(fc.name==='composio_search') result=await composioSearch(fc.args&&fc.args.query);
+      if(fc.name==='add_agent') result=await liveAddAgent((fc.args&&fc.args.name)||'');
+      else if(fc.name==='composio_search') result=await composioSearch(fc.args&&fc.args.query);
       else if(fc.name==='composio_run') result=await composioRun(fc.args&&fc.args.tool_slug, (function(){ try{ return JSON.parse((fc.args&&fc.args.args_json)||'{}'); }catch(e){ return {}; } })());
       else if(fc.name==='composio_connect') result=await composioConnect(fc.args&&fc.args.toolkit);
       else if(fc.name==='github_list_repos') result=await listGithubRepos();
@@ -181,6 +184,40 @@ async function handleToolCalls(calls){
     responses.push({id:fc.id, name:fc.name, response:{result:result}});
   }
   try{ liveWS.send(JSON.stringify({toolResponse:{functionResponses:responses}})); }catch(e){}
+}
+
+function findAgentByName(q){
+  const t=String(q||'').toLowerCase().trim();
+  if(!t) return null;
+  const all=AGENTS;
+  let hit=all.filter(function(a){ return a.name.toLowerCase()===t; })[0];
+  if(hit) return hit;
+  hit=all.filter(function(a){ return a.name.toLowerCase().indexOf(t)!==-1; })[0];
+  if(hit) return hit;
+  const words=t.split(/\s+/).filter(Boolean);
+  for(let i=0;i<words.length;i++){
+    const w=words[i];
+    if(w.length<4) continue;
+    hit=all.filter(function(a){ return (a.name+' '+a.role).toLowerCase().indexOf(w)!==-1; })[0];
+    if(hit) return hit;
+  }
+  return null;
+}
+async function liveAddAgent(name){
+  const a=findAgentByName(name);
+  if(!a) return {error:'Koi aisa agent nahi mila: '+name};
+  if(state.team.indexOf(a.id)!==-1) return {ok:true, message:a.name+' pehle se call me hai'};
+  if(state.team.length>=8) return {error:'Call me 8 agents ho gaye hain'};
+  state.team.push(a.id); save(); renderLiveAgents();
+  appendLiveLine('System', a.name+' call me add ho gaya — ab bolo iska kaam kya hai.', false);
+  reconnectLive();
+  return {ok:true, added:a.name, note:'Ab user se poochho ki is agent ka kaam kya hai.'};
+}
+function reconnectLive(){
+  try{ if(liveWS){ liveWS.onclose=null; liveWS.close(); } }catch(e){}
+  liveWS=null; liveReady=false;
+  try{ if(liveNode){ liveNode.disconnect(); liveNode=null; } }catch(e){}
+  setTimeout(function(){ connectLive(); },350);
 }
 
 function startMicStream(){

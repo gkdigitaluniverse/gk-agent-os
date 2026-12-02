@@ -195,8 +195,12 @@
   .la .n{font-size:10px;font-weight:700;color:var(--muted);max-width:64px;text-align:center;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .la.speaking .sp{border-color:#818cf8;box-shadow:0 0 0 4px rgba(129,140,248,.2)}
-  .live-log{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);
-    border-radius:20px;padding:12px 14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:9px}
+  .live-log{position:absolute;left:14px;right:14px;bottom:96px;max-height:26vh;overflow:auto;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);
+    border-radius:18px;padding:10px 12px;box-shadow:0 12px 30px rgba(23,26,58,.18);
+    display:flex;flex-direction:column;gap:6px;z-index:5}
+  .live-log .lline .b{font-size:12.5px;padding:6px 10px;background:rgba(243,244,251,.95)}
+  .live-stage{position:relative}
   .lline{display:flex;gap:8px}
   .lline .b{background:#f3f4fb;border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.4;max-width:86%}
   .lline.me{flex-direction:row-reverse}

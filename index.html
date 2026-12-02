@@ -155,6 +155,14 @@
     <div class="card" style="padding:16px">
       <div class="fld"><label class="lbl">Your name</label><input class="inp" id="setName" placeholder="You" /></div>
       <div class="fld"><label class="lbl">Model</label><input class="inp" id="setModel" placeholder="gemini-3.5-flash-lite" /></div>
+      <div class="fld"><label class="lbl">Background model (kaam karne ke liye)</label>
+        <select class="inp" id="setBgModel">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (fast)</option>
+          <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+        </select>
+        <div class="hint">Live baat ke liye alag model, background kaam ke liye alag — dono independent.</div>
+      </div>
       <div class="fld"><label class="lbl">Voice</label>
         <select class="inp" id="setVoice">
           <option value="device">Fast — instant device voice</option>
@@ -192,6 +200,21 @@
       <button class="btn" id="joinBtn" style="flex:1">Join now</button>
     </div>
     <p class="hint" style="text-align:center;margin-top:10px">Tap "Allow" and the browser will show its permission popup.</p>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="scr-profile" class="screen hidden">
+    <div class="topbar"><h2>Profile</h2><div class="grow"></div>
+      <button class="pbtn blue" id="btnNewSession">New chat</button></div>
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div style="font-weight:750;font-size:14.5px;margin-bottom:8px">Meri history</div>
+      <p class="hint" style="margin-bottom:10px">Shuruaat se ab tak ki saari baatein, session-wise. Har reply ke saath yaad rakhi jaati hain.</p>
+      <div id="profileList"></div>
+    </div>
+    <div class="card" style="padding:16px">
+      <div style="font-weight:750;font-size:14.5px;margin-bottom:8px">Session</div>
+      <pre id="sessionOut" class="hint" style="white-space:pre-wrap;max-height:300px;overflow:auto">Koi session kholo.</pre>
+    </div>
   </section>
 
   <!-- CONNECT -->
@@ -293,6 +316,17 @@
       <input id="msgInput" placeholder="Message the team…" autocomplete="off" />
       <button class="send" id="sendBtn"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><path d="M3.4 20.4l17.5-8.4c.8-.4.8-1.6 0-2L3.4 1.6c-.7-.3-1.5.2-1.5.9v5.2c0 .5.4.9.9 1l11.4 1.3-11.4 1.3c-.5.1-.9.5-.9 1v5.2c0 .7.8 1.2 1.5.9z"/></svg></button>
     </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="pbtn" id="btnNotes">📝 Notes / paste</button>
+      <button class="pbtn" id="btnOut">📤 Agent output</button>
+    </div>
+    <div id="notesBox" class="hidden" style="margin-top:8px">
+      <textarea class="inp" id="notesInput" rows="3" placeholder="Yahan kuchh bhi paste karo — link, text, code…"></textarea>
+    </div>
+    <div id="outBox" class="hidden" style="margin-top:8px">
+      <pre id="agentOut" class="hint" style="white-space:pre-wrap;max-height:140px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px"></pre>
+    </div>
+
     <div class="controls">
       <button class="ctl" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg></button>
       <button class="ctl" id="micBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
@@ -306,6 +340,7 @@
     <button data-go="meet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg>Meet</button>
     <button data-go="agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0113 0M17 11a3 3 0 100-6M21.5 20a5 5 0 00-4-4.9"/></svg>Agents</button>
     <button data-go="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Jobs</button>
+    <button data-go="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>Profile</button>
     <button data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 00-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 2.6h4l.4-2.6a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"/></svg>Settings</button>
   </nav>
 </div>
@@ -629,6 +664,7 @@ const LIVE_TOOLS=[{functionDeclarations:[
   {name:'composio_search',description:'Search Composio for the right tool. Call this FIRST for any app task (YouTube, Gmail, Drive, Calendar). Returns tool slugs and their input schema.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}},
   {name:'composio_run',description:'Run a Composio tool. Use a tool_slug returned by composio_search. arguments must match that tool schema.',parameters:{type:'OBJECT',properties:{tool_slug:{type:'STRING'},args_json:{type:'STRING'}},required:['tool_slug']}},
   {name:'composio_connect',description:'Start connecting an app (e.g. youtube, gmail, google_drive). Returns an OAuth link the user must open.',parameters:{type:'OBJECT',properties:{toolkit:{type:'STRING'}},required:['toolkit']}},
+  {name:'add_agent',description:'Add a specialist agent to this live call when the user asks for one. Pass the agent name.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'}},required:['name']}},
   {name:'github_list_repos',description:'List the user GitHub repositories.',parameters:{type:'OBJECT',properties:{}}},
   {name:'github_create_repo',description:'Create a new private GitHub repository.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'}},required:['name']}}
 ]}];
@@ -722,7 +758,8 @@ function connectLive(){
       'Whenever the user mentions their GitHub, YouTube channel, Gmail or Drive, CALL the matching tool immediately instead of asking for a name, link or ID. '+
       'For YouTube use composio_execute with a YouTube tool slug. Only ask the user if a tool returns an error saying something is missing. Never ask for links you can fetch yourself. '+
       '(7) Remember the conversation: refer back to what was said earlier in this call. '+
-      '(8) If a fast model hits its limit, say so briefly and continue with the next model.'+
+      '(8) If the user asks for a new agent / specialist, call add_agent with the closest name, then welcome them and ask what work they want done. '+
+      '(9) If a fast model hits its limit, say so briefly and continue with the next model.'+
       (memoryText(12)?('\nMemory of this call:\n'+memoryText(12)):'');
     const setup={ setup:{
       model:'models/'+model,
@@ -793,7 +830,8 @@ async function handleToolCalls(calls){
     const fc=calls[i];
     let result;
     try{
-      if(fc.name==='composio_search') result=await composioSearch(fc.args&&fc.args.query);
+      if(fc.name==='add_agent') result=await liveAddAgent((fc.args&&fc.args.name)||'');
+      else if(fc.name==='composio_search') result=await composioSearch(fc.args&&fc.args.query);
       else if(fc.name==='composio_run') result=await composioRun(fc.args&&fc.args.tool_slug, (function(){ try{ return JSON.parse((fc.args&&fc.args.args_json)||'{}'); }catch(e){ return {}; } })());
       else if(fc.name==='composio_connect') result=await composioConnect(fc.args&&fc.args.toolkit);
       else if(fc.name==='github_list_repos') result=await listGithubRepos();
@@ -806,6 +844,40 @@ async function handleToolCalls(calls){
     responses.push({id:fc.id, name:fc.name, response:{result:result}});
   }
   try{ liveWS.send(JSON.stringify({toolResponse:{functionResponses:responses}})); }catch(e){}
+}
+
+function findAgentByName(q){
+  const t=String(q||'').toLowerCase().trim();
+  if(!t) return null;
+  const all=AGENTS;
+  let hit=all.filter(function(a){ return a.name.toLowerCase()===t; })[0];
+  if(hit) return hit;
+  hit=all.filter(function(a){ return a.name.toLowerCase().indexOf(t)!==-1; })[0];
+  if(hit) return hit;
+  const words=t.split(/\s+/).filter(Boolean);
+  for(let i=0;i<words.length;i++){
+    const w=words[i];
+    if(w.length<4) continue;
+    hit=all.filter(function(a){ return (a.name+' '+a.role).toLowerCase().indexOf(w)!==-1; })[0];
+    if(hit) return hit;
+  }
+  return null;
+}
+async function liveAddAgent(name){
+  const a=findAgentByName(name);
+  if(!a) return {error:'Koi aisa agent nahi mila: '+name};
+  if(state.team.indexOf(a.id)!==-1) return {ok:true, message:a.name+' pehle se call me hai'};
+  if(state.team.length>=8) return {error:'Call me 8 agents ho gaye hain'};
+  state.team.push(a.id); save(); renderLiveAgents();
+  appendLiveLine('System', a.name+' call me add ho gaya — ab bolo iska kaam kya hai.', false);
+  reconnectLive();
+  return {ok:true, added:a.name, note:'Ab user se poochho ki is agent ka kaam kya hai.'};
+}
+function reconnectLive(){
+  try{ if(liveWS){ liveWS.onclose=null; liveWS.close(); } }catch(e){}
+  liveWS=null; liveReady=false;
+  try{ if(liveNode){ liveNode.disconnect(); liveNode=null; } }catch(e){}
+  setTimeout(function(){ connectLive(); },350);
 }
 
 function startMicStream(){
@@ -878,7 +950,7 @@ const state = {
   gh:{owner:'',repo:'gk-agent-workspace',token:''}, composio:'', proxy:'/api/proxy',
   sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device',
   conn:{gemini:false, github:false, composio:false}, ghUser:'',
-  memory:[], teamTalk:true
+  memory:[], teamTalk:true, sessions:[], activeSession:null, bgModel:'gemini-3.5-flash-lite', tasks:[], notes:''
 };
 
 let mediaStream=null, recHasSpeech=false, recSpeechFrames=0, recLastLoud=0, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
@@ -901,7 +973,8 @@ function save(){
     localStorage.setItem(LS, JSON.stringify({
       key:state.key, model:state.model, name:state.name, team:state.team, custom:state.custom,
       jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode, conn:state.conn, ghUser:state.ghUser,
-      memory:(state.memory||[]).slice(-60), teamTalk:state.teamTalk
+      memory:(state.memory||[]).slice(-60), teamTalk:state.teamTalk,
+      sessions:(state.sessions||[]).slice(-30), bgModel:state.bgModel, tasks:(state.tasks||[]).slice(-40), notes:state.notes
     }));
   }catch(e){}
 }
@@ -921,6 +994,10 @@ function load(){
     if(typeof s.ghUser==='string') state.ghUser=s.ghUser;
     if(Array.isArray(s.memory)) state.memory=s.memory;
     if(typeof s.teamTalk==='boolean') state.teamTalk=s.teamTalk;
+    if(Array.isArray(s.sessions)) state.sessions=s.sessions;
+    if(typeof s.bgModel==='string') state.bgModel=s.bgModel;
+    if(Array.isArray(s.tasks)) state.tasks=s.tasks;
+    if(typeof s.notes==='string') state.notes=s.notes;
     return !!state.key;
   }catch(e){ return false; }
 }
@@ -1083,9 +1160,24 @@ async function checkKey(key){
 /* ---------- MEMORY ---------- */
 function remember(who, text){
   if(!text) return;
-  state.memory.push({who:who, text:String(text).slice(0,400), at:Date.now()});
+  const at=Date.now();
+  state.memory.push({who:who, text:String(text).slice(0,400), at:at});
   if(state.memory.length>60) state.memory=state.memory.slice(-60);
+  if(!state.activeSession){
+    state.activeSession='s'+at;
+    state.sessions.push({id:state.activeSession, started:at, turns:[]});
+    if(state.sessions.length>30) state.sessions=state.sessions.slice(-30);
+  }
+  const ses=state.sessions.filter(function(x){ return x.id===state.activeSession; })[0];
+  if(ses){ ses.turns.push({who:who, text:String(text).slice(0,600), at:at}); if(ses.turns.length>400) ses.turns=ses.turns.slice(-400); }
   save();
+}
+function newSession(){ state.activeSession='s'+Date.now();
+  state.sessions.push({id:state.activeSession, started:Date.now(), turns:[]});
+  save(); toast('Nayi chat history shuru'); }
+function sessionText(ses){
+  if(!ses) return '';
+  return ses.turns.map(function(t){ return t.who+': '+t.text; }).join('\n');
 }
 function memoryText(n){
   const items=(state.memory||[]).slice(-(n||10));
@@ -1138,7 +1230,7 @@ function routeAgent(text){
 
 /* ---------- nav ---------- */
 function show(scr){
-  ['home','agents','jobs','keys','settings','connect'].forEach(function(s){
+  ['home','agents','jobs','keys','settings','connect','profile'].forEach(function(s){
     const el=$('scr-'+s); if(el) el.classList.toggle('hidden', s!==scr);
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
@@ -1152,6 +1244,7 @@ function show(scr){
   if(scr==='settings'){ fillSettings(); refreshPermUI(); refreshMemUI(); }
   if(scr==='home') refreshHome();
   if(scr==='connect') fillConnect();
+  if(scr==='profile') renderProfile();
   if(scr==='lobby'){ prepLobby(); refreshPermUI(); }
 }
 
@@ -1539,6 +1632,23 @@ function renderJobs(){
 }
 function delJob(i){ state.jobs.splice(i,1); save(); renderJobs(); refreshHome(); }
 function renderKeys(){ $('kMain').value=state.key; $('kExtra').value=(state.extraKeys||[]).join('\n'); }
+function renderProfile(){
+  const el=$('profileList'); if(!el) return;
+  const ses=(state.sessions||[]).slice().reverse();
+  if(!ses.length){ el.innerHTML='<div class="row"><div class="inf"><div class="rl">Abhi koi history nahi hai.</div></div></div>'; return; }
+  el.innerHTML=ses.map(function(s){
+    const d=new Date(s.started);
+    return '<div class="row"><div class="inf"><div class="nm">'+d.toLocaleDateString()+' · '+d.toLocaleTimeString()+
+      '</div><div class="rl">'+s.turns.length+' baatein</div></div>'+
+      '<button class="pbtn" onclick="openSession(\''+s.id+'\')">Open</button></div>';
+  }).join('');
+}
+function openSession(id){
+  const s=(state.sessions||[]).filter(function(x){ return x.id===id; })[0];
+  if(!s) return;
+  $('sessionOut').textContent=sessionText(s)||'Khali';
+  state.activeSession=id; save();
+}
 function refreshMemUI(){
   const c=$('memChip'); if(c) c.textContent=String((state.memory||[]).length);
   const t=$('teamTalkChip');
@@ -1548,6 +1658,7 @@ function fillSettings(){
   $('setName').value=state.name==='You'?'':state.name;
   $('setModel').value=state.model;
   if($('setVoice')) $('setVoice').value=state.voiceMode||'device';
+  if($('setBgModel')) $('setBgModel').value=state.bgModel||'gemini-3.5-flash-lite';
   $('setGhOwner').value=state.gh.owner; $('setGhRepo').value=state.gh.repo; $('setGhToken').value=state.gh.token;
   $('setComposio').value=state.composio; $('setProxy').value=state.proxy;
 }
@@ -1648,6 +1759,10 @@ document.addEventListener('DOMContentLoaded',function(){
     $('keyResults').textContent=out.join('\n'); save();
   });
   $('btnClearMem').addEventListener('click',clearMemory);
+  $('btnNewSession').addEventListener('click',function(){ newSession(); renderProfile(); });
+  $('btnNotes').addEventListener('click',function(){ $('notesBox').classList.toggle('hidden'); $('notesInput').value=state.notes||''; });
+  $('btnOut').addEventListener('click',function(){ $('outBox').classList.toggle('hidden'); $('agentOut').textContent=$('capLine')?$('capLine').textContent:''; });
+  $('notesInput').addEventListener('input',function(e){ state.notes=e.target.value; save(); });
   $('btnViewMem').addEventListener('click',function(){
     const out=$('memOut');
     const items=(state.memory||[]).slice(-25);
@@ -1695,6 +1810,7 @@ document.addEventListener('DOMContentLoaded',function(){
     state.gh.token=$('setGhToken').value.trim(); state.composio=$('setComposio').value.trim();
     state.proxy=$('setProxy').value.trim()||'/api/proxy';
     if($('setVoice')) state.voiceMode=$('setVoice').value;
+    if($('setBgModel')) state.bgModel=$('setBgModel').value;
     save(); syncModelLabels(); refreshHome(); toast('Saved.');
   });
   $('resetBtn').addEventListener('click',function(){

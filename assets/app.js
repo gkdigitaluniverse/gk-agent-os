@@ -11,7 +11,7 @@ const state = {
   gh:{owner:'',repo:'gk-agent-workspace',token:''}, composio:'', proxy:'/api/proxy',
   sound:true, cam:true, micOK:null, camOK:null, voiceMode:'device',
   conn:{gemini:false, github:false, composio:false}, ghUser:'',
-  memory:[], teamTalk:true
+  memory:[], teamTalk:true, sessions:[], activeSession:null, bgModel:'gemini-3.5-flash-lite', tasks:[], notes:''
 };
 
 let mediaStream=null, recHasSpeech=false, recSpeechFrames=0, recLastLoud=0, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
@@ -34,7 +34,8 @@ function save(){
     localStorage.setItem(LS, JSON.stringify({
       key:state.key, model:state.model, name:state.name, team:state.team, custom:state.custom,
       jobs:state.jobs, extraKeys:state.extraKeys, gh:state.gh, composio:state.composio, proxy:state.proxy, sound:state.sound, voiceMode:state.voiceMode, conn:state.conn, ghUser:state.ghUser,
-      memory:(state.memory||[]).slice(-60), teamTalk:state.teamTalk
+      memory:(state.memory||[]).slice(-60), teamTalk:state.teamTalk,
+      sessions:(state.sessions||[]).slice(-30), bgModel:state.bgModel, tasks:(state.tasks||[]).slice(-40), notes:state.notes
     }));
   }catch(e){}
 }
@@ -54,6 +55,10 @@ function load(){
     if(typeof s.ghUser==='string') state.ghUser=s.ghUser;
     if(Array.isArray(s.memory)) state.memory=s.memory;
     if(typeof s.teamTalk==='boolean') state.teamTalk=s.teamTalk;
+    if(Array.isArray(s.sessions)) state.sessions=s.sessions;
+    if(typeof s.bgModel==='string') state.bgModel=s.bgModel;
+    if(Array.isArray(s.tasks)) state.tasks=s.tasks;
+    if(typeof s.notes==='string') state.notes=s.notes;
     return !!state.key;
   }catch(e){ return false; }
 }
@@ -216,9 +221,24 @@ async function checkKey(key){
 /* ---------- MEMORY ---------- */
 function remember(who, text){
   if(!text) return;
-  state.memory.push({who:who, text:String(text).slice(0,400), at:Date.now()});
+  const at=Date.now();
+  state.memory.push({who:who, text:String(text).slice(0,400), at:at});
   if(state.memory.length>60) state.memory=state.memory.slice(-60);
+  if(!state.activeSession){
+    state.activeSession='s'+at;
+    state.sessions.push({id:state.activeSession, started:at, turns:[]});
+    if(state.sessions.length>30) state.sessions=state.sessions.slice(-30);
+  }
+  const ses=state.sessions.filter(function(x){ return x.id===state.activeSession; })[0];
+  if(ses){ ses.turns.push({who:who, text:String(text).slice(0,600), at:at}); if(ses.turns.length>400) ses.turns=ses.turns.slice(-400); }
   save();
+}
+function newSession(){ state.activeSession='s'+Date.now();
+  state.sessions.push({id:state.activeSession, started:Date.now(), turns:[]});
+  save(); toast('Nayi chat history shuru'); }
+function sessionText(ses){
+  if(!ses) return '';
+  return ses.turns.map(function(t){ return t.who+': '+t.text; }).join('\n');
 }
 function memoryText(n){
   const items=(state.memory||[]).slice(-(n||10));
@@ -271,7 +291,7 @@ function routeAgent(text){
 
 /* ---------- nav ---------- */
 function show(scr){
-  ['home','agents','jobs','keys','settings','connect'].forEach(function(s){
+  ['home','agents','jobs','keys','settings','connect','profile'].forEach(function(s){
     const el=$('scr-'+s); if(el) el.classList.toggle('hidden', s!==scr);
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
@@ -285,6 +305,7 @@ function show(scr){
   if(scr==='settings'){ fillSettings(); refreshPermUI(); refreshMemUI(); }
   if(scr==='home') refreshHome();
   if(scr==='connect') fillConnect();
+  if(scr==='profile') renderProfile();
   if(scr==='lobby'){ prepLobby(); refreshPermUI(); }
 }
 
@@ -672,6 +693,23 @@ function renderJobs(){
 }
 function delJob(i){ state.jobs.splice(i,1); save(); renderJobs(); refreshHome(); }
 function renderKeys(){ $('kMain').value=state.key; $('kExtra').value=(state.extraKeys||[]).join('\n'); }
+function renderProfile(){
+  const el=$('profileList'); if(!el) return;
+  const ses=(state.sessions||[]).slice().reverse();
+  if(!ses.length){ el.innerHTML='<div class="row"><div class="inf"><div class="rl">Abhi koi history nahi hai.</div></div></div>'; return; }
+  el.innerHTML=ses.map(function(s){
+    const d=new Date(s.started);
+    return '<div class="row"><div class="inf"><div class="nm">'+d.toLocaleDateString()+' · '+d.toLocaleTimeString()+
+      '</div><div class="rl">'+s.turns.length+' baatein</div></div>'+
+      '<button class="pbtn" onclick="openSession(\''+s.id+'\')">Open</button></div>';
+  }).join('');
+}
+function openSession(id){
+  const s=(state.sessions||[]).filter(function(x){ return x.id===id; })[0];
+  if(!s) return;
+  $('sessionOut').textContent=sessionText(s)||'Khali';
+  state.activeSession=id; save();
+}
 function refreshMemUI(){
   const c=$('memChip'); if(c) c.textContent=String((state.memory||[]).length);
   const t=$('teamTalkChip');
@@ -681,6 +719,7 @@ function fillSettings(){
   $('setName').value=state.name==='You'?'':state.name;
   $('setModel').value=state.model;
   if($('setVoice')) $('setVoice').value=state.voiceMode||'device';
+  if($('setBgModel')) $('setBgModel').value=state.bgModel||'gemini-3.5-flash-lite';
   $('setGhOwner').value=state.gh.owner; $('setGhRepo').value=state.gh.repo; $('setGhToken').value=state.gh.token;
   $('setComposio').value=state.composio; $('setProxy').value=state.proxy;
 }
@@ -781,6 +820,10 @@ document.addEventListener('DOMContentLoaded',function(){
     $('keyResults').textContent=out.join('\n'); save();
   });
   $('btnClearMem').addEventListener('click',clearMemory);
+  $('btnNewSession').addEventListener('click',function(){ newSession(); renderProfile(); });
+  $('btnNotes').addEventListener('click',function(){ $('notesBox').classList.toggle('hidden'); $('notesInput').value=state.notes||''; });
+  $('btnOut').addEventListener('click',function(){ $('outBox').classList.toggle('hidden'); $('agentOut').textContent=$('capLine')?$('capLine').textContent:''; });
+  $('notesInput').addEventListener('input',function(e){ state.notes=e.target.value; save(); });
   $('btnViewMem').addEventListener('click',function(){
     const out=$('memOut');
     const items=(state.memory||[]).slice(-25);
@@ -828,6 +871,7 @@ document.addEventListener('DOMContentLoaded',function(){
     state.gh.token=$('setGhToken').value.trim(); state.composio=$('setComposio').value.trim();
     state.proxy=$('setProxy').value.trim()||'/api/proxy';
     if($('setVoice')) state.voiceMode=$('setVoice').value;
+    if($('setBgModel')) state.bgModel=$('setBgModel').value;
     save(); syncModelLabels(); refreshHome(); toast('Saved.');
   });
   $('resetBtn').addEventListener('click',function(){
