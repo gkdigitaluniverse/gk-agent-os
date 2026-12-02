@@ -259,3 +259,28 @@
     .grid{grid-template-columns:repeat(3,1fr)}
     .feat-grid{grid-template-columns:repeat(4,1fr)}
   }
+/* live meeting look (photo-style tiles) */
+.live-stage{position:relative;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.live-self{position:relative;border-radius:24px;overflow:hidden;background:#e8ebf7;height:26vh;min-height:150px;
+  border:3px solid #fff;box-shadow:0 14px 34px rgba(23,26,58,.16);flex:0 0 auto}
+.live-self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.live-self-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#b9c0d4}
+.live-self-name{position:absolute;left:12px;bottom:10px;background:rgba(16,19,34,.6);color:#fff;
+  padding:5px 12px;border-radius:10px;font-size:12.5px;font-weight:700}
+.live-agents{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto;flex:1;min-height:0;align-content:start}
+.live-agents .la{background:#fff;border:2px solid #fff;border-radius:22px;min-height:120px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;
+  box-shadow:0 10px 26px rgba(23,26,58,.10);position:relative}
+.live-agents .la .sp{width:64px;height:64px;border-radius:50%;background:#fdf2e3;display:flex;align-items:center;justify-content:center}
+.live-agents .la .sp svg{width:34px;height:34px}
+.live-agents .la .n{font-size:12.5px;font-weight:800;color:#101322;text-align:center}
+.live-agents .la.speaking{border-color:#818cf8;box-shadow:0 0 0 5px rgba(129,140,248,.18)}
+.live-cap{position:absolute;left:0;right:0;bottom:2px;background:rgba(16,19,34,.82);color:#fff;
+  border-radius:14px;padding:8px 12px;font-size:13px;display:flex;gap:8px;align-items:baseline;
+  backdrop-filter:blur(8px);max-height:64px;overflow:hidden;z-index:6}
+.live-cap .who{font-size:10.5px;font-weight:800;text-transform:uppercase;color:#a5b4fc;flex:0 0 auto}
+.live-cap .txt{flex:1;min-width:0;line-height:1.35}
+@media (min-width:820px){
+  .live-agents{grid-template-columns:repeat(3,1fr)}
+  .live-self{height:32vh}
+}

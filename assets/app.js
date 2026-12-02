@@ -399,12 +399,12 @@ function setPermText(t){
 }
 function attachStream(){
   const hasVideo = mediaStream && mediaStream.getVideoTracks().length>0;
-  [$('lobbyVideo'),$('selfVideo')].forEach(function(v){
+  [$('lobbyVideo'),$('selfVideo'),$('liveSelfVideo')].forEach(function(v){
     if(!v) return;
     if(hasVideo){ v.srcObject=mediaStream; v.classList.remove('hidden'); v.play().catch(function(){}); }
     else v.classList.add('hidden');
   });
-  [$('lobbyFb'),$('selfFb')].forEach(function(f){ if(f) f.classList.toggle('hidden', !!hasVideo); });
+  [$('lobbyFb'),$('selfFb'),$('liveSelfFb')].forEach(function(f){ if(f) f.classList.toggle('hidden', !!hasVideo); });
 }
 
 /* ---------- home ---------- */
@@ -556,7 +556,7 @@ function b64(bytes){
 /* ---------- ask ---------- */
 async function askAudio(wav){
   if(busy){ toast('Team is still answering…'); return; }
-  busy=true; $('sendBtn').disabled=true;
+  busy=true; if($('sendBtn')) $('sendBtn').disabled=true;
   const agent=routeAgent('');
   const t0=Date.now();
   setSpeaking(agent.id,true); setCaption(agent.name,'Listening…',true);
@@ -573,12 +573,12 @@ async function askAudio(wav){
   }catch(e){
     setCaption('System','Error: '+(e.message||'unknown'),false,true);
     setSpeaking(agent.id,false);
-  }finally{ busy=false; $('sendBtn').disabled=false; }
+  }finally{ busy=false; if($('sendBtn')) $('sendBtn').disabled=false; }
 }
 
 async function askText(text){
   if(busy){ toast('Team is still answering…'); return; }
-  busy=true; $('sendBtn').disabled=true;
+  busy=true; if($('sendBtn')) $('sendBtn').disabled=true;
   setCaption(state.name,text,false);
   remember(state.name,text);
   const agent=routeAgent(text);
@@ -623,7 +623,7 @@ async function askText(text){
   }catch(e){
     setCaption('System','Error: '+(e.message||'unknown'),false,true);
     setSpeaking(agent.id,false);
-  }finally{ busy=false; $('sendBtn').disabled=false; }
+  }finally{ busy=false; if($('sendBtn')) $('sendBtn').disabled=false; }
 }
 
 /* ---------- voice out ---------- */
@@ -770,7 +770,7 @@ document.addEventListener('DOMContentLoaded',function(){
     b.addEventListener('click',function(){ show(b.getAttribute('data-go')); });
   });
 
-  $('startMeet').addEventListener('click',startMeeting);
+  if($('startMeet')) $('startMeet').addEventListener('click',startMeeting);
   $('startLive').addEventListener('click',startLive);
   $('goConnect').addEventListener('click',function(){ show('connect'); });
   $('btnGemini').addEventListener('click',verifyGemini);
@@ -811,11 +811,11 @@ document.addEventListener('DOMContentLoaded',function(){
     $('selfFb').classList.toggle('hidden',state.cam);
     $('camBtn').classList.toggle('off',!state.cam);
   });
-  $('sendBtn').addEventListener('click',function(){
+  if($('sendBtn')) $('sendBtn').addEventListener('click',function(){
     const v=$('msgInput').value.trim(); if(!v){ toast('Type a message first.'); return; }
     $('msgInput').value=''; askText(v);
   });
-  $('msgInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('sendBtn').click(); } });
+  if($('msgInput')) $('msgInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); $('sendBtn').click(); } });
 
   $('agentSearch').addEventListener('input',function(e){ renderAgents(e.target.value); });
   $('btnOpenSkills').addEventListener('click',function(){ show('skills'); });
@@ -852,9 +852,9 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   $('btnClearMem').addEventListener('click',clearMemory);
   $('btnNewSession').addEventListener('click',function(){ newSession(); renderProfile(); });
-  $('btnNotes').addEventListener('click',function(){ $('notesBox').classList.toggle('hidden'); $('notesInput').value=state.notes||''; });
-  $('btnOut').addEventListener('click',function(){ $('outBox').classList.toggle('hidden'); $('agentOut').textContent=$('capLine')?$('capLine').textContent:''; });
-  $('notesInput').addEventListener('input',function(e){ state.notes=e.target.value; save(); });
+  if($('btnNotes')) $('btnNotes').addEventListener('click',function(){ $('notesBox').classList.toggle('hidden'); $('notesInput').value=state.notes||''; });
+  if($('btnOut')) $('btnOut').addEventListener('click',function(){ $('outBox').classList.toggle('hidden'); $('agentOut').textContent=$('capLine')?$('capLine').textContent:''; });
+  if($('notesInput')) $('notesInput').addEventListener('input',function(e){ state.notes=e.target.value; save(); });
   $('btnViewMem').addEventListener('click',function(){
     const out=$('memOut');
     const items=(state.memory||[]).slice(-25);

@@ -26,12 +26,18 @@ function renderLiveAgents(){
     return '<div class="la" id="la-'+a.id+'"><div class="sp">'+sparkSvg()+'</div>'+
       '<div class="n">'+esc(a.name)+'</div></div>';
   }).join('');
+  const sf=$('liveSelfName'); if(sf) sf.textContent=state.name||'You';
+  const fb=$('liveSelfFb'); if(fb) fb.textContent=(state.name||'You').charAt(0).toUpperCase();
 }
 function liveSpeakMark(id,on){
   const el=document.getElementById('la-'+id);
   if(el) el.classList.toggle('speaking',on);
 }
 function appendLiveLine(who, text, me){
+  const w=$('liveCapWho'), t=$('liveCapTxt');
+  if(w) w.textContent=who||'Team';
+  if(t) t.textContent=String(text||'').slice(0,220);
+  return;
   const log=$('liveLog'); if(!log||!text) return;
   const last=log.lastElementChild;
   if(last && last.getAttribute('data-who')===who && last.getAttribute('data-live')==='1'){
@@ -50,7 +56,7 @@ async function startLive(){
   if(!allConnected()){ show('connect'); toast('Connect Gemini, GitHub and Composio first.'); return; }
   show('live');
   renderLiveAgents();
-  $('liveLog').innerHTML='';
+  const capTxt=$('liveCapTxt'); if(capTxt) capTxt.textContent='Bolna shuru karo…';
   $('liveTitle').textContent='Connecting…';
   $('liveSub').textContent='Allow the mic if the browser asks.';
   setLiveStatus('Connecting…','');
