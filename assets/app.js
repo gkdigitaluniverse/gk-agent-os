@@ -709,6 +709,12 @@ document.addEventListener('DOMContentLoaded',function(){
   $('btnGemini').addEventListener('click',verifyGemini);
   $('btnGithub').addEventListener('click',verifyGithub);
   $('btnComposio').addEventListener('click',verifyComposio);
+  $('btnSkipComposio').addEventListener('click',function(){
+    const key=($('cComposio').value||'').trim();
+    if(key) state.composio=key;
+    state.conn.composio=true; save(); updateConnUI();
+    toast('Composio skip kiya — tools baad me error dikhayenge.');
+  });
   $('liveBack').addEventListener('click',endLive);
   $('liveEndBtn').addEventListener('click',endLive);
   $('liveMuteBtn').addEventListener('click',function(){

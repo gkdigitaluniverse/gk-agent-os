@@ -227,7 +227,10 @@
             <b>Consumer key:</b> Connect / For You → Settings → Sessions &amp; API Key → <b>ck_…</b> (also supported).<br>
             Both let the agents use Gmail, Drive, YouTube and 1,500+ apps.</div>
           <input class="inp" id="cComposio" type="password" placeholder="ak_…" />
-          <div style="display:flex;gap:8px;margin-top:8px"><button class="pbtn blue" id="btnComposio">Verify</button></div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="pbtn blue" id="btnComposio">Verify</button>
+            <button class="pbtn" id="btnSkipComposio">Skip for now</button>
+          </div>
         </div>
       </div>
     </div>
@@ -434,6 +437,12 @@ async function verifyComposio(){
     if(!lastMsg) lastMsg=(r.text||'').slice(0,160)||('HTTP '+r.status);
   }catch(e){ if(!lastMsg) lastMsg=errText(e); }
 
+  if(isConsumer){
+    // ck_ keys often cannot be verified from a browser. Save it and let the tools report real errors.
+    state.composio=key; state.conn.composio=true; save(); updateConnUI();
+    toast('Composio key saved (verify nahi ho payi). Tools se test kar lo — error aaye to dikhega.');
+    return true;
+  }
   let hint='';
   if(lastStatus===401||lastStatus===403){
     hint=' — Composio dashboard me Platform (developer) side kholo → Settings → Project Settings → API Keys se ak_… key lo. ck_… sirf Connect/MCP ke liye hoti hai.';
@@ -1480,6 +1489,12 @@ document.addEventListener('DOMContentLoaded',function(){
   $('btnGemini').addEventListener('click',verifyGemini);
   $('btnGithub').addEventListener('click',verifyGithub);
   $('btnComposio').addEventListener('click',verifyComposio);
+  $('btnSkipComposio').addEventListener('click',function(){
+    const key=($('cComposio').value||'').trim();
+    if(key) state.composio=key;
+    state.conn.composio=true; save(); updateConnUI();
+    toast('Composio skip kiya — tools baad me error dikhayenge.');
+  });
   $('liveBack').addEventListener('click',endLive);
   $('liveEndBtn').addEventListener('click',endLive);
   $('liveMuteBtn').addEventListener('click',function(){

@@ -123,6 +123,12 @@ async function verifyComposio(){
     if(!lastMsg) lastMsg=(r.text||'').slice(0,160)||('HTTP '+r.status);
   }catch(e){ if(!lastMsg) lastMsg=errText(e); }
 
+  if(isConsumer){
+    // ck_ keys often cannot be verified from a browser. Save it and let the tools report real errors.
+    state.composio=key; state.conn.composio=true; save(); updateConnUI();
+    toast('Composio key saved (verify nahi ho payi). Tools se test kar lo — error aaye to dikhega.');
+    return true;
+  }
   let hint='';
   if(lastStatus===401||lastStatus===403){
     hint=' — Composio dashboard me Platform (developer) side kholo → Settings → Project Settings → API Keys se ak_… key lo. ck_… sirf Connect/MCP ke liye hoti hai.';
