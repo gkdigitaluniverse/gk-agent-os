@@ -196,3 +196,25 @@ async function composioExecute(slug, argsJson){
   if(d && d.error) throw new Error(errText(d.error));
   return d;
 }
+
+/* ---------- friendly hints for common API errors ---------- */
+function toolHint(msg){
+  const m=String(msg||'');
+  if(/not accessible by personal access token/i.test(m)){
+    return 'FIX: token me permission nahi hai. github.com/settings/tokens → apna token → '+
+      'fine-grained ho to Permissions me "Contents: Read and write" + "Administration: Read and write" do, '+
+      'ya "Generate new token (classic)" bana kar "repo" scope tick karo. Phir Connect me naya token daal ke Verify karo.';
+  }
+  if(/invalid dashboard jwt|invalid jwt|jwt/i.test(m)){
+    return 'FIX: jo key daali hai wo dashboard ka login token (JWT) lag raha hai, API key nahi. '+
+      'Composio → Settings → Project Settings → API Keys se "ak_…" key copy karo (ya Connect/For You → Sessions & API Key se "ck_…"). '+
+      'Agar key purani hai to Regenerate karke nayi daalo.';
+  }
+  if(/bad credentials|401/i.test(m)){
+    return 'FIX: key/token galat ya expire ho gaya hai. Naya banao aur dobara Verify karo.';
+  }
+  if(/rate limit|429/i.test(m)){
+    return 'FIX: limit lag gayi hai. Kuchh der baad try karo ya Key pool me dusri key daalo.';
+  }
+  return '';
+}

@@ -161,7 +161,9 @@
       <div class="fld"><label class="lbl">GitHub repo</label><input class="inp" id="setGhRepo" placeholder="gk-agent-workspace" /></div>
       <div class="fld"><label class="lbl">GitHub token</label><input class="inp" id="setGhToken" type="password" /></div>
       <div class="fld"><label class="lbl">Composio key</label><input class="inp" id="setComposio" type="password" /></div>
-      <div class="fld"><label class="lbl">Proxy URL</label><input class="inp" id="setProxy" placeholder="/api/proxy" /></div>
+      <div class="fld"><label class="lbl">Proxy URL (built-in — kuchh nahi badalna)</label>
+        <input class="inp" id="setProxy" value="/api/proxy" readonly style="background:#f3f4fb;color:#616779" />
+        <div class="hint">Ye site ke saath hi aata hai. Isme apni koi URL nahi daalni. Sirf tab badlo jab tum apna alag proxy chala rahe ho.</div></div>
       <button class="pbtn blue" id="saveSettingsBtn">Save</button>
       <button class="pbtn" id="resetBtn" style="margin-left:8px">Reset app</button>
     </div>
@@ -504,6 +506,28 @@ async function composioExecute(slug, argsJson){
   const d=await readJson(r);
   if(d && d.error) throw new Error(errText(d.error));
   return d;
+}
+
+/* ---------- friendly hints for common API errors ---------- */
+function toolHint(msg){
+  const m=String(msg||'');
+  if(/not accessible by personal access token/i.test(m)){
+    return 'FIX: token me permission nahi hai. github.com/settings/tokens → apna token → '+
+      'fine-grained ho to Permissions me "Contents: Read and write" + "Administration: Read and write" do, '+
+      'ya "Generate new token (classic)" bana kar "repo" scope tick karo. Phir Connect me naya token daal ke Verify karo.';
+  }
+  if(/invalid dashboard jwt|invalid jwt|jwt/i.test(m)){
+    return 'FIX: jo key daali hai wo dashboard ka login token (JWT) lag raha hai, API key nahi. '+
+      'Composio → Settings → Project Settings → API Keys se "ak_…" key copy karo (ya Connect/For You → Sessions & API Key se "ck_…"). '+
+      'Agar key purani hai to Regenerate karke nayi daalo.';
+  }
+  if(/bad credentials|401/i.test(m)){
+    return 'FIX: key/token galat ya expire ho gaya hai. Naya banao aur dobara Verify karo.';
+  }
+  if(/rate limit|429/i.test(m)){
+    return 'FIX: limit lag gayi hai. Kuchh der baad try karo ya Key pool me dusri key daalo.';
+  }
+  return '';
 }
 
 /* ===== live.js ===== */
@@ -1532,7 +1556,7 @@ document.addEventListener('DOMContentLoaded',function(){
     $('toolOut').textContent='Loading…';
     try{ const r=await listGithubRepos();
       $('toolOut').textContent=r.map(function(x){ return '• '+x.name+(x.private?' (private)':''); }).join('\n')||'No repos.';
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
   $('btnCreateRepo').addEventListener('click',async function(){
     const name=prompt('New repo name','gk-agent-test');
@@ -1540,13 +1564,13 @@ document.addEventListener('DOMContentLoaded',function(){
     $('toolOut').textContent='Creating…';
     try{ const r=await createGithubRepo(name,true);
       $('toolOut').textContent='Created: '+r.name+'\n'+r.url;
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
   $('btnListApps').addEventListener('click',async function(){
     $('toolOut').textContent='Loading…';
     try{ const r=await composioToolkits();
       $('toolOut').textContent=r.length?('• '+r.join('\n• ')):'No toolkits returned.';
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
 
   $('saveSettingsBtn').addEventListener('click',function(){

@@ -785,7 +785,7 @@ document.addEventListener('DOMContentLoaded',function(){
     $('toolOut').textContent='Loading…';
     try{ const r=await listGithubRepos();
       $('toolOut').textContent=r.map(function(x){ return '• '+x.name+(x.private?' (private)':''); }).join('\n')||'No repos.';
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
   $('btnCreateRepo').addEventListener('click',async function(){
     const name=prompt('New repo name','gk-agent-test');
@@ -793,13 +793,13 @@ document.addEventListener('DOMContentLoaded',function(){
     $('toolOut').textContent='Creating…';
     try{ const r=await createGithubRepo(name,true);
       $('toolOut').textContent='Created: '+r.name+'\n'+r.url;
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
   $('btnListApps').addEventListener('click',async function(){
     $('toolOut').textContent='Loading…';
     try{ const r=await composioToolkits();
       $('toolOut').textContent=r.length?('• '+r.join('\n• ')):'No toolkits returned.';
-    }catch(e){ $('toolOut').textContent='Error: '+errText(e); }
+    }catch(e){ const m=errText(e); $('toolOut').textContent='Error: '+m+(toolHint(m)?('\n\n'+toolHint(m)):''); }
   });
 
   $('saveSettingsBtn').addEventListener('click',function(){
