@@ -176,6 +176,49 @@
     display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(244,63,94,.34)}
   .end svg{width:23px;height:23px}
 
+  /* live call */
+  #liveScreen{height:100%;display:flex;flex-direction:column;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+  .live-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .live-pill{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+    border-radius:16px;padding:9px 13px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-sm)}
+  .dot-live{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:0 0 auto}
+  .dot-live.on{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.18);animation:pulse 1.4s infinite}
+  .dot-live.err{background:#f43f5e}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .live-stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+  .live-hero{border-radius:26px;padding:18px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);
+    box-shadow:0 18px 38px rgba(99,102,241,.28);flex:0 0 auto}
+  .live-hero:after{content:"";position:absolute;right:-30px;top:-50px;width:150px;height:150px;
+    border-radius:50%;background:rgba(255,255,255,.16)}
+  .live-hero .who{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+  .live-hero .st{font-size:19px;font-weight:800;margin-top:4px;letter-spacing:-.3px}
+  .live-hero .sub{font-size:12.5px;opacity:.9;margin-top:4px}
+  .live-agents{display:flex;gap:8px;overflow:auto;padding-bottom:2px;flex:0 0 auto}
+  .la{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:64px}
+  .la .sp{width:44px;height:44px;border-radius:50%;background:#fdf2e3;display:flex;align-items:center;
+    justify-content:center;border:2px solid #fff;box-shadow:var(--shadow-sm)}
+  .la .sp svg{width:22px;height:22px}
+  .la .n{font-size:10px;font-weight:700;color:var(--muted);max-width:64px;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .la.speaking .sp{border-color:#818cf8;box-shadow:0 0 0 4px rgba(129,140,248,.2)}
+  .live-log{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--line);
+    border-radius:20px;padding:12px 14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:9px}
+  .lline{display:flex;gap:8px}
+  .lline .b{background:#f3f4fb;border-radius:14px;padding:8px 12px;font-size:13.5px;line-height:1.4;max-width:86%}
+  .lline.me{flex-direction:row-reverse}
+  .lline.me .b{background:#eef0ff}
+  .lline .who{font-size:10.5px;font-weight:800;color:var(--muted2);text-transform:uppercase;margin-bottom:2px}
+  .live-ctl{display:flex;align-items:center;justify-content:center;gap:12px;padding-top:12px;flex:0 0 auto}
+  .lctl{width:56px;height:56px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+  .lctl.muted{background:#ffe4e6;border-color:#fecdd3}
+  .lctl svg{width:23px;height:23px}
+  .lend{width:96px;height:56px;border-radius:999px;background:linear-gradient(135deg,#f43f5e,#e11d48);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(244,63,94,.34)}
+  .lend svg{width:25px;height:25px}
+
   /* lists */
   .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:0}
@@ -245,7 +288,8 @@
     <div class="hero">
       <h3>Hi <span id="homeName">there</span> 👋</h3>
       <p>Your AI team of 4 is ready. Start a meeting and talk — they reply with voice.</p>
-      <button class="btn" id="startMeet">Start meeting</button>
+      <button class="btn block" id="startLive" style="margin-bottom:10px">Start live call</button>
+      <button class="btn ghost block" id="startMeet">Text / tap-to-talk meeting</button>
       <div class="fine" id="micStatus">Mic &amp; camera permission will be asked first.</div>
     </div>
 
@@ -365,6 +409,30 @@
       <button class="btn" id="joinBtn" style="flex:1">Join now</button>
     </div>
     <p class="hint" style="text-align:center;margin-top:10px">Tap "Allow" and the browser will show its permission popup.</p>
+  </section>
+
+  <!-- LIVE CALL -->
+  <section id="liveScreen" class="hidden">
+    <div class="live-top">
+      <button class="icon-btn" id="liveBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#12141c" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="live-pill"><span class="dot-live" id="liveDot"></span><span id="liveStatus">Connecting…</span></div>
+      <span class="mtag" id="liveModelTag">Live</span>
+    </div>
+
+    <div class="live-stage">
+      <div class="live-hero">
+        <div class="who">Live call</div>
+        <div class="st" id="liveTitle">Your AI team is listening</div>
+        <div class="sub" id="liveSub">Just speak — no buttons, no waiting.</div>
+      </div>
+      <div class="live-agents" id="liveAgents"></div>
+      <div class="live-log" id="liveLog"></div>
+    </div>
+
+    <div class="live-ctl">
+      <button class="lctl" id="liveMuteBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <button class="lend" id="liveEndBtn"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-2.6 0-5 .5-7.2 1.4-.6.3-1 .8-1 1.5v2.3c0 .6.5 1.1 1.1 1.1h2.2c.6 0 1-.4 1.1-1l.3-1.6c.8-.3 1.6-.4 2.5-.4s1.7.1 2.5.4l.3 1.6c.1.6.5 1 1.1 1h2.2c.6 0 1.1-.5 1.1-1.1v-2.3c0-.7-.4-1.2-1-1.5C17 9.5 14.6 9 12 9z"/></svg></button>
+    </div>
   </section>
 
   <!-- MEETING -->
@@ -648,7 +716,8 @@ function show(scr){
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
   $('lobbyScreen').classList.toggle('hidden', scr!=='lobby');
-  $('nav').classList.toggle('hide', scr==='meet');
+  $('liveScreen').classList.toggle('hidden', scr!=='live');
+  $('nav').classList.toggle('hide', scr==='meet'||scr==='live');
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-go')===scr); });
   if(scr==='agents') renderAgents('');
   if(scr==='jobs') renderJobs();
@@ -984,6 +1053,203 @@ function deviceSpeak(text, agentId, queue){
   }catch(e){}
 }
 
+/* ---------- LIVE CALL (Gemini Live API, WebSocket) ---------- */
+const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
+
+let liveWS=null, liveMicCtx=null, liveStream=null, liveNode=null, liveReady=false,
+    livePlaying=null, livePlayHead=0, liveSources=[], liveMuted=false, liveModelIdx=0, liveTurnCount=0;
+
+function setLiveStatus(txt, state){
+  const st=$('liveStatus'); if(st) st.textContent=txt;
+  const dot=$('liveDot');
+  if(dot){ dot.className='dot-live'+(state==='on'?' on':state==='err'?' err':''); }
+}
+function renderLiveAgents(){
+  const el=$('liveAgents'); if(!el) return;
+  el.innerHTML=state.team.map(function(id){
+    const a=agentById(id); if(!a) return '';
+    return '<div class="la" id="la-'+a.id+'"><div class="sp">'+sparkSvg()+'</div>'+
+      '<div class="n">'+esc(a.name)+'</div></div>';
+  }).join('');
+}
+function liveSpeakMark(id,on){
+  const el=document.getElementById('la-'+id);
+  if(el) el.classList.toggle('speaking',on);
+}
+function appendLiveLine(who, text, me){
+  const log=$('liveLog'); if(!log||!text) return;
+  const last=log.lastElementChild;
+  if(last && last.getAttribute('data-who')===who && last.getAttribute('data-live')==='1'){
+    const b=last.querySelector('.b'); b.textContent=b.textContent+text; log.scrollTop=log.scrollHeight; return;
+  }
+  const d=document.createElement('div');
+  d.className='lline'+(me?' me':'');
+  d.setAttribute('data-who',who); d.setAttribute('data-live','1');
+  d.innerHTML='<div class="b"><div class="who">'+esc(who)+'</div><span></span></div>';
+  d.querySelector('span').textContent=text;
+  log.appendChild(d); log.scrollTop=log.scrollHeight;
+}
+
+async function startLive(){
+  if(liveWS) return;
+  show('live');
+  renderLiveAgents();
+  $('liveLog').innerHTML='';
+  $('liveTitle').textContent='Connecting…';
+  $('liveSub').textContent='Allow the mic if the browser asks.';
+  setLiveStatus('Connecting…','');
+  liveTurnCount=0;
+
+  if(!allKeys().length){ setLiveStatus('No API key','err'); toast('Add your Gemini key first.'); return; }
+  if(state.micOK===false){ await askPermissions(); }
+  try{
+    liveStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    state.micOK=true; refreshPermUI();
+  }catch(e){
+    state.micOK=false; refreshPermUI();
+    setLiveStatus('Mic blocked','err');
+    $('liveSub').textContent='Allow microphone: tap the lock icon in the address bar.';
+    return;
+  }
+
+  try{
+    liveMicCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+    if(liveMicCtx.state==='suspended') await liveMicCtx.resume();
+  }catch(e){ liveMicCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+  livePlaying=new (window.AudioContext||window.webkitAudioContext)();
+  livePlayHead=livePlaying.currentTime;
+
+  connectLive();
+}
+
+function connectLive(){
+  const model=LIVE_MODELS[Math.min(liveModelIdx,LIVE_MODELS.length-1)];
+  const url=LIVE_WS+'?key='+encodeURIComponent(allKeys()[0]);
+  setLiveStatus('Connecting…','');
+  try{ liveWS=new WebSocket(url); }
+  catch(e){ setLiveStatus('WebSocket blocked','err'); return; }
+
+  liveWS.onopen=function(){
+    const agent=agentById(state.team[0])||AGENTS[0];
+    const sys='You are the AI team on a LIVE voice call: '+state.team.map(function(id){
+      const a=agentById(id); return a?a.name+' ('+a.role+')':''; }).filter(Boolean).join(', ')+'. '+
+      'Speak naturally and briefly, like a human on a call — one or two short sentences per turn. '+
+      'Reply in the same language the user speaks. Never mention that you are a model.';
+    const setup={ setup:{
+      model:'models/'+model,
+      generationConfig:{ responseModalities:['AUDIO'],
+        speechConfig:{ voiceConfig:{ prebuiltVoiceConfig:{ voiceName:'Kore' } } } },
+      systemInstruction:{ parts:[{ text:sys }] },
+      inputAudioTranscription:{},
+      outputAudioTranscription:{}
+    }};
+    try{ liveWS.send(JSON.stringify(setup)); }catch(e){}
+  };
+
+  liveWS.onmessage=async function(ev){
+    let txt;
+    if(typeof ev.data==='string') txt=ev.data;
+    else { try{ txt=await ev.data.text(); }catch(e){ return; } }
+    let msg; try{ msg=JSON.parse(txt); }catch(e){ return; }
+    handleLive(msg);
+  };
+
+  liveWS.onerror=function(){ setLiveStatus('Connection error','err'); };
+  liveWS.onclose=function(ev){
+    if(liveReady){ setLiveStatus('Call ended',''); }
+    liveReady=false;
+  };
+}
+
+function handleLive(msg){
+  if(msg.setupComplete){
+    liveReady=true;
+    setLiveStatus('Live','on');
+    $('liveTitle').textContent='Listening — just speak';
+    $('liveSub').textContent='The team answers out loud. You can interrupt anytime.';
+    startMicStream();
+    return;
+  }
+  const sc=msg.serverContent;
+  if(!sc) return;
+
+  if(sc.interrupted){ stopLivePlayback(); }
+
+  if(sc.inputTranscription && sc.inputTranscription.text){
+    appendLiveLine('You', sc.inputTranscription.text, true);
+  }
+  if(sc.outputTranscription && sc.outputTranscription.text){
+    appendLiveLine('Team', sc.outputTranscription.text, false);
+  }
+  if(sc.modelTurn && sc.modelTurn.parts){
+    for(let i=0;i<sc.modelTurn.parts.length;i++){
+      const p=sc.modelTurn.parts[i];
+      if(p.inlineData && p.inlineData.data) playLivePcm(p.inlineData.data, p.inlineData.mimeType);
+    }
+  }
+  if(sc.turnComplete){
+    liveTurnCount++;
+    liveSpeakMark(state.team[0],false);
+  }
+}
+
+function startMicStream(){
+  if(!liveMicCtx||!liveStream||liveNode) return;
+  const src=liveMicCtx.createMediaStreamSource(liveStream);
+  liveNode=liveMicCtx.createScriptProcessor(2048,1,1);
+  const gain=liveMicCtx.createGain(); gain.gain.value=0;
+  liveNode.onaudioprocess=function(ev){
+    if(!liveReady||liveMuted||!liveWS||liveWS.readyState!==1) return;
+    const f=ev.inputBuffer.getChannelData(0);
+    const pcm=new Int16Array(f.length);
+    for(let i=0;i<f.length;i++){ const x=Math.max(-1,Math.min(1,f[i])); pcm[i]=x<0?x*0x8000:x*0x7FFF; }
+    const bytes=new Uint8Array(pcm.buffer);
+    try{
+      liveWS.send(JSON.stringify({ realtimeInput:{ audio:{ data: b64(bytes), mimeType:'audio/pcm;rate=16000' } } }));
+    }catch(e){}
+  };
+  src.connect(liveNode); liveNode.connect(gain); gain.connect(liveMicCtx.destination);
+}
+
+function playLivePcm(b64data, mime){
+  if(!livePlaying) return;
+  let rate=24000;
+  const m=String(mime||'').match(/rate=(\d+)/); if(m) rate=Number(m[1]);
+  const bytes=Uint8Array.from(atob(b64data), function(c){ return c.charCodeAt(0); });
+  const view=new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const n=Math.floor(bytes.length/2);
+  if(!n) return;
+  const buf=livePlaying.createBuffer(1,n,rate);
+  const ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++) ch[i]=view.getInt16(i*2,true)/32768;
+  const srcNode=livePlaying.createBufferSource();
+  srcNode.buffer=buf; srcNode.connect(livePlaying.destination);
+  const now=livePlaying.currentTime;
+  const at=Math.max(now, livePlayHead||now);
+  srcNode.start(at);
+  livePlayHead=at+buf.duration;
+  liveSources.push(srcNode);
+  srcNode.onended=function(){ liveSources=liveSources.filter(function(x){ return x!==srcNode; }); };
+}
+function stopLivePlayback(){
+  liveSources.forEach(function(x){ try{ x.stop(); }catch(e){} });
+  liveSources=[];
+  if(livePlaying) livePlayHead=livePlaying.currentTime;
+}
+
+function endLive(){
+  liveReady=false;
+  try{ if(liveWS) liveWS.close(); }catch(e){}
+  liveWS=null;
+  try{ if(liveNode) liveNode.disconnect(); }catch(e){}
+  try{ if(liveStream) liveStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+  try{ if(liveMicCtx) liveMicCtx.close(); }catch(e){}
+  try{ if(livePlaying) livePlaying.close(); }catch(e){}
+  liveNode=null; liveStream=null; liveMicCtx=null; livePlaying=null; liveSources=[]; livePlayHead=0;
+  show('home');
+}
+
 /* ---------- lists ---------- */
 function renderAgents(term){
   const t=(term||'').toLowerCase();
@@ -1038,6 +1304,14 @@ document.addEventListener('DOMContentLoaded',function(){
   });
 
   $('startMeet').addEventListener('click',startMeeting);
+  $('startLive').addEventListener('click',startLive);
+  $('liveBack').addEventListener('click',endLive);
+  $('liveEndBtn').addEventListener('click',endLive);
+  $('liveMuteBtn').addEventListener('click',function(){
+    liveMuted=!liveMuted;
+    $('liveMuteBtn').classList.toggle('muted',liveMuted);
+    toast(liveMuted?'Mic muted':'Mic on');
+  });
   $('allowBtn').addEventListener('click',askPermissions);
   $('joinBtn').addEventListener('click',joinNow);
   $('lobbyBack').addEventListener('click',function(){ show('home'); });
