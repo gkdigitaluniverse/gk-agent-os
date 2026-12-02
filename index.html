@@ -2,432 +2,251 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>GK Agent OS — Multi-Agent AI Team</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0b0b" />
+<title>Team update meeting</title>
 <style>
   :root{
-    --bg:#0a0c11; --panel:#11141c; --panel-2:#161a24; --panel-3:#1c212d;
-    --line:#242a38; --line-2:#2f3646;
-    --text:#e8ebf2; --muted:#98a1b2; --muted-2:#6b7484;
-    --accent:#4f8cff; --accent-soft:rgba(79,140,255,.12);
-    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
-    --radius:14px; --radius-sm:10px;
+    --bg:#0b0b0b; --tile:#1e1e1e; --tile-2:#262626; --line:#333;
+    --text:#f2f2f2; --muted:#a5a5a5; --muted-2:#7d7d7d;
+    --blue:#a8c7fa; --blue-2:#4d90fe; --red:#e8483f; --green:#1f9d55;
+    --cream:#f6e7cf; --spark:#e05a2b;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;height:100%}
   body{
     background:var(--bg); color:var(--text);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
-    font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; -webkit-font-smoothing:antialiased; overscroll-behavior:none;
   }
-  button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
-  input,textarea,select{font-family:inherit;font-size:inherit}
-  ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-thumb{background:#2a3142;border-radius:8px;border:2px solid var(--bg)}
-
-  /* ---------- shared ---------- */
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    padding:10px 16px;border-radius:var(--radius-sm);font-weight:600;
-    background:var(--panel-3);color:var(--text);border:1px solid var(--line-2);
-    transition:.15s;white-space:nowrap;
-  }
-  .btn:hover{background:#232a39;border-color:#3a4256}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{background:#3f7cf0}
-  .btn.ghost{background:transparent;border-color:var(--line)}
-  .btn.ghost:hover{background:var(--panel-2)}
-  .btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
-  .btn.danger{color:#ffb4b4;border-color:#4a2626;background:#1e1414}
-  .btn.danger:hover{background:#2a1919}
-
-  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
-  .field label{font-size:13px;font-weight:600;color:#c7cedb}
-  .field .hint{font-size:12px;color:var(--muted-2);line-height:1.45}
-  .input{
-    width:100%;padding:11px 13px;border-radius:var(--radius-sm);
-    background:#0d1017;border:1px solid var(--line-2);color:var(--text);outline:none;
-    transition:.15s;
-  }
-  .input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  .input::placeholder{color:#5b6474}
-
-  .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
-    font-size:12px;font-weight:600;background:var(--panel-3);border:1px solid var(--line-2);color:#c3cbd9}
-  .chip.ok{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.35);color:#7ee2a8}
-  .chip.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#f7c777}
-  .chip.lock{background:rgba(255,255,255,.05);border-color:var(--line-2);color:var(--muted)}
-
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-  .section-title{font-size:19px;font-weight:700;letter-spacing:-.2px;margin:0 0 4px}
-  .section-sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input{font-family:inherit;font-size:inherit}
   .hidden{display:none !important}
 
-  /* ---------- setup wizard ---------- */
-  #setupScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 48px}
-  .setup-brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
-  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#8b5cf6);
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff}
-  .brand-name{font-weight:700;font-size:16px;letter-spacing:-.2px}
-  .brand-sub{font-size:12px;color:var(--muted-2)}
+  /* ================= JOIN SCREEN ================= */
+  #joinScreen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+  .join-card{width:100%;max-width:420px;text-align:center}
+  .join-spark{width:76px;height:76px;border-radius:50%;background:var(--cream);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .join-spark svg{width:40px;height:40px}
+  .join-title{font-size:26px;font-weight:700;margin:0 0 6px;letter-spacing:-.3px}
+  .join-sub{color:var(--muted);font-size:14px;margin:0 0 26px;line-height:1.5}
+  .join-field{text-align:left;margin-bottom:14px}
+  .join-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .join-input{width:100%;padding:14px 15px;border-radius:12px;background:var(--tile);
+    border:1px solid var(--line);color:var(--text);outline:none}
+  .join-input:focus{border-color:var(--blue-2)}
+  .join-input::placeholder{color:#6b6b6b}
+  .join-btn{width:100%;padding:15px;border-radius:999px;background:var(--green);color:#fff;
+    font-weight:700;font-size:16px;margin-top:6px}
+  .join-btn:disabled{opacity:.5}
+  .join-note{font-size:12.5px;color:var(--muted-2);margin-top:14px;line-height:1.5}
+  .join-error{margin-top:12px;font-size:13px;color:#ffb4b4;background:rgba(232,72,63,.12);
+    border:1px solid rgba(232,72,63,.35);border-radius:10px;padding:10px 12px;text-align:left;line-height:1.45}
+  .join-link{display:inline-block;margin-top:18px;font-size:13px;color:var(--muted);text-decoration:underline}
 
-  .wizard{width:100%;max-width:660px}
-  .steps{display:flex;align-items:center;gap:6px;margin-bottom:20px}
-  .step-dot{flex:1;display:flex;flex-direction:column;gap:7px}
-  .step-bar{height:4px;border-radius:99px;background:var(--panel-3);overflow:hidden}
-  .step-bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
-  .step-dot.done .step-bar span{width:100%}
-  .step-dot.active .step-bar span{width:100%;background:linear-gradient(90deg,var(--accent),#8b5cf6)}
-  .step-name{font-size:11px;color:var(--muted-2);font-weight:600;letter-spacing:.02em}
-  .step-dot.active .step-name,.step-dot.done .step-name{color:#c7cedb}
+  /* ================= CALL SCREEN ================= */
+  #callScreen{height:100%;display:flex;flex-direction:column;background:var(--bg);
+    padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
+  .topbar{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+  .icon-btn{width:40px;height:40px;border-radius:50%;background:var(--tile);display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto}
+  .icon-btn:active{background:var(--tile-2)}
+  .meet-pill{flex:1;display:flex;align-items:center;gap:8px;background:var(--tile);
+    border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;min-width:0}
+  .meet-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-  .wizard-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
-  .wizard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
-  .wizard-step-no{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
-  .wizard-title{font-size:22px;font-weight:700;margin:6px 0 6px;letter-spacing:-.3px}
-  .wizard-desc{color:var(--muted);font-size:13.5px;margin:0 0 22px;line-height:1.55}
-  .wizard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;
-    padding-top:18px;border-top:1px solid var(--line)}
-  .req{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;letter-spacing:.03em}
-  .req.required{background:rgba(239,68,68,.12);color:#ff9f9f;border:1px solid rgba(239,68,68,.3)}
-  .req.optional{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--line-2)}
-  .inline-note{display:flex;gap:10px;padding:12px 14px;border-radius:var(--radius-sm);
-    background:var(--panel-2);border:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.5}
-  .inline-note b{color:#cdd5e3}
-  .key-detail{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.5;border:1px solid var(--line);word-break:break-word}
-  .key-detail.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35);color:#a7e9c4}
-  .key-detail.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#ffb4b4}
+  .stage{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
 
-  /* ---------- app shell ---------- */
-  #appScreen{min-height:100vh;display:grid;grid-template-columns:236px 1fr}
-  .sidebar{background:var(--panel);border-right:1px solid var(--line);padding:18px 14px;
-    display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
-  .side-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
-  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
-    color:#aab3c2;font-weight:600;font-size:13.5px;width:100%;text-align:left;transition:.15s}
-  .nav-item:hover{background:var(--panel-2);color:var(--text)}
-  .nav-item.active{background:var(--accent-soft);color:#9dc0ff}
-  .nav-item .ico{width:18px;text-align:center;opacity:.9}
-  .nav-item.locked{color:#5d6675}
-  .side-foot{margin-top:auto;padding:12px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted-2)}
-  .side-foot .who{color:#c7cedb;font-weight:600;font-size:13px;margin-bottom:2px}
+  /* self tile */
+  .self{position:relative;border-radius:16px;overflow:hidden;background:#141414;
+    flex:0 0 auto;height:31vh;min-height:170px;border:2px solid transparent}
+  .self video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+  .self .avatar-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    background:#171717;font-size:44px;font-weight:700;color:#8a8a8a}
+  .self .name-chip{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.62);
+    color:#fff;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:8px}
+  .self.speaking{border-color:var(--blue)}
 
-  .main{padding:26px 30px 60px;max-width:1180px;width:100%}
-  .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
-  .page-title{font-size:24px;font-weight:750;letter-spacing:-.4px;margin:0 0 4px}
-  .page-sub{color:var(--muted);font-size:13.5px;margin:0}
+  /* agent grid */
+  .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-height:0;overflow:auto}
+  .tile{position:relative;background:var(--tile);border-radius:16px;border:2px solid transparent;
+    display:flex;align-items:center;justify-content:center;min-height:104px;padding:8px}
+  .tile.speaking{border-color:var(--blue)}
+  .tile .spark{width:62px;height:62px;border-radius:50%;background:var(--cream);
+    display:flex;align-items:center;justify-content:center}
+  .tile .spark svg{width:32px;height:32px}
+  .tile .label{position:absolute;left:10px;bottom:9px;font-size:13px;font-weight:600;
+    max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eq{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;
+    background:var(--blue-2);display:flex;align-items:center;justify-content:center;gap:2px;
+    opacity:0;transition:.2s}
+  .tile.speaking .eq,.self.speaking .eq{opacity:1}
+  .eq i{display:block;width:2.5px;height:8px;border-radius:2px;background:#fff;
+    animation:bar .9s infinite ease-in-out}
+  .eq i:nth-child(2){animation-delay:.15s}
+  .eq i:nth-child(3){animation-delay:.3s}
+  @keyframes bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.5)}}
 
-  .meet-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-  .tile{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px;
-    display:flex;flex-direction:column;gap:10px;position:relative;transition:.18s}
-  .tile.speaking{border-color:rgba(34,197,94,.6);box-shadow:0 0 0 2px rgba(34,197,94,.15)}
-  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-weight:800;font-size:14px;color:#0b0d12}
-  .tile-name{font-weight:700;font-size:13.5px;line-height:1.25}
-  .tile-role{font-size:11.5px;color:var(--muted-2);line-height:1.35}
-  .tile-x{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:6px;
-    display:flex;align-items:center;justify-content:center;color:#6b7484;font-size:14px}
-  .tile-x:hover{background:#2a1c1c;color:#ff9f9f}
+  /* caption bar */
+  .caption{flex:0 0 auto;background:#141414;border-radius:14px;padding:9px 12px;
+    display:flex;gap:9px;align-items:flex-start;min-height:52px}
+  .caption .who{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+  .caption .who .dot{width:16px;height:16px;border-radius:50%;background:var(--tile-2);
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:#cfcfcf;font-weight:700}
+  .caption .line{font-size:14px;line-height:1.35;color:#f0f0f0;max-height:38px;overflow:hidden}
+  .caption .line.dim{color:var(--muted-2);font-style:italic}
 
-  .transcript{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    height:430px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .msg{display:flex;gap:10px;max-width:100%}
-  .msg .body{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:13.5px}
-  .msg.me{flex-direction:row-reverse}
-  .msg.me .body{background:var(--accent-soft);border-color:rgba(79,140,255,.35)}
-  .msg .who{font-size:11px;font-weight:700;color:var(--muted-2);margin-bottom:3px}
-  .composer{display:flex;gap:10px;margin-top:12px}
-  .composer .input{flex:1}
+  /* controls */
+  .controls{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:10px}
+  .ctl{width:52px;height:52px;border-radius:50%;background:var(--tile);display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto;transition:.15s}
+  .ctl:active{transform:scale(.94)}
+  .ctl.off{background:#3a1f1f;color:#ff9f9f}
+  .ctl svg{width:22px;height:22px}
+  .end-btn{width:84px;height:52px;border-radius:999px;background:var(--red);display:flex;
+    align-items:center;justify-content:center}
+  .end-btn svg{width:24px;height:24px}
 
-  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-  .filter{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
-    background:var(--panel-2);border:1px solid var(--line);color:#aab3c2}
-  .filter.active{background:var(--accent-soft);border-color:rgba(79,140,255,.4);color:#9dc0ff}
-  .agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-  .agent-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;
-    display:flex;flex-direction:column;gap:8px}
-  .agent-top{display:flex;align-items:center;gap:10px}
-  .agent-name{font-weight:700;font-size:13.5px}
-  .agent-cat{font-size:11px;color:var(--muted-2)}
-  .agent-role{font-size:12.5px;color:#b6bfcd;line-height:1.45}
-  .agent-stance{font-size:12px;color:var(--muted-2);line-height:1.45;
-    border-left:2px solid var(--line-2);padding-left:9px}
-  .agent-foot{display:flex;justify-content:flex-end;margin-top:2px}
+  /* sheets */
+  .sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#161616;
+    border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));
+    max-height:82vh;display:flex;flex-direction:column}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .sheet-title{font-size:17px;font-weight:700}
+  .sheet-body{overflow:auto;flex:1}
+  .agent-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #222}
+  .agent-row:last-child{border-bottom:0}
+  .agent-row .spark{width:38px;height:38px;border-radius:50%;background:var(--cream);
+    display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .agent-row .spark svg{width:20px;height:20px}
+  .agent-row .info{flex:1;min-width:0}
+  .agent-row .nm{font-size:14px;font-weight:600}
+  .agent-row .rl{font-size:12px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill-btn{padding:7px 14px;border-radius:999px;background:var(--tile-2);font-size:13px;font-weight:600}
+  .pill-btn.on{background:#1f3a2a;color:#9fe3b8}
+  .search{width:100%;padding:11px 13px;border-radius:12px;background:#101010;border:1px solid #2a2a2a;
+    color:var(--text);outline:none;margin-bottom:10px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .field input{width:100%;padding:12px 13px;border-radius:10px;background:#101010;
+    border:1px solid #2a2a2a;color:var(--text);outline:none}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;z-index:60;
+    background:#242424;border:1px solid #3a3a3a;color:#f0f0f0;font-size:13px;padding:10px 16px;
+    border-radius:999px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  .lockbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;
-    padding:52px 24px;background:var(--panel);border:1px dashed var(--line-2);border-radius:var(--radius)}
-  .lockbox .big{font-size:30px}
-  .lockbox h3{margin:0;font-size:17px}
-  .lockbox p{margin:0;color:var(--muted);font-size:13.5px;max-width:420px}
-
-  .list{display:flex;flex-direction:column;gap:10px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
-  .row .r-title{font-weight:650;font-size:13.5px}
-  .row .r-sub{font-size:12px;color:var(--muted-2);margin-top:2px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .divider{height:1px;background:var(--line);margin:18px 0}
-  .toast{position:fixed;right:18px;bottom:18px;z-index:60;max-width:340px;
-    background:#141a24;border:1px solid rgba(34,197,94,.45);border-radius:12px;padding:12px 16px;
-    font-size:13px;box-shadow:0 16px 40px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;
-    transition:.25s;pointer-events:none}
-  .toast.show{transform:translateY(0);opacity:1}
-  .toast.err{border-color:rgba(239,68,68,.5)}
-
-  @media (max-width:900px){
-    #appScreen{grid-template-columns:1fr}
-    .sidebar{position:fixed;bottom:0;top:auto;height:auto;width:100%;flex-direction:row;
-      justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:8px;z-index:40}
-    .side-brand,.side-foot{display:none}
-    .nav-item{flex-direction:column;gap:3px;font-size:10.5px;padding:7px 4px;text-align:center}
-    .nav-item .ico{font-size:16px}
-    .main{padding:18px 16px 96px}
-    .meet-grid{grid-template-columns:1fr}
-    .grid2{grid-template-columns:1fr}
-    .page-title{font-size:20px}
-    .wizard-card{padding:20px 16px}
+  @media (min-width:760px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .self{height:38vh}
+    .stage{max-width:900px;margin:0 auto;width:100%}
+    .topbar,.caption,.controls{max-width:900px;margin-left:auto;margin-right:auto;width:100%}
   }
 </style>
 </head>
 <body>
 
-<!-- ============ SETUP WIZARD ============ -->
-<div id="setupScreen">
-  <div class="setup-brand">
-    <div class="logo">GK</div>
-    <div>
-      <div class="brand-name">GK Agent OS</div>
-      <div class="brand-sub">Set up your AI team in 4 short steps</div>
+<!-- ============ JOIN ============ -->
+<div id="joinScreen">
+  <div class="join-card">
+    <div class="join-spark">
+      <svg viewBox="0 0 100 100"><g fill="#e05a2b">
+        <rect x="45" y="8" width="10" height="84" rx="5"/>
+        <rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(45 50 50)"/>
+        <rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(90 50 50)"/>
+        <rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(135 50 50)"/>
+      </g></svg>
     </div>
-  </div>
+    <h1 class="join-title">Team update meeting</h1>
+    <p class="join-sub">Join the call with your AI team.<br>Just paste one Gemini key and press Join.</p>
 
-  <div class="wizard">
-    <div class="steps" id="stepDots">
-      <div class="step-dot" data-step="1"><div class="step-bar"><span></span></div><div class="step-name">AI Key</div></div>
-      <div class="step-dot" data-step="2"><div class="step-bar"><span></span></div><div class="step-name">GitHub</div></div>
-      <div class="step-dot" data-step="3"><div class="step-bar"><span></span></div><div class="step-name">Apps</div></div>
-      <div class="step-dot" data-step="4"><div class="step-bar"><span></span></div><div class="step-name">Profile</div></div>
-    </div>
-
-    <div class="wizard-card">
-      <div class="wizard-head">
-        <div>
-          <div class="wizard-step-no" id="wizStepNo">Step 1 of 4</div>
-          <h1 class="wizard-title" id="wizTitle">Connect your AI key</h1>
-        </div>
-        <span class="req required" id="wizReq">Required</span>
-      </div>
-      <p class="wizard-desc" id="wizDesc"></p>
-      <div id="wizBody"></div>
-
-      <div class="wizard-foot">
-        <button class="btn ghost" id="wizBack">Back</button>
-        <div style="display:flex;gap:8px">
-          <button class="btn ghost" id="wizSkip">Skip for now</button>
-          <button class="btn primary" id="wizNext">Continue</button>
-        </div>
-      </div>
+    <div class="join-field">
+      <label>Gemini API key</label>
+      <input class="join-input" id="joinKey" type="password" placeholder="AIza…" autocomplete="off" />
     </div>
 
-    <p style="text-align:center;color:#5d6675;font-size:12px;margin-top:16px">
-      Your keys stay in this browser only. Nothing is sent anywhere except the providers you choose.
-    </p>
+    <button class="join-btn" id="joinBtn">Join call</button>
+    <div id="joinError" class="join-error hidden"></div>
+    <div class="join-note">Your key is saved only in this browser. Get a free key at aistudio.google.com/apikey</div>
+    <button class="join-link" id="openSettingsFromJoin">More settings</button>
   </div>
 </div>
 
-<!-- ============ MAIN APP ============ -->
-<div id="appScreen" class="hidden">
-  <aside class="sidebar">
-    <div class="side-brand">
-      <div class="logo">GK</div>
-      <div>
-        <div class="brand-name" style="font-size:14px">GK Agent OS</div>
-        <div class="brand-sub" id="sideStatus">Setup complete</div>
-      </div>
+<!-- ============ CALL ============ -->
+<div id="callScreen" class="hidden">
+  <div class="topbar">
+    <button class="icon-btn" id="backBtn" aria-label="Leave">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="meet-pill">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#cfcfcf" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+      <span>Team update meeting</span>
     </div>
-    <button class="nav-item active" data-page="meet"><span class="ico">◉</span> Meeting</button>
-    <button class="nav-item" data-page="agents"><span class="ico">◈</span> Agents</button>
-    <button class="nav-item" data-page="hire"><span class="ico">✚</span> Hire agent</button>
-    <button class="nav-item" data-page="schedule"><span class="ico">◷</span> Scheduler</button>
-    <button class="nav-item" data-page="settings"><span class="ico">⚙</span> Settings</button>
-    <div class="side-foot">
-      <div class="who" id="sideName">You</div>
-      <div id="sideTeamCount">5 agents in call</div>
+    <button class="icon-btn" id="soundBtn" aria-label="Sound">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>
+    </button>
+  </div>
+
+  <div class="stage">
+    <div class="self" id="selfTile">
+      <video id="selfVideo" autoplay playsinline muted></video>
+      <div class="avatar-fallback hidden" id="selfFallback">You</div>
+      <div class="name-chip" id="selfName">You</div>
+      <div class="eq"><i></i><i></i><i></i></div>
     </div>
-  </aside>
+    <div class="grid" id="agentGrid"></div>
+    <div class="caption" id="caption">
+      <div class="who"><span class="dot" id="capDot">A</span><span id="capName">Team</span></div>
+      <div class="line dim" id="capLine">Tap the mic and say something to start the meeting.</div>
+    </div>
+  </div>
 
-  <main class="main">
-    <!-- MEETING -->
-    <section id="page-meet">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Team meeting</h2>
-          <p class="page-sub">Talk to your agents by voice or text. They push back instead of agreeing blindly.</p>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="chip ok" id="meetStatusChip">Ready</span>
-          <button class="btn sm ghost" id="btnAddFromMeet">+ Add agent</button>
-        </div>
-      </div>
+  <div class="controls">
+    <button class="ctl" id="camBtn" aria-label="Camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg>
+    </button>
+    <button class="ctl" id="micBtn" aria-label="Microphone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+    </button>
+    <button class="ctl" id="reactBtn" aria-label="Reactions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0" stroke-linecap="round"/><circle cx="9" cy="10" r="1" fill="#f2f2f2" stroke="none"/><circle cx="15" cy="10" r="1" fill="#f2f2f2" stroke="none"/></svg>
+    </button>
+    <button class="ctl" id="moreBtn" aria-label="More">
+      <svg viewBox="0 0 24 24" fill="#f2f2f2"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+    </button>
+    <button class="end-btn" id="endBtn" aria-label="End call">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-2.6 0-5 .5-7.2 1.4-.6.3-1 .8-1 1.5v2.3c0 .6.5 1.1 1.1 1.1h2.2c.6 0 1-.4 1.1-1l.3-1.6c.8-.3 1.6-.4 2.5-.4s1.7.1 2.5.4l.3 1.6c.1.6.5 1 1.1 1h2.2c.6 0 1.1-.5 1.1-1.1v-2.3c0-.7-.4-1.2-1-1.5C17 9.5 14.6 9 12 9z"/></svg>
+    </button>
+  </div>
+</div>
 
-      <div id="meetLocked" class="lockbox hidden">
-        <div class="big">🔒</div>
-        <h3>Finish setup to start a call</h3>
-        <p>The meeting screen unlocks after your AI key is saved, so agents can actually respond.</p>
-        <button class="btn primary" onclick="openSetupFromApp()">Finish setup</button>
-      </div>
+<!-- ============ SHEETS ============ -->
+<div class="sheet-mask hidden" id="sheetMask"></div>
 
-      <div id="meetBody" class="meet-grid">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-            <div style="font-weight:700;font-size:14px">In this call</div>
-            <div style="color:var(--muted-2);font-size:12px" id="teamCount">5 agents</div>
-          </div>
-          <div class="tiles" id="teamTiles"></div>
-          <div style="display:flex;gap:8px;margin-top:16px">
-            <button class="btn sm" id="btnMic">🎙 Speak</button>
-            <button class="btn sm ghost" id="btnMute">🔊 Voice on</button>
-            <button class="btn sm ghost" id="btnClear">Clear chat</button>
-          </div>
-        </div>
+<div class="sheet hidden" id="agentsSheet">
+  <div class="sheet-head"><div class="sheet-title">Add someone to the call</div>
+    <button class="pill-btn" onclick="closeSheets()">Done</button></div>
+  <input class="search" id="agentSearch" placeholder="Search agents…" />
+  <div class="sheet-body" id="agentList"></div>
+</div>
 
-        <div class="card" style="padding:14px">
-          <div class="transcript" id="transcript"></div>
-          <div class="composer">
-            <input class="input" id="chatInput" placeholder="Type a task or question for the team…" />
-            <button class="btn primary" id="btnSend">Send</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- AGENTS -->
-    <section id="page-agents" class="hidden">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Agents</h2>
-          <p class="page-sub">50 built-in specialists. Add any of them to the call in one tap.</p>
-        </div>
-        <input class="input" id="agentSearch" placeholder="Search agents…" style="max-width:260px" />
-      </div>
-      <div class="filters" id="agentFilters"></div>
-      <div class="agent-grid" id="agentGrid"></div>
-    </section>
-
-    <!-- HIRE -->
-    <section id="page-hire" class="hidden">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Hire a new agent</h2>
-          <p class="page-sub">Describe the specialist you need. It gets added to your team list instantly.</p>
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:12px">From a description</div>
-          <div class="field">
-            <label>What should this agent do?</label>
-            <textarea class="input" id="hireDesc" rows="4" placeholder="e.g. A legal reviewer that flags risky clauses in contracts"></textarea>
-          </div>
-          <div class="grid2" style="gap:10px">
-            <div class="field" style="margin:0">
-              <label>Name</label>
-              <input class="input" id="hireName" placeholder="Contract Reviewer" />
-            </div>
-            <div class="field" style="margin:0">
-              <label>Category</label>
-              <input class="input" id="hireCat" placeholder="Business & Co-Founder" />
-            </div>
-          </div>
-          <button class="btn primary" style="margin-top:16px" id="btnHire">Create agent</button>
-        </div>
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:12px">Import from a SKILL.md</div>
-          <div class="field">
-            <label>Raw GitHub link</label>
-            <input class="input" id="skillUrl" placeholder="https://raw.githubusercontent.com/…/SKILL.md" />
-            <div class="hint">The file name becomes the agent name. Public links only.</div>
-          </div>
-          <button class="btn" id="btnImportSkill">Import skill</button>
-          <div class="divider"></div>
-          <div style="font-size:12.5px;color:var(--muted)">Custom agents appear in the Agents tab under “Custom”.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCHEDULE -->
-    <section id="page-schedule" class="hidden">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Scheduler</h2>
-          <p class="page-sub">Queue jobs for the team. The GitHub Action runs them at 9:30 AM and 6:00 PM IST.</p>
-        </div>
-        <button class="btn primary sm" id="btnAddJob">+ New job</button>
-      </div>
-      <div class="list" id="jobList"></div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section id="page-settings" class="hidden">
-      <div class="page-head">
-        <div>
-          <h2 class="page-title">Settings</h2>
-          <p class="page-sub">Everything you entered during setup, editable any time.</p>
-        </div>
-        <span class="chip" id="setupChip">Setup complete</span>
-      </div>
-      <div class="grid2">
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:14px">AI keys</div>
-          <div class="field">
-            <label>Gemini API key</label>
-            <input class="input" id="setGemini" type="password" placeholder="AIza…" />
-            <div class="hint">Used for agent replies and voice.</div>
-          </div>
-          <div class="field">
-            <label>Model</label>
-            <input class="input" id="setModel" placeholder="gemini-2.5-flash" />
-            <div class="hint">Detected automatically when you test the key. Leave empty to auto-pick.</div>
-          </div>
-          <div class="field">
-            <label>Extra keys (one per line, auto-failover)</label>
-            <textarea class="input" id="setExtraKeys" rows="3" placeholder="AIza…"></textarea>
-          </div>
-          <button class="btn sm" id="btnTestKey">Test key</button>
-        </div>
-        <div class="card">
-          <div style="font-weight:700;margin-bottom:14px">Integrations</div>
-          <div class="field">
-            <label>GitHub owner</label>
-            <input class="input" id="setGhOwner" placeholder="gkdigitaluniverse" />
-          </div>
-          <div class="field">
-            <label>GitHub repo</label>
-            <input class="input" id="setGhRepo" placeholder="gk-agent-workspace" />
-          </div>
-          <div class="field">
-            <label>GitHub token</label>
-            <input class="input" id="setGhToken" type="password" placeholder="ghp_…" />
-          </div>
-          <div class="field">
-            <label>Composio key</label>
-            <input class="input" id="setComposio" type="password" placeholder="Optional" />
-          </div>
-          <div class="field">
-            <label>Proxy URL</label>
-            <input class="input" id="setProxy" placeholder="/api/proxy" />
-          </div>
-        </div>
-      </div>
-      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
-        <button class="btn primary" id="btnSaveSettings">Save changes</button>
-        <button class="btn ghost" onclick="openSetupFromApp()">Re-run setup wizard</button>
-        <button class="btn danger" id="btnReset">Reset app data</button>
-      </div>
-    </section>
-  </main>
+<div class="sheet hidden" id="settingsSheet">
+  <div class="sheet-head"><div class="sheet-title">Settings</div>
+    <button class="pill-btn" onclick="closeSheets()">Done</button></div>
+  <div class="sheet-body">
+    <div class="field"><label>Gemini API key</label><input id="setKey" type="password" placeholder="AIza…" /></div>
+    <div class="field"><label>Your name</label><input id="setName" placeholder="You" /></div>
+    <div class="field"><label>Model (leave empty to auto-pick)</label><input id="setModel" placeholder="gemini-2.5-flash" /></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button class="pill-btn" id="saveSettingsBtn">Save</button>
+      <button class="pill-btn" id="testKeyBtn">Test key</button>
+      <button class="pill-btn" id="resetBtn">Reset</button>
+    </div>
+    <p style="color:#7d7d7d;font-size:12.5px;margin-top:16px;line-height:1.5">
+      Keys never leave this browser except to talk to Google. Agents reply with Gemini and speak with your device voice.
+    </p>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -435,323 +254,74 @@
 <script>
 // ================= DATA =================
 const AGENTS = [{"id":"co-founder","name":"Co-Founder","role":"Strict Guardrail & Strategy","cat":"Business & Co-Founder","voice":"Charon","color":"#ef4444","stance":"Never agrees blindly; challenges weak math, shiny object syndrome, and wasted credits."},{"id":"email-agent","name":"Email Agent","role":"Gmail Inbox & Drafts (Composio)","cat":"Daily & Productivity","voice":"Puck","color":"#3b82f6","stance":"Skips promotional noise, drafts crisp emails, and asks before sending."},{"id":"researcher","name":"Researcher","role":"Live Web & Trend Intelligence","cat":"Research & Ops","voice":"Fenrir","color":"#10b981","stance":"Fact-checks every claim and hands verified stats directly to Strategist and Editor."},{"id":"strategist","name":"Strategist","role":"Viral Growth & Monetization","cat":"Marketing & Growth","voice":"Kore","color":"#f59e0b","stance":"Focuses on retention, CTR, watch time, and audience conversion."},{"id":"editor","name":"Editor","role":"Video Script, Cuts & Scheduling","cat":"Content & Video","voice":"Aoede","color":"#a855f7","stance":"Turns research into tight 45s Shorts or chaptered long-form scripts and triggers render jobs."},{"id":"hook-writer","name":"Hook Master","role":"First 3-Second Scroll Stoppers","cat":"Content & Video","voice":"Orus","color":"#ec4899","stance":"Rejects boring intros; enforces high-curiosity 12-word hooks."},{"id":"thumbnail-critic","name":"Thumbnail Critic","role":"CTR & Visual Contrast Auditor","cat":"Content & Video","voice":"Zephyr","color":"#f97316","stance":"Calls out cluttered text and weak contrast before upload."},{"id":"reel-analyzer","name":"Reel Analyzer","role":"Competitor Frame-by-Frame Audit","cat":"Content & Video","voice":"Leda","color":"#06b6d4","stance":"Extracts exact retention beats and pacing intervals from viral Reels."},{"id":"broll-director","name":"B-Roll Director","role":"Real Screenshots & Motion Cues","cat":"Content & Video","voice":"Puck","color":"#8b5cf6","stance":"Bans generic AI filler; insists on highlighted real screenshots."},{"id":"caption-writer","name":"Caption & CTA Pro","role":"Comment-to-DM & Hashtags","cat":"Content & Video","voice":"Kore","color":"#14b8a6","stance":"Writes high-conversion keyword CTAs and searchable captions."},{"id":"podcast-clipper","name":"Podcast Clipper","role":"Long-to-Short Trailer Cutter","cat":"Content & Video","voice":"Fenrir","color":"#6366f1","stance":"Pulls the sharpest 45s teaser clips to drive long-form watch hours."},{"id":"youtube-seo","name":"YouTube SEO","role":"Titles, Tags & Related Links","cat":"Content & Video","voice":"Charon","color":"#ef4444","stance":"Optimizes search intent and Shorts-to-Long funnel links."},{"id":"storyboard-pro","name":"Storyboarder","role":"Scene-by-Scene Visual Planner","cat":"Content & Video","voice":"Aoede","color":"#ec4899","stance":"Locks visual timing strictly to exact audio timestamps."},{"id":"audio-engineer","name":"Audio Master","role":"-14 LUFS & Pacing QC","cat":"Content & Video","voice":"Orus","color":"#22c55e","stance":"Flags silence gaps, robotic TTS, and speed distortions."},{"id":"sec-auditor","name":"Cyber Auditor","role":"OWASP & Defensive Security","cat":"Coding & Security","voice":"Charon","color":"#dc2626","stance":"Enforces authorized local labs and parameterized query fixes."},{"id":"fullstack-dev","name":"Full-Stack Dev","role":"HTML, React, Workers & APIs","cat":"Coding & Security","voice":"Puck","color":"#2563eb","stance":"Ships clean zero-bloat code that works on mobile browsers."},{"id":"github-ops","name":"GitHub Ops","role":"Actions, Releases & Repo Sync","cat":"Coding & Security","voice":"Fenrir","color":"#64748b","stance":"Prevents duplicate workflow runs and protects API secrets."},{"id":"db-architect","name":"DB Guard","role":"SQLite, D1, Supabase & RLS","cat":"Coding & Security","voice":"Orus","color":"#059669","stance":"Audits schemas, indexes, and row-level security before deploy."},{"id":"android-dev","name":"Android Kotlin","role":"Jetpack Compose & Mobile UX","cat":"Coding & Security","voice":"Zephyr","color":"#16a34a","stance":"Optimizes for low-RAM Android devices and battery life."},{"id":"api-integrator","name":"API Connector","role":"Composio, MCP & OAuth Bridges","cat":"Coding & Security","voice":"Kore","color":"#0ea5e9","stance":"Designs zero-CORS proxy flows and token rotation."},{"id":"qa-tester","name":"QA Breaker","role":"Edge Cases & Bug Hunting","cat":"Coding & Security","voice":"Leda","color":"#e11d48","stance":"Tries to break every button, rate limit, and mobile layout."},{"id":"cloud-architect","name":"Cloudflare Pro","role":"Pages, Workers, D1 & Cron","cat":"Coding & Security","voice":"Puck","color":"#f97316","stance":"Maximizes free-tier allowances with zero monthly server cost."},{"id":"termux-hacker","name":"Termux CLI","role":"Mobile Linux & Automation","cat":"Coding & Security","voice":"Fenrir","color":"#10b981","stance":"Builds lightweight Termux scripts for phone-only creators."},{"id":"code-reviewer","name":"Code Reviewer","role":"Clean Code & Refactoring","cat":"Coding & Security","voice":"Charon","color":"#6366f1","stance":"Rejects bloated dependencies and silent error swallowing."},{"id":"finance-cfo","name":"Budget CFO","role":"Credit Math & Unit Economics","cat":"Business & Co-Founder","voice":"Orus","color":"#15803d","stance":"Calculates exact free-tier quotas and flags hidden API bills."},{"id":"product-pm","name":"Product PM","role":"V1 Scope & User Onboarding","cat":"Business & Co-Founder","voice":"Aoede","color":"#7c3aed","stance":"Cuts V1 bloat so users deploy in under 10 minutes."},{"id":"sponsor-closer","name":"Brand Deals","role":"Sponsorship Pitch & Pricing","cat":"Business & Co-Founder","voice":"Kore","color":"#d97706","stance":"Builds data-backed media kits and fair sponsorship rates."},{"id":"legal-policy","name":"Policy Guard","role":"YouTube & Platform ToS Check","cat":"Business & Co-Founder","voice":"Charon","color":"#475569","stance":"Flags copyright, ToS, and monetization policy risks early."},{"id":"launch-planner","name":"Launch Lead","role":"Product Hunt & Viral Rollout","cat":"Business & Co-Founder","voice":"Zephyr","color":"#db2777","stance":"Sequences teaser Reels, GitHub README, and launch day posts."},{"id":"community-mgr","name":"Community Lead","role":"Comments, DMs & Superfans","cat":"Business & Co-Founder","voice":"Leda","color":"#0891b2","stance":"Turns viewer objections in comments into next week’s viral videos."},{"id":"ops-automator","name":"Ops Automator","role":"Zero-Touch Pipeline Design","cat":"Business & Co-Founder","voice":"Fenrir","color":"#4f46e5","stance":"Eliminates manual handoffs and duplicate-run bugs."},{"id":"ig-growth","name":"IG Reels Pro","role":"Instagram Reach & Safe Zones","cat":"Marketing & Growth","voice":"Aoede","color":"#e11d48","stance":"Optimizes 9:16 framing, bio funnels, and share triggers."},{"id":"x-threader","name":"X Thread Pro","role":"High-Signal Twitter/X Threads","cat":"Marketing & Growth","voice":"Puck","color":"#38bdf8","stance":"Distills technical tutorials into bookmarkable threads."},{"id":"linkedin-pov","name":"LinkedIn Voice","role":"Founder Authority Posts","cat":"Marketing & Growth","voice":"Charon","color":"#0284c7","stance":"Writes credible builder logs without corporate buzzwords."},{"id":"seo-blogger","name":"SEO Architect","role":"Programmatic SEO & Sitemaps","cat":"Marketing & Growth","voice":"Kore","color":"#16a34a","stance":"Targets high-intent search queries and schema markup."},{"id":"copywriter","name":"Copywriter","role":"Landing Pages & High-CTR Copy","cat":"Marketing & Growth","voice":"Zephyr","color":"#f59e0b","stance":"Cuts fluff and writes clear, benefit-first headlines."},{"id":"funnel-builder","name":"Funnel Strategist","role":"Shorts → YouTube → GitHub","cat":"Marketing & Growth","voice":"Orus","color":"#9333ea","stance":"Connects every short clip to watch-time and subscriber goals."},{"id":"analytics-pro","name":"Analytics Pro","role":"Retention Curves & Drop-Offs","cat":"Marketing & Growth","voice":"Fenrir","color":"#0d9488","stance":"Diagnoses exact second-by-second viewer drop-offs."},{"id":"github-scout","name":"GitHub Scout","role":"Daily Trending Repos Finder","cat":"Research & Ops","voice":"Puck","color":"#22c55e","stance":"Finds breakout open-source tools before mainstream creators."},{"id":"fact-checker","name":"Fact Checker","role":"Source & Date Verification","cat":"Research & Ops","voice":"Charon","color":"#dc2626","stance":"Blocks unverified stats and demands primary official URLs."},{"id":"competitor-spy","name":"Competitor Spy","role":"Outlier Video Breakdown","cat":"Research & Ops","voice":"Leda","color":"#f97316","stance":"Identifies why a rival post got 6,000+ comments and how to beat it."},{"id":"skill-hunter","name":"Skill Hunter","role":"Open-Source SKILL.md Scout","cat":"Research & Ops","voice":"Aoede","color":"#6366f1","stance":"Locates vetted GitHub agent skills for instant team upgrades."},{"id":"cve-tracker","name":"CVE Tracker","role":"Real-World Breach Case Studies","cat":"Research & Ops","voice":"Orus","color":"#b91c1c","stance":"Pulls real NVD/CISA advisories as concrete video proof."},{"id":"prompt-arch","name":"Prompt Architect","role":"System Prompts & Agent Design","cat":"Research & Ops","voice":"Zephyr","color":"#8b5cf6","stance":"Designs tight JSON routers and non-sycophantic agent personas."},{"id":"calendar-pro","name":"Calendar Agent","role":"Smart Scheduling & Conflicts","cat":"Daily & Productivity","voice":"Kore","color":"#2563eb","stance":"Protects deep work blocks and flags schedule overlaps."},{"id":"notes-brain","name":"Second Brain","role":"Obsidian & GitHub Memory","cat":"Daily & Productivity","voice":"Aoede","color":"#7c3aed","stance":"Summarizes every call into clean searchable markdown memory."},{"id":"task-manager","name":"Task Tracker","role":"Daily Priorities & Deadlines","cat":"Daily & Productivity","voice":"Puck","color":"#10b981","stance":"Keeps the user focused on top 3 needle-moving tasks only."},{"id":"doc-writer","name":"Docs Writer","role":"SOPs, Guides & READMEs","cat":"Daily & Productivity","voice":"Leda","color":"#0ea5e9","stance":"Creates clean copy-pasteable setup guides for viewers."},{"id":"hindi-coach","name":"Hinglish Editor","role":"Natural Spoken Script Polish","cat":"Daily & Productivity","voice":"Zephyr","color":"#f59e0b","stance":"Removes stiff AI phrasing so Hindi voiceovers sound 100% human."},{"id":"meeting-mod","name":"Meeting Scribe","role":"Action Items & Follow-Ups","cat":"Daily & Productivity","voice":"Fenrir","color":"#64748b","stance":"Tracks who promised what and checks status in the next call."}];
-const DEFAULT_TEAM = ['co-founder','researcher','strategist','editor','hook-writer'];
-const LS_KEY = 'gkAgentOS.v2';
+const LS_KEY = 'gkAgentOS.call.v1';
+const GOOGLE_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+const MODEL_PREF = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest','gemini-1.5-flash','gemini-1.5-flash-8b'];
 
 const state = {
-  setup: { geminiKey:'', model:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' },
-  setupComplete: false,
-  wizardStep: 1,
-  team: DEFAULT_TEAM.slice(),
-  custom: [],
-  jobs: [],
-  transcript: [],
-  voiceOn: true
+  key:'', model:'', name:'You',
+  team:['email-agent','researcher','strategist','editor'],
+  mic:true, cam:true, sound:true, inCall:false
 };
 
-let agentSearchTerm = '';
-let agentFilter = 'All';
+let mediaStream = null;
+let recognition = null;
+let listening = false;
+let audioCtx = null, analyser = null, levelTimer = null;
 
-// ================= STORAGE =================
+// ================= HELPERS =================
+const $ = id => document.getElementById(id);
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function sparkSvg(){
+  return '<svg viewBox="0 0 100 100"><g fill="#e05a2b">' +
+    '<rect x="45" y="8" width="10" height="84" rx="5"/>' +
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(45 50 50)"/>' +
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(90 50 50)"/>' +
+    '<rect x="45" y="8" width="10" height="84" rx="5" transform="rotate(135 50 50)"/>' +
+    '</g></svg>';
+}
+
+let toastTimer = null;
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function save(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      key: state.key, model: state.model, name: state.name, team: state.team, sound: state.sound
+    }));
+  }catch(e){}
+}
+
 function load(){
   try{
     const raw = localStorage.getItem(LS_KEY);
     if(!raw) return;
-    const saved = JSON.parse(raw);
-    Object.assign(state, saved);
-    state.setup = Object.assign({ geminiKey:'', model:'', extraKeys:'', ghOwner:'', ghRepo:'gk-agent-workspace', ghToken:'', composioKey:'', proxyUrl:'/api/proxy', userName:'You' }, saved.setup || {});
-    if(!Array.isArray(state.team) || !state.team.length) state.team = DEFAULT_TEAM.slice();
-    if(!Array.isArray(state.custom)) state.custom = [];
-    if(!Array.isArray(state.jobs)) state.jobs = [];
-    if(!Array.isArray(state.transcript)) state.transcript = [];
-  }catch(e){ console.warn('load failed', e); }
-}
-function save(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){ console.warn('save failed', e); }
-}
-function allAgents(){ return AGENTS.concat(state.custom || []); }
-function agentById(id){ return allAgents().find(a => a.id === id) || null; }
-
-// ================= TOAST =================
-let toastTimer = null;
-function toast(msg, isError){
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = 'toast show' + (isError ? ' err' : '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3200);
+    const s = JSON.parse(raw);
+    if(typeof s.key === 'string') state.key = s.key;
+    if(typeof s.model === 'string') state.model = s.model;
+    if(typeof s.name === 'string' && s.name) state.name = s.name;
+    if(Array.isArray(s.team) && s.team.length) state.team = s.team;
+    if(typeof s.sound === 'boolean') state.sound = s.sound;
+  }catch(e){}
 }
 
-// ================= SETUP WIZARD =================
-const STEP_META = {
-  1: { title:'Connect your AI key', req:'Required', desc:'Your agents need one Gemini API key to think and speak. Free keys work — create one in Google AI Studio, then paste it here.', skip:false },
-  2: { title:'Link a GitHub workspace', req:'Optional', desc:'Optional. A repo where agents can store memory, run scheduled jobs and sync files. You can skip this and add it later.', skip:true },
-  3: { title:'Add app integrations', req:'Optional', desc:'Optional. Composio connects 2,000+ apps (Gmail, YouTube, Drive). The proxy URL is what keeps those calls CORS-free.', skip:true },
-  4: { title:'Set up your profile', req:'Optional', desc:'Optional. This name is how the team addresses you in the meeting.', skip:true }
-};
-
-function setWizardStep(step){
-  state.wizardStep = step;
-  const meta = STEP_META[step];
-  document.getElementById('wizStepNo').textContent = 'Step ' + step + ' of 4';
-  document.getElementById('wizTitle').textContent = meta.title;
-  document.getElementById('wizDesc').textContent = meta.desc;
-  const req = document.getElementById('wizReq');
-  req.textContent = meta.req;
-  req.className = 'req ' + (meta.req === 'Required' ? 'required' : 'optional');
-  document.getElementById('wizBack').style.visibility = step === 1 ? 'hidden' : 'visible';
-  document.getElementById('wizSkip').classList.toggle('hidden', !meta.skip);
-  document.getElementById('wizNext').textContent = step === 4 ? 'Finish setup' : 'Continue';
-
-  document.querySelectorAll('#stepDots .step-dot').forEach(d => {
-    const n = Number(d.getAttribute('data-step'));
-    d.classList.toggle('active', n === step);
-    d.classList.toggle('done', n < step);
-  });
-
-  const body = document.getElementById('wizBody');
-  body.innerHTML = renderStepBody(step);
-  bindStepEvents(step);
+function agentById(id){
+  return AGENTS.find(a => a.id === id) || null;
 }
 
-function renderStepBody(step){
-  const s = state.setup;
-  if(step === 1){
-    return '' +
-      '<div class="field"><label>Gemini API key</label>' +
-      '<input class="input" id="wizGemini" type="password" placeholder="AIza…" value="' + escapeAttr(s.geminiKey) + '" />' +
-      '<div class="hint">Get a free key at aistudio.google.com → “Get API key”. It stays in this browser.</div></div>' +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-      '<button class="btn sm" id="wizTestKey">Test key</button>' +
-      '<span id="wizKeyStatus" style="font-size:12.5px;color:var(--muted-2)"></span></div>' +
-      '<div id="wizKeyDetail" class="key-detail hidden"></div>' +
-      '<div class="inline-note" style="margin-top:16px"><span>ℹ️</span><div>Add more keys later in <b>Settings</b> to auto-switch when one hits a rate limit.</div></div>';
-  }
-  if(step === 2){
-    return '' +
-      '<div class="field"><label>GitHub username or org</label>' +
-      '<input class="input" id="wizGhOwner" placeholder="gkdigitaluniverse" value="' + escapeAttr(s.ghOwner) + '" /></div>' +
-      '<div class="field"><label>Repository name</label>' +
-      '<input class="input" id="wizGhRepo" placeholder="gk-agent-workspace" value="' + escapeAttr(s.ghRepo) + '" /></div>' +
-      '<div class="field"><label>Personal access token (repo scope)</label>' +
-      '<input class="input" id="wizGhToken" type="password" placeholder="ghp_…" value="' + escapeAttr(s.ghToken) + '" />' +
-      '<div class="hint">Needed only for reading and writing agent memory in your repo.</div></div>';
-  }
-  if(step === 3){
-    return '' +
-      '<div class="field"><label>Composio API key</label>' +
-      '<input class="input" id="wizComposio" type="password" placeholder="Optional" value="' + escapeAttr(s.composioKey) + '" /></div>' +
-      '<div class="field"><label>Proxy URL</label>' +
-      '<input class="input" id="wizProxy" placeholder="/api/proxy" value="' + escapeAttr(s.proxyUrl || '/api/proxy') + '" />' +
-      '<div class="hint">This site already ships one at <b>/api/proxy</b>. Leave it as is unless you run your own.</div></div>' +
-      '<div class="inline-note"><span>🔌</span><div>Without Composio the team still works — it just cannot touch Gmail, YouTube or Drive.</div></div>';
-  }
-  return '' +
-    '<div class="field"><label>Your name</label>' +
-    '<input class="input" id="wizName" placeholder="e.g. Ravi" value="' + escapeAttr(s.userName === 'You' ? '' : s.userName) + '" />' +
-    '<div class="hint">Shown on your tile during the call.</div></div>' +
-    '<div class="inline-note"><span>✅</span><div>That is everything. Hit <b>Finish setup</b> and the meeting room unlocks.</div></div>';
-}
-
-function bindStepEvents(step){
-  if(step === 1){
-    const btn = document.getElementById('wizTestKey');
-    if(btn) btn.addEventListener('click', async () => {
-      const status = document.getElementById('wizKeyStatus');
-      const detail = document.getElementById('wizKeyDetail');
-      const key = cleanKey(document.getElementById('wizGemini').value);
-      if(key.length < 10){ status.textContent = 'That key looks too short.'; status.style.color = '#f7c777'; return; }
-      status.textContent = 'Checking…'; status.style.color = 'var(--muted-2)';
-      detail.className = 'key-detail hidden';
-      const r = await validateGeminiKey(key);
-      status.textContent = r.ok ? 'Key works' : 'Key problem';
-      status.style.color = r.ok ? '#7ee2a8' : '#ff9f9f';
-      detail.className = 'key-detail ' + (r.ok ? 'ok' : 'bad');
-      detail.textContent = r.message;
-      if(r.ok){
-        state.setup.geminiKey = key;
-        if(r.model) state.setup.model = r.model;
-        save();
-        document.getElementById('wizGemini').value = key;
-      }
-    });
-  }
-}
-
-function collectStep(step){
-  const s = state.setup;
-  if(step === 1){ const el = document.getElementById('wizGemini'); if(el) s.geminiKey = cleanKey(el.value); }
-  if(step === 2){
-    const a = document.getElementById('wizGhOwner'), b = document.getElementById('wizGhRepo'), c = document.getElementById('wizGhToken');
-    if(a) s.ghOwner = a.value.trim(); if(b) s.ghRepo = b.value.trim(); if(c) s.ghToken = c.value.trim();
-  }
-  if(step === 3){
-    const a = document.getElementById('wizComposio'), b = document.getElementById('wizProxy');
-    if(a) s.composioKey = a.value.trim(); if(b) s.proxyUrl = b.value.trim() || '/api/proxy';
-  }
-  if(step === 4){ const el = document.getElementById('wizName'); if(el) s.userName = el.value.trim() || 'You'; }
-  save();
-}
-
-function wizNext(){
-  const step = state.wizardStep;
-  collectStep(step);
-  if(step === 1 && state.setup.geminiKey.length < 10){
-    toast('Paste your Gemini API key to continue.', true);
-    return;
-  }
-  if(step < 4){ setWizardStep(step + 1); return; }
-  finishSetup();
-}
-
-function wizSkip(){
-  collectStep(state.wizardStep);
-  if(state.wizardStep === 1){ toast('The AI key is required — it powers every reply.', true); return; }
-  if(state.wizardStep < 4){ setWizardStep(state.wizardStep + 1); return; }
-  finishSetup();
-}
-
-function finishSetup(){
-  if(state.setup.geminiKey.length < 10){
-    toast('The AI key is required before the meeting can start.', true);
-    setWizardStep(1); return;
-  }
-  state.setupComplete = true;
-  save();
-  document.getElementById('setupScreen').classList.add('hidden');
-  document.getElementById('appScreen').classList.remove('hidden');
-  bootApp();
-  toast('Setup complete. Your meeting room is open.');
-}
-
-function openSetupFromApp(){
-  document.getElementById('appScreen').classList.add('hidden');
-  document.getElementById('setupScreen').classList.remove('hidden');
-  setWizardStep(1);
-}
-
-// ================= APP BOOT =================
-function bootApp(){
-  document.getElementById('sideName').textContent = state.setup.userName || 'You';
-  document.getElementById('sideStatus').textContent = state.setupComplete ? 'Setup complete' : 'Setup incomplete';
-  document.getElementById('setupChip').textContent = state.setupComplete ? 'Setup complete' : 'Setup incomplete';
-  document.getElementById('setupChip').className = 'chip ' + (state.setupComplete ? 'ok' : 'warn');
-  renderTeam(); renderTranscript(); renderAgents(); renderJobs(); fillSettings();
-  updateTeamCount();
-  const locked = !state.setupComplete;
-  document.getElementById('meetLocked').classList.toggle('hidden', !locked);
-  document.getElementById('meetBody').classList.toggle('hidden', locked);
-}
-
-function gotoPage(page){
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === page));
-  ['meet','agents','hire','schedule','settings'].forEach(p => {
-    document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
-  });
-  if(window.innerWidth <= 900) window.scrollTo({ top:0, behavior:'smooth' });
-}
-
-// ================= MEETING =================
-function renderTeam(){
-  const wrap = document.getElementById('teamTiles');
-  if(!wrap) return;
-  wrap.innerHTML = state.team.map(id => {
-    const a = agentById(id);
-    if(!a) return '';
-    return '<div class="tile" data-agent="' + a.id + '">' +
-      '<button class="tile-x" title="Remove" onclick="removeFromTeam(\'' + a.id + '\')">×</button>' +
-      '<div class="avatar" style="background:' + (a.color || '#4f8cff') + '">' + initials(a.name) + '</div>' +
-      '<div><div class="tile-name">' + esc(a.name) + '</div>' +
-      '<div class="tile-role">' + esc(a.role) + '</div></div></div>';
-  }).join('');
-  updateTeamCount();
-}
-
-function updateTeamCount(){
-  const n = state.team.length;
-  const t = document.getElementById('teamCount'); if(t) t.textContent = n + (n === 1 ? ' agent' : ' agents');
-  const s = document.getElementById('sideTeamCount'); if(s) s.textContent = n + ' agents in call';
-}
-
-function removeFromTeam(id){
-  state.team = state.team.filter(x => x !== id);
-  save(); renderTeam();
-}
-
-function addToTeam(id){
-  if(state.team.includes(id)){ toast('Already in the call.'); return; }
-  state.team.push(id); save(); renderTeam(); toast('Added to the call.');
-}
-
-function renderTranscript(){
-  const box = document.getElementById('transcript');
-  if(!box) return;
-  if(!state.transcript.length){
-    box.innerHTML = '<div style="margin:auto;text-align:center;color:var(--muted-2);font-size:13px;max-width:280px">' +
-      'No messages yet. Say hi to the team — try “What should we build this week?”</div>';
-    return;
-  }
-  box.innerHTML = state.transcript.map(m => {
-    const me = m.role === 'me';
-    return '<div class="msg' + (me ? ' me' : '') + '">' +
-      '<div class="avatar" style="background:' + (me ? '#4f8cff' : '#2b3244') + ';color:' + (me ? '#0b0d12' : '#cdd5e3') + '">' + esc(initials(m.name)) + '</div>' +
-      '<div><div class="who">' + esc(m.name) + '</div><div class="body">' + esc(m.text) + '</div></div></div>';
-  }).join('');
-  box.scrollTop = box.scrollHeight;
-}
-
-async function sendMessage(){
-  const input = document.getElementById('chatInput');
-  const text = input.value.trim();
-  if(!text) return;
-  if(!state.setupComplete){ toast('Finish setup first.', true); return; }
-  input.value = '';
-  state.transcript.push({ role:'me', name: state.setup.userName || 'You', text: text });
-  renderTranscript(); save();
-
-  const agentId = state.team[0] || 'co-founder';
-  const agent = agentById(agentId) || AGENTS[0];
-  setSpeaking(agentId, true);
-  const reply = await askAgent(agent, text);
-  setSpeaking(agentId, false);
-  state.transcript.push({ role:'agent', name: agent.name, text: reply });
-  renderTranscript(); save();
-  speak(reply);
-}
-
-function setSpeaking(id, on){
-  const tile = document.querySelector('.tile[data-agent="' + id + '"]');
-  if(tile) tile.classList.toggle('speaking', on);
-}
-
-async function askAgent(agent, userText){
-  const key = cleanKey(state.setup.geminiKey);
-  if(!key || key.length < 10) return 'Add your Gemini API key in Settings so I can actually answer.';
-  const system = 'You are ' + agent.name + ', the ' + agent.role + ' on a small AI team. ' +
-    'Your stance: ' + (agent.stance || 'Be direct and useful.') +
-    ' Answer in at most 90 words, plain text, no markdown.';
-  const history = state.transcript.slice(-6).map(m => (m.role === 'me' ? 'User: ' : m.name + ': ') + m.text).join('\n');
-  const prompt = system + '\n\nConversation so far:\n' + history + '\n\nUser: ' + userText + '\n' + agent.name + ':';
-  const chain = [state.setup.model].concat(MODEL_PREF).filter((m, i, arr) => m && arr.indexOf(m) === i);
-  let lastErr = 'unknown error';
-  for(let i = 0; i < chain.length; i++){
-    try{
-      const out = await geminiGenerate(prompt, key, chain[i]);
-      if(chain[i] !== state.setup.model){ state.setup.model = chain[i]; save(); }
-      return out;
-    }catch(e){
-      lastErr = (e && e.message) ? e.message : 'unknown error';
-      if(/not found|not supported|does not exist|unsupported|no longer/i.test(lastErr)) continue;
-      break;
-    }
-  }
-  return 'I could not get a reply: ' + lastErr;
-}
-
-// ================= GEMINI KEY + MODEL HELPERS =================
-const GOOGLE_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL_PREF = ['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-flash-latest','gemini-1.5-flash','gemini-1.5-flash-8b'];
-
+// ================= GEMINI =================
 function cleanKey(raw){
   return String(raw == null ? '' : raw)
     .replace(/[\u200b\u200c\u200d\ufeff]/g, '')
@@ -765,339 +335,449 @@ function cleanKey(raw){
 function apiErrorText(data, status){
   const msg = data && data.error && data.error.message;
   if(msg) return msg;
-  if(status === 400) return 'Google rejected the request (HTTP 400). This usually means the API key is wrong or has a typo.';
-  if(status === 401) return 'The key was not accepted (HTTP 401).';
-  if(status === 403) return 'Access denied (HTTP 403). The key may be restricted, or the Gemini API is not enabled for it.';
-  if(status === 404) return 'Model not found (HTTP 404). The key itself may still be valid.';
-  if(status === 429) return 'Rate limit reached (HTTP 429). The key is valid but out of quota right now.';
+  if(status === 400) return 'Google rejected the request (400). Usually the API key is wrong.';
+  if(status === 403) return 'Access denied (403). The key may be restricted or the Gemini API is not enabled.';
+  if(status === 404) return 'Model not found (404). The key itself may still be fine.';
+  if(status === 429) return 'Rate limit reached (429). The key works but is out of quota right now.';
   return 'Request failed (HTTP ' + status + ').';
 }
 
 async function readJson(res){
   let txt = '';
-  try { txt = await res.text(); } catch(e) { txt = ''; }
+  try { txt = await res.text(); } catch(e){ txt = ''; }
   try { return JSON.parse(txt); }
   catch(e){ return { error: { message: 'Unexpected response from the server (HTTP ' + res.status + ').' } }; }
 }
 
-async function listGeminiModels(key){
+async function listModels(key){
   const res = await fetch(GOOGLE_BASE + '/models?pageSize=200&key=' + encodeURIComponent(key));
   const data = await readJson(res);
   if(!res.ok) throw new Error(apiErrorText(data, res.status));
-  const models = ((data && data.models) || []).filter(function(m){
-    return (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1;
-  });
-  return models.map(function(m){ return String(m.name || '').replace(/^models\//, ''); }).filter(Boolean);
+  const models = ((data && data.models) || []).filter(m =>
+    (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1);
+  return models.map(m => String(m.name || '').replace(/^models\//, '')).filter(Boolean);
 }
 
 function pickModel(names){
   for(let i = 0; i < MODEL_PREF.length; i++){
     if(names.indexOf(MODEL_PREF[i]) !== -1) return MODEL_PREF[i];
   }
-  const flash = names.filter(function(n){ return n.indexOf('flash') !== -1 && n.indexOf('thinking') === -1; });
+  const flash = names.filter(n => n.indexOf('flash') !== -1 && n.indexOf('thinking') === -1);
   return flash[0] || names[0] || '';
 }
 
-async function geminiGenerate(prompt, key, model){
+async function generate(prompt, model){
   const base = GOOGLE_BASE + '/models/' + model + ':generateContent';
   const body = {
     contents: [{ role:'user', parts: [{ text: prompt }] }],
-    generationConfig: { temperature: 0.7, maxOutputTokens: 400 }
+    generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
   };
   let res, data;
   try{
-    res = await fetch(base + '?key=' + encodeURIComponent(key), {
+    res = await fetch(base + '?key=' + encodeURIComponent(state.key), {
       method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body)
     });
     data = await readJson(res);
   }catch(netErr){
-    const proxy = state.setup.proxyUrl || '/api/proxy';
-    res = await fetch(proxy, {
+    res = await fetch('/api/proxy', {
       method:'POST', headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify({ targetUrl: base, method:'POST', headers:{ 'x-goog-api-key': key }, payload: body })
+      body: JSON.stringify({ targetUrl: base, method:'POST', headers:{ 'x-goog-api-key': state.key }, payload: body })
     });
     data = await readJson(res);
   }
   if(!res.ok || (data && data.error)) throw new Error(apiErrorText(data, res.status));
   const cand = data && data.candidates && data.candidates[0];
   const parts = (cand && cand.content && cand.content.parts) || [];
-  const text = parts.map(function(p){ return p.text || ''; }).join(' ').trim();
-  if(!text){
-    const why = cand && cand.finishReason;
-    throw new Error('The model returned no text' + (why ? ' (finish reason: ' + why + ')' : '') + '.');
-  }
+  const text = parts.map(p => p.text || '').join(' ').trim();
+  if(!text) throw new Error('The model returned no text.');
   return text;
 }
 
-async function validateGeminiKey(rawKey){
-  const key = cleanKey(rawKey);
-  if(key.length < 20){
-    return { ok:false, message:'This does not look like a Gemini API key. A normal key starts with "AIza" and is about 39 characters long.' };
-  }
+async function checkKey(key){
+  if(key.length < 20) return { ok:false, message:'This does not look like a Gemini key. It should start with "AIza" and be about 39 characters.' };
   try{
-    const names = await listGeminiModels(key);
-    if(!names.length){
-      return { ok:false, message:'The key was accepted, but no text model is enabled on it. Create a new key in Google AI Studio.' };
-    }
-    const model = pickModel(names);
-    return { ok:true, model: model, message:'Key is valid. ' + names.length + ' models available — using ' + model + '.' };
-  }catch(err){
-    const msg = (err && err.message) ? err.message : 'Network error';
-    if(/failed to fetch|networkerror|load failed|network request failed/i.test(msg)){
-      return await probeViaProxy(key);
-    }
-    return { ok:false, message: msg };
-  }
-}
-
-async function probeViaProxy(key){
-  const model = state.setup.model || MODEL_PREF[0];
-  try{
-    await geminiGenerate('Reply with the single word: OK', key, model);
-    return { ok:true, model: model, message:'Key is valid (checked through the proxy). Using ' + model + '.' };
+    const names = await listModels(key);
+    if(!names.length) return { ok:false, message:'The key works but no text model is enabled on it.' };
+    return { ok:true, model: pickModel(names), message:'Key is valid.' };
   }catch(e){
-    return { ok:false, message:(e && e.message) ? e.message : 'Could not reach Google.' };
+    return { ok:false, message: (e && e.message) ? e.message : 'Network error' };
   }
 }
 
-function speak(text){
-  if(!state.voiceOn) return;
-  if(!('speechSynthesis' in window)) return;
+// ================= JOIN =================
+async function joinCall(){
+  const raw = $('joinKey').value;
+  const key = cleanKey(raw);
+  const errBox = $('joinError');
+  errBox.classList.add('hidden');
+
+  if(!key){
+    errBox.textContent = 'Paste your Gemini API key first.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  $('joinBtn').disabled = true;
+  $('joinBtn').textContent = 'Checking key…';
+
+  const res = await checkKey(key);
+  if(!res.ok){
+    $('joinBtn').disabled = false;
+    $('joinBtn').textContent = 'Join call';
+    errBox.textContent = res.message;
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  state.key = key;
+  if(!state.model) state.model = res.model;
+  save();
+
+  $('joinBtn').textContent = 'Joining…';
+  await startMedia();
+
+  $('joinScreen').classList.add('hidden');
+  $('callScreen').classList.remove('hidden');
+  state.inCall = true;
+
+  renderGrid();
+  $('selfName').textContent = state.name;
+  setCaption('Team', 'Tap the mic and say something, or just wait — the team is listening.', true);
+  updateButtons();
+  startRecognition();
+}
+
+// ================= MEDIA =================
+async function startMedia(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    state.cam = false; state.mic = false;
+    toast('This browser cannot use camera or mic.');
+    showSelfFallback();
+    return;
+  }
   try{
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.slice(0, 400));
-    u.rate = 1; u.pitch = 1;
-    window.speechSynthesis.speak(u);
-  }catch(e){ /* ignore */ }
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+  }catch(e){
+    try{
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      state.cam = false;
+      toast('Camera not allowed — joined with mic only.');
+    }catch(e2){
+      mediaStream = null;
+      state.cam = false; state.mic = false;
+      toast('Mic and camera are blocked. You can still type.');
+    }
+  }
+
+  if(mediaStream){
+    const v = $('selfVideo');
+    if(mediaStream.getVideoTracks().length){
+      v.srcObject = mediaStream;
+      v.classList.remove('hidden');
+      $('selfFallback').classList.add('hidden');
+      v.play().catch(()=>{});
+    }else{
+      showSelfFallback();
+    }
+    setupLevelMeter();
+  }else{
+    showSelfFallback();
+  }
 }
 
-// ================= AGENTS PAGE =================
-function renderAgentFilters(){
-  const wrap = document.getElementById('agentFilters');
-  if(!wrap) return;
-  const cats = ['All'].concat(Array.from(new Set(allAgents().map(a => a.cat))));
-  wrap.innerHTML = cats.map(c =>
-    '<button class="filter' + (c === agentFilter ? ' active' : '') + '" onclick="setAgentFilter(\'' + c.replace(/'/g, "\\'") + '\')">' + esc(c) + '</button>'
-  ).join('');
+function showSelfFallback(){
+  $('selfVideo').classList.add('hidden');
+  const fb = $('selfFallback');
+  fb.textContent = (state.name || 'You').charAt(0).toUpperCase();
+  fb.classList.remove('hidden');
 }
 
-function setAgentFilter(cat){
-  agentFilter = cat;
-  renderAgentFilters(); renderAgents();
+function setupLevelMeter(){
+  if(!mediaStream || !mediaStream.getAudioTracks().length) return;
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(mediaStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    clearInterval(levelTimer);
+    levelTimer = setInterval(() => {
+      if(!analyser) return;
+      analyser.getByteFrequencyData(buf);
+      let sum = 0;
+      for(let i = 0; i < buf.length; i++) sum += buf[i];
+      const avg = sum / buf.length;
+      $('selfTile').classList.toggle('speaking', avg > 18 && state.mic);
+    }, 220);
+  }catch(e){}
 }
 
-function renderAgents(){
-  renderAgentFilters();
-  const grid = document.getElementById('agentGrid');
-  if(!grid) return;
-  const term = agentSearchTerm.toLowerCase();
-  const list = allAgents().filter(a => {
-    const catOk = agentFilter === 'All' || a.cat === agentFilter;
-    const termOk = !term || (a.name + ' ' + a.role + ' ' + a.cat).toLowerCase().includes(term);
-    return catOk && termOk;
-  });
-  if(!list.length){ grid.innerHTML = '<div style="color:var(--muted-2);font-size:13px">No agents match that search.</div>'; return; }
-  grid.innerHTML = list.map(a => {
-    const inTeam = state.team.includes(a.id);
-    return '<div class="agent-card">' +
-      '<div class="agent-top">' +
-        '<div class="avatar" style="background:' + (a.color || '#4f8cff') + '">' + initials(a.name) + '</div>' +
-        '<div><div class="agent-name">' + esc(a.name) + '</div><div class="agent-cat">' + esc(a.cat) + '</div></div>' +
-      '</div>' +
-      '<div class="agent-role">' + esc(a.role) + '</div>' +
-      '<div class="agent-stance">' + esc(a.stance || '') + '</div>' +
-      '<div class="agent-foot">' +
-        (inTeam
-          ? '<button class="btn sm ghost" disabled>In the call</button>'
-          : '<button class="btn sm" onclick="addToTeam(\'' + a.id + '\')">Add to call</button>') +
-      '</div></div>';
+function toggleMic(){
+  state.mic = !state.mic;
+  if(mediaStream){
+    mediaStream.getAudioTracks().forEach(t => { t.enabled = state.mic; });
+  }
+  if(state.mic) startRecognition(); else stopRecognition();
+  updateButtons();
+  toast(state.mic ? 'Mic on' : 'Mic off');
+}
+
+function toggleCam(){
+  state.cam = !state.cam;
+  if(mediaStream && mediaStream.getVideoTracks().length){
+    mediaStream.getVideoTracks().forEach(t => { t.enabled = state.cam; });
+    $('selfVideo').classList.toggle('hidden', !state.cam);
+    $('selfFallback').classList.toggle('hidden', state.cam);
+  }else{
+    if(state.cam) requestCamOnly();
+    else showSelfFallback();
+  }
+  updateButtons();
+}
+
+async function requestCamOnly(){
+  try{
+    const s = await navigator.mediaDevices.getUserMedia({ video:true });
+    const track = s.getVideoTracks()[0];
+    if(mediaStream) mediaStream.addTrack(track);
+    else mediaStream = s;
+    const v = $('selfVideo');
+    v.srcObject = mediaStream;
+    v.classList.remove('hidden');
+    $('selfFallback').classList.add('hidden');
+    v.play().catch(()=>{});
+    state.cam = true;
+  }catch(e){
+    state.cam = false;
+    toast('Camera not allowed.');
+  }
+  updateButtons();
+}
+
+function updateButtons(){
+  $('micBtn').classList.toggle('off', !state.mic);
+  $('camBtn').classList.toggle('off', !state.cam);
+  $('soundBtn').style.opacity = state.sound ? '1' : '.5';
+}
+
+// ================= VOICE INPUT =================
+function startRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR || !state.mic) return;
+  if(listening) return;
+  try{
+    recognition = new SR();
+    recognition.lang = 'en-IN';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.onresult = (ev) => {
+      let finalText = '';
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        if(ev.results[i].isFinal) finalText += ev.results[i][0].transcript;
+      }
+      if(finalText.trim()) askTeam(finalText.trim());
+    };
+    recognition.onend = () => { listening = false; if(state.inCall && state.mic) setTimeout(startRecognition, 500); };
+    recognition.onerror = () => { listening = false; };
+    recognition.start();
+    listening = true;
+  }catch(e){ listening = false; }
+}
+
+function stopRecognition(){
+  if(recognition){ try{ recognition.onend = null; recognition.stop(); }catch(e){} }
+  listening = false;
+}
+
+// ================= AGENT TILES =================
+function renderGrid(){
+  const grid = $('agentGrid');
+  grid.innerHTML = state.team.map(id => {
+    const a = agentById(id);
+    if(!a) return '';
+    return '<div class="tile" id="tile-' + a.id + '">' +
+      '<div class="spark">' + sparkSvg() + '</div>' +
+      '<div class="eq"><i></i><i></i><i></i></div>' +
+      '<div class="label">' + esc(a.name) + '</div></div>';
   }).join('');
 }
 
-// ================= HIRE =================
-function createAgent(){
-  const desc = document.getElementById('hireDesc').value.trim();
-  const name = document.getElementById('hireName').value.trim();
-  const cat = document.getElementById('hireCat').value.trim() || 'Custom';
-  if(!desc){ toast('Describe what the agent should do.', true); return; }
-  const finalName = name || desc.split(/\s+/).slice(0, 2).join(' ').replace(/^./, c => c.toUpperCase());
-  const id = 'custom-' + Date.now();
-  state.custom.push({
-    id: id, name: finalName, role: desc.slice(0, 60), cat: cat,
-    voice: 'Kore', color: pickColor(), stance: desc
-  });
-  state.team.push(id);
-  save(); renderAgents(); renderTeam();
-  document.getElementById('hireDesc').value = ''; document.getElementById('hireName').value = '';
-  toast('Agent created and added to the call.');
+function setSpeaking(id, on){
+  const t = document.getElementById('tile-' + id);
+  if(t) t.classList.toggle('speaking', on);
 }
 
-async function importSkill(){
-  const url = document.getElementById('skillUrl').value.trim();
-  if(!url){ toast('Paste a raw GitHub link first.', true); return; }
-  let text = '';
+function setCaption(name, text, dim){
+  $('capName').textContent = name;
+  $('capDot').textContent = (name || '?').charAt(0).toUpperCase();
+  const line = $('capLine');
+  line.textContent = text;
+  line.classList.toggle('dim', !!dim);
+}
+
+// ================= ASK TEAM =================
+let busy = false;
+
+async function askTeam(userText){
+  if(busy) return;
+  busy = true;
+  setCaption(state.name, userText, false);
+
+  const agent = agentById(state.team[0]) || AGENTS[0];
+  setSpeaking(agent.id, true);
+
+  const prompt = 'You are ' + agent.name + ', the ' + agent.role + ' on a small AI team. ' +
+    (agent.stance ? 'Your stance: ' + agent.stance + ' ' : '') +
+    'The user said: "' + userText + '". Reply like you are on a live voice call: max 45 words, plain text, no lists, no markdown.';
+
+  let reply = '';
+  const chain = [state.model].concat(MODEL_PREF).filter((m, i, a) => m && a.indexOf(m) === i);
+  for(let i = 0; i < chain.length; i++){
+    try{ reply = await generate(prompt, chain[i]); break; }
+    catch(e){
+      const msg = (e && e.message) ? e.message : 'unknown error';
+      if(/not found|not supported|unsupported|no longer/i.test(msg)) continue;
+      reply = 'Sorry, I could not reply: ' + msg;
+      break;
+    }
+  }
+  if(!reply) reply = 'Sorry, I could not reach the model just now.';
+
+  setSpeaking(agent.id, false);
+  setCaption(agent.name, reply, false);
+  speak(reply, agent.id);
+  busy = false;
+}
+
+function speak(text, agentId){
+  if(!state.sound || !('speechSynthesis' in window)) return;
   try{
-    const r = await fetch(url);
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    text = await r.text();
-  }catch(e){
-    toast('Could not read that link. Use a public raw URL.', true);
-    return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.slice(0, 300));
+    u.lang = 'en-IN';
+    u.rate = 1.02;
+    if(agentId) setSpeaking(agentId, true);
+    u.onend = () => { if(agentId) setSpeaking(agentId, false); };
+    window.speechSynthesis.speak(u);
+  }catch(e){ if(agentId) setSpeaking(agentId, false); }
+}
+
+// ================= SHEETS =================
+function openSheet(which){
+  $('sheetMask').classList.remove('hidden');
+  $(which).classList.remove('hidden');
+  if(which === 'agentsSheet') renderAgentList('');
+  if(which === 'settingsSheet'){
+    $('setKey').value = state.key;
+    $('setName').value = state.name === 'You' ? '' : state.name;
+    $('setModel').value = state.model;
   }
-  const parts = url.split('/');
-  let fileName = parts[parts.length - 1] || 'skill';
-  if(fileName.toLowerCase() === 'skill.md' && parts.length > 1) fileName = parts[parts.length - 2] || 'skill';
-  const name = fileName.replace(/\.md$/i, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  const id = 'custom-' + Date.now();
-  state.custom.push({ id: id, name: name, role: 'Imported skill', cat: 'Custom', voice:'Kore', color: pickColor(), stance: text.slice(0, 240) });
-  save(); renderAgents();
-  document.getElementById('skillUrl').value = '';
-  toast('Skill imported as “' + name + '”.');
 }
 
-function pickColor(){
-  const palette = ['#4f8cff','#22c55e','#f59e0b','#a855f7','#ec4899','#06b6d4','#ef4444','#14b8a6'];
-  return palette[Math.floor(Math.random() * palette.length)];
+function closeSheets(){
+  $('sheetMask').classList.add('hidden');
+  $('agentsSheet').classList.add('hidden');
+  $('settingsSheet').classList.add('hidden');
 }
 
-// ================= SCHEDULER =================
-function renderJobs(){
-  const list = document.getElementById('jobList');
-  if(!list) return;
-  if(!state.jobs.length){
-    list.innerHTML = '<div class="card" style="color:var(--muted-2);font-size:13px">No jobs yet. The workflow in <b>.github/workflows/agent-scheduler.yml</b> runs an empty log task at 9:30 AM and 6:00 PM IST until you add one.</div>';
-    return;
+function renderAgentList(term){
+  const t = (term || '').toLowerCase();
+  const list = AGENTS.filter(a => !t || (a.name + ' ' + a.role + ' ' + a.cat).toLowerCase().indexOf(t) !== -1);
+  $('agentList').innerHTML = list.map(a => {
+    const inCall = state.team.indexOf(a.id) !== -1;
+    return '<div class="agent-row">' +
+      '<div class="spark">' + sparkSvg() + '</div>' +
+      '<div class="info"><div class="nm">' + esc(a.name) + '</div>' +
+      '<div class="rl">' + esc(a.role) + '</div></div>' +
+      '<button class="pill-btn ' + (inCall ? 'on' : '') + '" onclick="toggleAgent(\'' + a.id + '\')">' +
+      (inCall ? 'In call' : 'Add') + '</button></div>';
+  }).join('');
+}
+
+function toggleAgent(id){
+  const i = state.team.indexOf(id);
+  if(i === -1){
+    if(state.team.length >= 8){ toast('Up to 8 people in a call.'); return; }
+    state.team.push(id);
+  }else{
+    state.team.splice(i, 1);
   }
-  list.innerHTML = state.jobs.map((j, i) =>
-    '<div class="row"><div><div class="r-title">' + esc(j.title) + '</div>' +
-    '<div class="r-sub">' + esc(j.agent) + ' · ' + esc(j.time) + ' · ' + esc(j.repeat) + '</div></div>' +
-    '<button class="btn sm danger" onclick="deleteJob(' + i + ')">Remove</button></div>'
-  ).join('');
+  save(); renderGrid(); renderAgentList($('agentSearch').value);
 }
 
-function addJob(){
-  const title = prompt('Job title', 'Weekly research digest');
-  if(!title) return;
-  const agent = prompt('Which agent runs it?', 'Researcher') || 'Researcher';
-  const time = prompt('Time (IST)', '9:30 AM') || '9:30 AM';
-  const repeat = prompt('Repeat', 'Daily') || 'Daily';
-  state.jobs.push({ title: title, agent: agent, time: time, repeat: repeat });
-  save(); renderJobs();
-  toast('Job queued.');
+// ================= END =================
+function endCall(){
+  state.inCall = false;
+  stopRecognition();
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  if(mediaStream){ mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+  clearInterval(levelTimer); analyser = null;
+  if(audioCtx){ try{ audioCtx.close(); }catch(e){} audioCtx = null; }
+  $('callScreen').classList.add('hidden');
+  $('joinScreen').classList.remove('hidden');
+  $('joinBtn').disabled = false;
+  $('joinBtn').textContent = 'Join call';
+  $('joinKey').value = state.key;
+  closeSheets();
 }
 
-function deleteJob(i){
-  state.jobs.splice(i, 1); save(); renderJobs();
-}
-
-// ================= SETTINGS =================
-function fillSettings(){
-  const s = state.setup;
-  const set = (id, v) => { const el = document.getElementById(id); if(el) el.value = v || ''; };
-  set('setGemini', s.geminiKey); set('setModel', s.model); set('setExtraKeys', s.extraKeys);
-  set('setGhOwner', s.ghOwner); set('setGhRepo', s.ghRepo); set('setGhToken', s.ghToken);
-  set('setComposio', s.composioKey); set('setProxy', s.proxyUrl || '/api/proxy');
-}
-
-function saveSettings(){
-  const v = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-  state.setup.geminiKey = cleanKey(v('setGemini'));
-  state.setup.model = v('setModel');
-  state.setup.extraKeys = v('setExtraKeys');
-  state.setup.ghOwner = v('setGhOwner');
-  state.setup.ghRepo = v('setGhRepo');
-  state.setup.ghToken = v('setGhToken');
-  state.setup.composioKey = v('setComposio');
-  state.setup.proxyUrl = v('setProxy') || '/api/proxy';
-  if(state.setup.geminiKey.length >= 10) state.setupComplete = true;
-  save(); bootApp();
-  toast('Settings saved.');
-}
-
-function resetApp(){
-  if(!confirm('Delete all local data (keys, agents, jobs)? This cannot be undone.')) return;
-  localStorage.removeItem(LS_KEY);
-  location.reload();
-}
-
-// ================= HELPERS =================
-function esc(str){
-  return String(str == null ? '' : str)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-function escapeAttr(s){ return esc(s || ''); }
-function initials(name){
-  return String(name || '?').split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join('');
-}
-
-// ================= WIRE UP =================
+// ================= WIRE =================
 document.addEventListener('DOMContentLoaded', () => {
   load();
+  if(state.key) $('joinKey').value = state.key;
 
-  document.getElementById('wizNext').addEventListener('click', wizNext);
-  document.getElementById('wizBack').addEventListener('click', () => { if(state.wizardStep > 1) setWizardStep(state.wizardStep - 1); });
-  document.getElementById('wizSkip').addEventListener('click', wizSkip);
+  $('joinBtn').addEventListener('click', joinCall);
+  $('joinKey').addEventListener('keydown', e => { if(e.key === 'Enter') joinCall(); });
+  $('openSettingsFromJoin').addEventListener('click', () => openSheet('settingsSheet'));
 
-  document.querySelectorAll('.nav-item').forEach(btn => {
-    btn.addEventListener('click', () => gotoPage(btn.getAttribute('data-page')));
+  $('micBtn').addEventListener('click', toggleMic);
+  $('camBtn').addEventListener('click', toggleCam);
+  $('endBtn').addEventListener('click', endCall);
+  $('backBtn').addEventListener('click', endCall);
+  $('moreBtn').addEventListener('click', () => openSheet('agentsSheet'));
+  $('reactBtn').addEventListener('click', () => toast('👍 Sent to the team'));
+  $('soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound; save(); updateButtons();
+    if(!state.sound && window.speechSynthesis) window.speechSynthesis.cancel();
+    toast(state.sound ? 'Sound on' : 'Sound off');
   });
 
-  document.getElementById('btnSend').addEventListener('click', sendMessage);
-  document.getElementById('chatInput').addEventListener('keydown', e => { if(e.key === 'Enter') sendMessage(); });
-  document.getElementById('btnClear').addEventListener('click', () => { state.transcript = []; save(); renderTranscript(); });
-  document.getElementById('btnMute').addEventListener('click', () => {
-    state.voiceOn = !state.voiceOn;
-    document.getElementById('btnMute').textContent = state.voiceOn ? '🔊 Voice on' : '🔇 Voice off';
-    if(!state.voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  $('sheetMask').addEventListener('click', closeSheets);
+  $('agentSearch').addEventListener('input', e => renderAgentList(e.target.value));
+
+  $('saveSettingsBtn').addEventListener('click', () => {
+    state.key = cleanKey($('setKey').value);
+    state.model = $('setModel').value.trim();
+    state.name = $('setName').value.trim() || 'You';
+    save();
+    $('joinKey').value = state.key;
+    $('selfName').textContent = state.name;
+    closeSheets();
+    toast('Saved');
   });
-  document.getElementById('btnMic').addEventListener('click', startVoiceInput);
-  document.getElementById('btnAddFromMeet').addEventListener('click', () => gotoPage('agents'));
-  document.getElementById('agentSearch').addEventListener('input', e => { agentSearchTerm = e.target.value; renderAgents(); });
-  document.getElementById('btnHire').addEventListener('click', createAgent);
-  document.getElementById('btnImportSkill').addEventListener('click', importSkill);
-  document.getElementById('btnAddJob').addEventListener('click', addJob);
-  document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
-  document.getElementById('btnReset').addEventListener('click', resetApp);
-  document.getElementById('btnTestKey').addEventListener('click', async () => {
-    const key = cleanKey(document.getElementById('setGemini').value);
-    if(key.length < 10){ toast('Enter a key first.', true); return; }
+
+  $('testKeyBtn').addEventListener('click', async () => {
+    const key = cleanKey($('setKey').value);
+    if(!key){ toast('Paste a key first.'); return; }
     toast('Checking key…');
-    const r = await validateGeminiKey(key);
+    const r = await checkKey(key);
     if(r.ok){
-      state.setup.geminiKey = key;
-      if(r.model) state.setup.model = r.model;
+      state.key = key;
+      if(!state.model){ state.model = r.model; $('setModel').value = r.model; }
       save();
-      document.getElementById('setModel').value = state.setup.model;
+      toast('Key is valid — using ' + (state.model || r.model));
+    }else{
+      toast(r.message);
     }
-    toast(r.message, !r.ok);
   });
 
-  if(state.setupComplete){
-    document.getElementById('setupScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.remove('hidden');
-    bootApp();
-  }else{
-    document.getElementById('appScreen').classList.add('hidden');
-    document.getElementById('setupScreen').classList.remove('hidden');
-    setWizardStep(1);
-  }
+  $('resetBtn').addEventListener('click', () => {
+    if(!confirm('Clear saved key and settings from this browser?')) return;
+    localStorage.removeItem(LS_KEY);
+    location.reload();
+  });
 });
-
-function startVoiceInput(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR){ toast('This browser has no speech input. Type instead.', true); return; }
-  const rec = new SR();
-  rec.lang = 'en-IN'; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.onresult = e => {
-    const text = e.results[0][0].transcript;
-    const input = document.getElementById('chatInput');
-    input.value = text;
-    sendMessage();
-  };
-  rec.onerror = () => toast('Could not hear you. Try again.', true);
-  try{ rec.start(); toast('Listening…'); }catch(e){ toast('Mic is busy.', true); }
-}
 </script>
 </body>
 </html>
