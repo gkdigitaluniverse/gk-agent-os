@@ -3,152 +3,193 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0b0b0b" />
+<meta name="theme-color" content="#f5f6fa" />
 <title>GK Agent OS</title>
 <style>
   :root{
-    --bg:#0b0b0b; --panel:#141414; --tile:#1e1e1e; --tile2:#262626; --line:#2c2c2c;
-    --text:#f2f2f2; --muted:#a0a0a0; --muted2:#767676;
-    --blue:#a8c7fa; --blue2:#4d90fe; --red:#e8483f; --green:#1f9d55;
-    --cream:#f6e7cf;
+    --bg:#f4f5fa; --card:#ffffff; --ink:#12141c; --muted:#616779; --muted2:#8b91a3;
+    --line:#e7e9f2; --line2:#eef0f7;
+    --brand:#5b5bf0; --brand2:#8b5cf6; --pink:#ec4899; --cyan:#06b6d4;
+    --ok:#0f9d58; --warn:#f59e0b; --danger:#ef4444;
+    --shadow:0 10px 30px rgba(20,25,45,.08);
+    --shadow-sm:0 4px 14px rgba(20,25,45,.06);
+    --r:20px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%}
-  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
     font-size:15px;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
   button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
-  input,textarea,select{font-family:inherit;font-size:inherit}
+  input,textarea{font-family:inherit;font-size:inherit}
   .hidden{display:none !important}
 
-  /* ---------- setup ---------- */
-  #setupScreen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 18px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
-  .setup{width:100%;max-width:420px;text-align:center}
-  .spark-badge{width:72px;height:72px;border-radius:50%;background:var(--cream);display:flex;align-items:center;
-    justify-content:center;margin:0 auto 16px}
-  .spark-badge svg{width:38px;height:38px}
-  h1.title{font-size:24px;font-weight:700;margin:0 0 6px;letter-spacing:-.3px}
-  p.sub{color:var(--muted);font-size:14px;margin:0 0 22px;line-height:1.5}
-  .lbl{display:block;text-align:left;font-size:13px;color:var(--muted);margin-bottom:6px}
-  .inp{width:100%;padding:13px 14px;border-radius:12px;background:#101010;border:1px solid var(--line);
-    color:var(--text);outline:none}
-  .inp:focus{border-color:var(--blue2)}
-  .btn{width:100%;padding:14px;border-radius:999px;background:var(--green);color:#fff;font-weight:700;font-size:15px;margin-top:12px}
-  .btn:disabled{opacity:.55}
-  .btn.blue{background:var(--blue2)}
-  .btn.sm{width:auto;padding:9px 16px;font-size:13.5px;margin:0}
-  .btn.ghost{background:var(--tile2);color:var(--text)}
-  .err{margin-top:12px;font-size:13px;color:#ffb4b4;background:rgba(232,72,63,.12);
-    border:1px solid rgba(232,72,63,.35);border-radius:10px;padding:10px 12px;text-align:left;line-height:1.45}
-  .fine{font-size:12px;color:var(--muted2);margin-top:14px;line-height:1.5}
+  /* ---------- shared ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:999px;
+    font-weight:650;font-size:15px;background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(91,91,240,.28);transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+  .btn.sm{padding:9px 16px;font-size:13.5px}
+  .btn:disabled{opacity:.55;box-shadow:none}
+  .btn.block{width:100%}
+  .inp{width:100%;padding:13px 15px;border-radius:14px;background:#fbfbfe;border:1px solid var(--line);
+    color:var(--ink);outline:none;transition:.15s}
+  .inp:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(91,91,240,.1)}
+  .lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .fld{margin-bottom:14px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:5px 10px;
+    border-radius:999px;background:#eef0f8;color:#5b6172}
+  .chip.ok{background:rgba(15,157,88,.12);color:#0b7a44}
+  .chip.bad{background:rgba(239,68,68,.12);color:#c02626}
+  .chip.warn{background:rgba(245,158,11,.15);color:#a16207}
+  .hint{font-size:12.5px;color:var(--muted2);line-height:1.5}
+  .err{margin-top:12px;font-size:13px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;
+    border-radius:12px;padding:10px 12px;line-height:1.45;text-align:left}
 
-  /* ---------- shell ---------- */
+  /* ---------- setup ---------- */
+  #setupScreen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:26px 18px;
+    background:radial-gradient(120% 90% at 50% 0%,#e9e9ff 0%,#f4f5fa 45%,#f4f5fa 100%)}
+  .setup{width:100%;max-width:420px;text-align:center}
+  .logo-badge{width:78px;height:78px;border-radius:26px;background:#fff;box-shadow:var(--shadow);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+  .logo-badge svg{width:40px;height:40px}
+  h1.title{font-size:26px;font-weight:750;margin:0 0 6px;letter-spacing:-.4px}
+  p.sub{color:var(--muted);font-size:14px;margin:0 0 24px;line-height:1.55}
+  .setup-card{padding:20px;text-align:left}
+
+  /* ---------- app shell ---------- */
   #appScreen{height:100%;display:flex;flex-direction:column}
-  .screen{flex:1;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 14px 90px}
-  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .topbar h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.2px}
-  .topbar .grow{flex:1}
-  .chip{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--tile2);color:#c9c9c9}
-  .chip.ok{background:rgba(31,157,85,.18);color:#8fe0b0;border:1px solid rgba(31,157,85,.4)}
-  .chip.bad{background:rgba(232,72,63,.15);color:#ffb4b4;border:1px solid rgba(232,72,63,.4)}
+  .screen{flex:1;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px 96px}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .topbar h2{font-size:20px;font-weight:750;margin:0;letter-spacing:-.3px}
+  .grow{flex:1}
 
   /* home */
-  .hero{background:linear-gradient(160deg,#171d2b,#141414);border:1px solid var(--line);border-radius:18px;
-    padding:20px;margin-bottom:14px}
-  .hero h3{margin:0 0 4px;font-size:17px}
-  .hero p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
-  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .feat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left}
-  .feat .t{font-weight:700;font-size:14px;margin-bottom:2px}
-  .feat .d{font-size:12px;color:var(--muted2);line-height:1.4}
-  .feat .n{font-size:22px;font-weight:800;color:var(--blue);margin-bottom:6px}
+  .hero{border-radius:26px;padding:22px;color:#fff;margin-bottom:16px;
+    background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
+    box-shadow:0 16px 34px rgba(99,102,241,.32)}
+  .hero h3{margin:0 0 6px;font-size:19px;font-weight:750;letter-spacing:-.2px}
+  .hero p{margin:0 0 18px;font-size:13.5px;opacity:.92;line-height:1.5}
+  .hero .btn{background:#fff;color:#3f3fb8;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .hero .fine{margin-top:12px;font-size:12px;opacity:.85}
+  .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;text-align:left;
+    box-shadow:var(--shadow-sm);transition:.15s}
+  .feat:active{transform:scale(.98)}
+  .feat .ico{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-size:16px;margin-bottom:10px}
+  .feat .t{font-weight:700;font-size:14px;margin-bottom:1px}
+  .feat .d{font-size:12px;color:var(--muted2);line-height:1.35}
+  .feat .n{font-size:12px;font-weight:800;color:var(--brand)}
 
-  /* bottom nav */
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#101010;
-    border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  /* nav */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
   .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;
-    font-size:10.5px;color:var(--muted2);font-weight:600}
-  .nav button.on{color:var(--blue)}
-  .nav button svg{width:21px;height:21px}
+    font-size:10.5px;color:var(--muted2);font-weight:650}
+  .nav button.on{color:var(--brand)}
+  .nav svg{width:21px;height:21px}
 
-  /* meeting */
-  #meetScreen{height:100%;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))}
-  .meet-top{display:flex;align-items:center;gap:8px;padding:2px 2px 8px}
-  .icon-btn{width:38px;height:38px;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .pill{flex:1;display:flex;align-items:center;gap:7px;background:var(--tile);border-radius:999px;padding:8px 12px;
-    font-size:13.5px;font-weight:600;min-width:0}
+  /* ---------- lobby ---------- */
+  #lobbyScreen{height:100%;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  .preview{position:relative;border-radius:24px;overflow:hidden;background:#dfe3ee;flex:1;min-height:180px;
+    box-shadow:var(--shadow-sm)}
+  .preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+  .preview .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:52px;font-weight:800;color:#aab0c2}
+  .preview .tag{position:absolute;left:12px;bottom:12px;background:rgba(15,18,30,.62);color:#fff;
+    font-size:12px;font-weight:650;padding:5px 10px;border-radius:9px}
+  .perm-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line2)}
+  .perm-row:last-child{border-bottom:0}
+  .perm-row .nm{flex:1;font-size:14px;font-weight:600}
+  .perm-ico{width:34px;height:34px;border-radius:11px;background:#eef0f8;display:flex;align-items:center;justify-content:center}
+
+  /* ---------- meeting ---------- */
+  #meetScreen{height:100%;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#eef0f8,#f4f5fa 40%)}
+  .meet-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);flex:0 0 auto}
+  .pill{flex:1;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:8px 12px;font-size:13.5px;font-weight:650;min-width:0;box-shadow:var(--shadow-sm)}
   .pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mtag{font-style:normal;font-size:10.5px;font-weight:700;color:#9fb8ff;background:rgba(49,134,255,.16);
-    border:1px solid rgba(49,134,255,.35);padding:2px 6px;border-radius:999px;white-space:nowrap}
-  .permbar{display:flex;align-items:center;gap:8px;background:#2a1a1a;border:1px solid #4a2626;color:#ffc9c9;
-    font-size:12.5px;padding:8px 11px;border-radius:10px;margin-bottom:8px}
-  .self{position:relative;border-radius:16px;overflow:hidden;background:#141414;height:26vh;min-height:140px;
-    border:2px solid transparent;flex:0 0 auto}
+  .mtag{font-style:normal;font-size:10.5px;font-weight:750;color:#4f46e5;background:#eef0ff;
+    padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .self{position:relative;border-radius:22px;overflow:hidden;background:#dfe3ee;height:24vh;min-height:130px;
+    border:3px solid transparent;flex:0 0 auto;box-shadow:var(--shadow-sm)}
   .self video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
-  .self .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#171717;
-    font-size:40px;font-weight:700;color:#8a8a8a}
-  .self .nm{position:absolute;left:10px;bottom:9px;background:rgba(0,0,0,.62);padding:3px 8px;border-radius:8px;font-size:12px;font-weight:600}
-  .self.speaking{border-color:var(--blue)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;overflow:auto;flex:1;align-content:start}
-  .tile{position:relative;background:var(--tile);border-radius:16px;border:2px solid transparent;
-    display:flex;align-items:center;justify-content:center;min-height:92px;padding:8px}
-  .tile.speaking{border-color:var(--blue)}
-  .tile .sp{width:54px;height:54px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center}
+  .self .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:40px;font-weight:800;color:#aab0c2}
+  .self .nm{position:absolute;left:10px;bottom:9px;background:rgba(15,18,30,.62);color:#fff;
+    padding:4px 9px;border-radius:8px;font-size:12px;font-weight:650}
+  .self.speaking{border-color:var(--brand)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;overflow:auto;flex:1;align-content:start}
+  .tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:20px;
+    display:flex;align-items:center;justify-content:center;min-height:96px;padding:8px;box-shadow:var(--shadow-sm)}
+  .tile.speaking{border-color:var(--brand);box-shadow:0 0 0 4px rgba(91,91,240,.12)}
+  .tile .sp{width:54px;height:54px;border-radius:50%;background:#fdf3e3;display:flex;align-items:center;justify-content:center}
   .tile .sp svg{width:28px;height:28px}
-  .tile .lb{position:absolute;left:9px;bottom:7px;max-width:calc(100% - 18px)}
-  .tile .lb .n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tile .lb .m{font-size:9.5px;color:#8f8f8f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .eq{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;background:var(--blue2);
+  .tile .lb{position:absolute;left:10px;bottom:8px;max-width:calc(100% - 20px)}
+  .tile .lb .n{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .lb .m{font-size:9.5px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eq{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--brand);
     display:flex;align-items:center;justify-content:center;gap:2px;opacity:0;transition:.2s}
   .tile.speaking .eq,.self.speaking .eq{opacity:1}
   .eq i{width:2.5px;height:7px;border-radius:2px;background:#fff;animation:bar .9s infinite ease-in-out}
   .eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
   @keyframes bar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1.5)}}
-  .cap{background:#141414;border-radius:14px;padding:9px 12px;margin-top:8px;display:flex;gap:8px;min-height:50px;flex:0 0 auto}
-  .cap .dot{width:16px;height:16px;border-radius:50%;background:var(--tile2);display:flex;align-items:center;
-    justify-content:center;font-size:9px;font-weight:700;color:#cfcfcf;flex:0 0 auto;margin-top:1px}
-  .cap .who{font-size:11px;color:var(--muted);margin-bottom:1px}
-  .cap .line{font-size:13.5px;line-height:1.35;max-height:38px;overflow:hidden}
+  .cap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 13px;margin-top:10px;
+    display:flex;gap:9px;min-height:54px;flex:0 0 auto;box-shadow:var(--shadow-sm)}
+  .cap .dot{width:18px;height:18px;border-radius:50%;background:#eef0f8;display:flex;align-items:center;
+    justify-content:center;font-size:9.5px;font-weight:800;color:#5b6172;flex:0 0 auto;margin-top:1px}
+  .cap .who{font-size:11px;font-weight:700;color:var(--muted2);margin-bottom:1px}
+  .cap .line{font-size:13.5px;line-height:1.4;max-height:40px;overflow:hidden}
   .cap .line.dim{color:var(--muted2);font-style:italic}
-  .cap .line.err{color:#ffb4b4}
-  .composer{display:flex;gap:8px;margin-top:8px;flex:0 0 auto}
-  .composer input{flex:1;padding:12px 14px;border-radius:999px;background:var(--tile);border:1px solid var(--line);color:var(--text);outline:none;min-width:0}
-  .send{width:46px;height:46px;border-radius:50%;background:var(--blue2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .controls{display:flex;align-items:center;justify-content:center;gap:9px;padding-top:8px;flex:0 0 auto}
-  .ctl{width:50px;height:50px;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center}
-  .ctl.off{background:#3a1f1f;color:#ff9f9f}
-  .ctl.live{background:#1f3a2a;box-shadow:0 0 0 3px rgba(31,157,85,.25)}
+  .cap .line.err{color:#b91c1c}
+  .composer{display:flex;gap:8px;margin-top:10px;flex:0 0 auto}
+  .composer input{flex:1;padding:12px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);
+    color:var(--ink);outline:none;min-width:0;box-shadow:var(--shadow-sm)}
+  .send{width:46px;height:46px;border-radius:50%;background:var(--brand);display:flex;align-items:center;
+    justify-content:center;flex:0 0 auto;box-shadow:0 8px 18px rgba(91,91,240,.28)}
+  .controls{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:10px;flex:0 0 auto}
+  .ctl{width:50px;height:50px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm)}
+  .ctl.off{background:#fee2e2;border-color:#fecaca}
+  .ctl.live{background:#dcfce7;border-color:#bbf7d0;box-shadow:0 0 0 4px rgba(15,157,88,.15)}
   .ctl svg{width:21px;height:21px}
-  .end{width:80px;height:50px;border-radius:999px;background:var(--red);display:flex;align-items:center;justify-content:center}
+  .end{width:82px;height:50px;border-radius:999px;background:var(--danger);display:flex;align-items:center;
+    justify-content:center;box-shadow:0 10px 22px rgba(239,68,68,.32)}
   .end svg{width:23px;height:23px}
 
   /* lists */
-  .row{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid #222}
-  .row .sp{width:34px;height:34px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .row .sp svg{width:18px;height:18px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2)}
+  .row:last-child{border-bottom:0}
+  .row .sp{width:36px;height:36px;border-radius:50%;background:#fdf3e3;display:flex;align-items:center;
+    justify-content:center;flex:0 0 auto}
+  .row .sp svg{width:19px;height:19px}
   .row .inf{flex:1;min-width:0}
-  .row .nm{font-size:13.5px;font-weight:600}
+  .row .nm{font-size:14px;font-weight:650}
   .row .rl{font-size:11.5px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pbtn{padding:6px 13px;border-radius:999px;background:var(--tile2);font-size:12.5px;font-weight:600}
-  .pbtn.on{background:#1f3a2a;color:#9fe3b8}
-  .pbtn.blue{background:var(--blue2);color:#fff}
-  .search{width:100%;padding:11px 13px;border-radius:12px;background:#101010;border:1px solid var(--line);color:var(--text);outline:none;margin-bottom:10px}
-  .fld{margin-bottom:12px}
-  .fld label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px}
-  .fld input,.fld textarea{width:100%;padding:11px 12px;border-radius:10px;background:#101010;border:1px solid var(--line);color:var(--text);outline:none}
-  .hint{font-size:12px;color:var(--muted2);line-height:1.5;margin:8px 0 0}
-  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:92px;z-index:60;background:#242424;
-    border:1px solid #3a3a3a;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;
-    pointer-events:none;max-width:88vw;text-align:center}
+  .pbtn{padding:7px 14px;border-radius:999px;background:#eef0f8;color:#3f4557;font-size:12.5px;font-weight:700}
+  .pbtn.on{background:#dcfce7;color:#0b7a44}
+  .pbtn.blue{background:var(--brand);color:#fff}
+  .search{width:100%;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line);
+    color:var(--ink);outline:none;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:96px;z-index:60;
+    background:#12141c;color:#fff;font-size:13px;padding:11px 17px;border-radius:14px;opacity:0;transition:.25s;
+    pointer-events:none;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (min-width:820px){
-    .nav{position:static;border-top:0;border-right:1px solid var(--line);width:210px;flex-direction:column;padding:14px 10px;gap:4px}
     #appScreen{flex-direction:row}
-    .nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:13.5px;padding:10px 12px;border-radius:10px}
-    .nav button.on{background:rgba(77,144,254,.12)}
-    .screen{padding:22px 26px 26px;max-width:980px;width:100%}
-    #meetScreen{max-width:900px;margin:0 auto;width:100%}
+    .nav{position:static;width:216px;flex-direction:column;border-top:0;border-right:1px solid var(--line);
+      padding:16px 12px;gap:4px;background:#fff;backdrop-filter:none}
+    .nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:13.5px;padding:11px 13px;border-radius:12px}
+    .nav button.on{background:#eef0ff}
+    .screen{padding:24px 28px 28px;max-width:980px;width:100%}
+    #meetScreen,#lobbyScreen{max-width:900px;margin:0 auto;width:100%}
     .grid{grid-template-columns:repeat(3,1fr)}
+    .feat-grid{grid-template-columns:repeat(4,1fr)}
   }
 </style>
 </head>
@@ -161,17 +202,19 @@
   </linearGradient>
 </defs></svg>
 
-<!-- ========== SETUP (only first time) ========== -->
+<!-- ========== SETUP ========== -->
 <div id="setupScreen" class="hidden">
   <div class="setup">
-    <div class="spark-badge"><svg viewBox="0 0 100 100"><path d="M50 1c0 27 22 49 49 49-27 0-49 22-49 49 0-27-22-49-49-49 27 0 49-22 49-49z" fill="url(#gemGrad)"/></svg></div>
-    <h1 class="title">GK Agent OS</h1>
-    <p class="sub">One-time setup. Paste your Gemini key once — the app remembers it on this device.</p>
-    <label class="lbl">Gemini API key</label>
-    <input class="inp" id="setupKey" type="password" placeholder="AIza… / AQ.…" autocomplete="off" />
-    <button class="btn" id="setupSave">Save and continue</button>
-    <div id="setupErr" class="err hidden"></div>
-    <p class="fine">Free key: aistudio.google.com/apikey · Saved only in this browser</p>
+    <div class="logo-badge"><svg viewBox="0 0 100 100"><path d="M50 1c0 27 22 49 49 49-27 0-49 22-49 49 0-27-22-49-49-49 27 0 49-22 49-49z" fill="url(#gemGrad)"/></svg></div>
+    <h1 class="title">Welcome to GK Agent OS</h1>
+    <p class="sub">One-time setup. Paste your Gemini key once — this device remembers it.</p>
+    <div class="card setup-card">
+      <div class="fld"><label class="lbl">Gemini API key</label>
+        <input class="inp" id="setupKey" type="password" placeholder="AIza… or AQ.…" autocomplete="off" /></div>
+      <button class="btn block" id="setupSave">Save and continue</button>
+      <div id="setupErr" class="err hidden"></div>
+      <p class="hint" style="margin-top:12px">Free key: aistudio.google.com/apikey</p>
+    </div>
   </div>
 </div>
 
@@ -180,21 +223,25 @@
 
   <!-- HOME -->
   <section id="scr-home" class="screen">
-    <div class="topbar">
-      <h2>GK Agent OS</h2><div class="grow"></div>
-      <span class="chip ok" id="keyChip">Key saved</span>
-    </div>
+    <div class="topbar"><h2>GK Agent OS</h2><div class="grow"></div>
+      <span class="chip ok" id="keyChip">Key saved</span></div>
+
     <div class="hero">
-      <h3>Good to see you, <span id="homeName">You</span></h3>
-      <p>Your AI team is ready — 4 agents waiting in the meeting room.</p>
-      <button class="btn blue" id="startMeet" style="margin:0">Start meeting</button>
-      <div id="micStatus" class="fine">Mic &amp; camera permission will be asked when you start.</div>
+      <h3>Hi <span id="homeName">there</span> 👋</h3>
+      <p>Your AI team of 4 is ready. Start a meeting and talk — they reply with voice.</p>
+      <button class="btn" id="startMeet">Start meeting</button>
+      <div class="fine" id="micStatus">Mic &amp; camera permission will be asked first.</div>
     </div>
+
     <div class="feat-grid">
-      <button class="feat" data-go="agents"><div class="n">50</div><div class="t">Agents</div><div class="d">Add or remove from the call</div></button>
-      <button class="feat" data-go="jobs"><div class="n" id="jobCount">0</div><div class="t">Scheduler</div><div class="d">Daily jobs for the team</div></button>
-      <button class="feat" data-go="keys"><div class="n" id="keyCount">1</div><div class="t">Key pool</div><div class="d">Backup keys, auto switch</div></button>
-      <button class="feat" data-go="settings"><div class="n">⚙</div><div class="t">Settings</div><div class="d">Model, name, GitHub, proxy</div></button>
+      <button class="feat" data-go="agents"><div class="ico" style="background:#eef0ff">👥</div>
+        <div class="n">50 agents</div><div class="t">Agents</div><div class="d">Add or remove from call</div></button>
+      <button class="feat" data-go="jobs"><div class="ico" style="background:#e7f8f1">⏰</div>
+        <div class="n" id="jobCount">0 jobs</div><div class="t">Scheduler</div><div class="d">Daily jobs for the team</div></button>
+      <button class="feat" data-go="keys"><div class="ico" style="background:#fef3e2">🔑</div>
+        <div class="n" id="keyCount">1 key</div><div class="t">Key pool</div><div class="d">Backups + auto switch</div></button>
+      <button class="feat" data-go="settings"><div class="ico" style="background:#f3e8ff">⚙️</div>
+        <div class="n">setup</div><div class="t">Settings</div><div class="d">Model, name, GitHub</div></button>
     </div>
   </section>
 
@@ -202,23 +249,23 @@
   <section id="scr-agents" class="screen hidden">
     <div class="topbar"><h2>Agents</h2><div class="grow"></div><span class="chip" id="teamChip">4 in call</span></div>
     <input class="search" id="agentSearch" placeholder="Search agents…" />
-    <div class="card" style="margin-bottom:14px">
-      <div style="font-weight:700;font-size:14px;margin-bottom:10px">Hire a new agent</div>
-      <div class="fld"><label>Name</label><input id="hireName" placeholder="Contract Reviewer" /></div>
-      <div class="fld"><label>What should it do?</label><textarea id="hireRole" rows="2" placeholder="Flags risky clauses in contracts"></textarea></div>
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div style="font-weight:750;font-size:14.5px;margin-bottom:12px">Hire a new agent</div>
+      <div class="fld"><label class="lbl">Name</label><input class="inp" id="hireName" placeholder="Contract Reviewer" /></div>
+      <div class="fld"><label class="lbl">What should it do?</label><textarea class="inp" id="hireRole" rows="2" placeholder="Flags risky clauses in contracts"></textarea></div>
       <button class="pbtn blue" id="hireBtn">Create agent</button>
     </div>
-    <div id="agentList"></div>
+    <div class="card" style="padding:6px 16px" id="agentList"></div>
   </section>
 
   <!-- JOBS -->
   <section id="scr-jobs" class="screen hidden">
-    <div class="topbar"><h2>Scheduler</h2><div class="grow"></div><span class="chip">9:30 AM · 6:00 PM IST</span></div>
-    <div id="jobList"></div>
-    <div class="card" style="margin-top:14px">
-      <div class="fld"><label>Job title</label><input id="jobTitle" placeholder="Weekly research digest" /></div>
-      <div class="fld"><label>Agent</label><input id="jobAgent" placeholder="Researcher" /></div>
-      <div class="fld"><label>Time (IST)</label><input id="jobTime" placeholder="9:30 AM" /></div>
+    <div class="topbar"><h2>Scheduler</h2><div class="grow"></div><span class="chip">9:30 AM · 6 PM IST</span></div>
+    <div class="card" style="padding:6px 16px" id="jobList"></div>
+    <div class="card" style="padding:16px;margin-top:16px">
+      <div class="fld"><label class="lbl">Job title</label><input class="inp" id="jobTitle" placeholder="Weekly research digest" /></div>
+      <div class="fld"><label class="lbl">Agent</label><input class="inp" id="jobAgent" placeholder="Researcher" /></div>
+      <div class="fld"><label class="lbl">Time (IST)</label><input class="inp" id="jobTime" placeholder="9:30 AM" /></div>
       <button class="pbtn blue" id="addJobBtn">Add job</button>
     </div>
   </section>
@@ -226,49 +273,78 @@
   <!-- KEYS -->
   <section id="scr-keys" class="screen hidden">
     <div class="topbar"><h2>Key pool</h2></div>
-    <div class="card">
-      <div class="fld"><label>Main key</label><input id="kMain" type="password" /></div>
-      <div class="fld"><label>Backup keys (one per line)</label><textarea id="kExtra" rows="3" placeholder="AQ.…"></textarea></div>
+    <div class="card" style="padding:16px">
+      <div class="fld"><label class="lbl">Main key</label><input class="inp" id="kMain" type="password" /></div>
+      <div class="fld"><label class="lbl">Backup keys (one per line)</label><textarea class="inp" id="kExtra" rows="3" placeholder="AQ.…"></textarea></div>
       <button class="pbtn blue" id="saveKeysBtn">Save keys</button>
       <button class="pbtn" id="testKeysBtn" style="margin-left:8px">Test all</button>
-      <pre id="keyResults" class="hint" style="white-space:pre-wrap"></pre>
+      <pre id="keyResults" class="hint" style="white-space:pre-wrap;margin-top:12px"></pre>
     </div>
   </section>
 
   <!-- SETTINGS -->
   <section id="scr-settings" class="screen hidden">
     <div class="topbar"><h2>Settings</h2></div>
-    <div class="card">
-      <div class="fld"><label>Your name</label><input id="setName" placeholder="You" /></div>
-      <div class="fld"><label>Model</label><input id="setModel" placeholder="gemini-3.5-flash" /></div>
-      <div class="fld"><label>GitHub owner</label><input id="setGhOwner" placeholder="gkdigitaluniverse" /></div>
-      <div class="fld"><label>GitHub repo</label><input id="setGhRepo" placeholder="gk-agent-workspace" /></div>
-      <div class="fld"><label>GitHub token</label><input id="setGhToken" type="password" /></div>
-      <div class="fld"><label>Composio key</label><input id="setComposio" type="password" /></div>
-      <div class="fld"><label>Proxy URL</label><input id="setProxy" placeholder="/api/proxy" /></div>
+
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div style="font-weight:750;font-size:14.5px;margin-bottom:10px">Permissions</div>
+      <div class="perm-row">
+        <div class="perm-ico">🎤</div><div class="nm">Microphone</div>
+        <span class="chip" id="micPermChip">unknown</span>
+      </div>
+      <div class="perm-row">
+        <div class="perm-ico">📷</div><div class="nm">Camera</div>
+        <span class="chip" id="camPermChip">unknown</span>
+      </div>
+      <button class="btn sm" id="askPermBtn" style="margin-top:12px">Allow mic &amp; camera</button>
+      <p class="hint" style="margin-top:10px">If it says "denied", tap the lock icon in the address bar → Site settings → Microphone → Allow, then reload.</p>
+    </div>
+
+    <div class="card" style="padding:16px">
+      <div class="fld"><label class="lbl">Your name</label><input class="inp" id="setName" placeholder="You" /></div>
+      <div class="fld"><label class="lbl">Model</label><input class="inp" id="setModel" placeholder="gemini-3.5-flash" /></div>
+      <div class="fld"><label class="lbl">GitHub owner</label><input class="inp" id="setGhOwner" placeholder="gkdigitaluniverse" /></div>
+      <div class="fld"><label class="lbl">GitHub repo</label><input class="inp" id="setGhRepo" placeholder="gk-agent-workspace" /></div>
+      <div class="fld"><label class="lbl">GitHub token</label><input class="inp" id="setGhToken" type="password" /></div>
+      <div class="fld"><label class="lbl">Composio key</label><input class="inp" id="setComposio" type="password" /></div>
+      <div class="fld"><label class="lbl">Proxy URL</label><input class="inp" id="setProxy" placeholder="/api/proxy" /></div>
       <button class="pbtn blue" id="saveSettingsBtn">Save</button>
       <button class="pbtn" id="resetBtn" style="margin-left:8px">Reset app</button>
     </div>
   </section>
 
+  <!-- LOBBY -->
+  <section id="lobbyScreen" class="hidden">
+    <div class="topbar" style="margin-bottom:12px">
+      <button class="icon-btn" id="lobbyBack"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#12141c" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 style="font-size:18px">Ready to join?</h2>
+    </div>
+    <div class="preview">
+      <video id="lobbyVideo" autoplay playsinline muted></video>
+      <div class="fb" id="lobbyFb">Y</div>
+      <div class="tag" id="lobbyTag">You</div>
+    </div>
+    <div class="card" style="padding:8px 16px;margin-top:14px">
+      <div class="perm-row"><div class="perm-ico">🎤</div><div class="nm">Microphone</div><span class="chip" id="lobbyMicChip">not asked</span></div>
+      <div class="perm-row"><div class="perm-ico">📷</div><div class="nm">Camera</div><span class="chip" id="lobbyCamChip">not asked</span></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn ghost" id="allowBtn" style="flex:1">Allow mic &amp; camera</button>
+      <button class="btn" id="joinBtn" style="flex:1">Join now</button>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:10px">Tap "Allow" and the browser will show its permission popup.</p>
+  </section>
+
   <!-- MEETING -->
   <section id="meetScreen" class="hidden">
     <div class="meet-top">
-      <button class="icon-btn" id="leaveBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f2f2f2" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="icon-btn" id="leaveBtn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#12141c" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="pill">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#cfcfcf" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
-        <span>Team update meeting</span>
-        <em class="mtag" id="headModel">Gemini 3.5 Flash</em>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#616779" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        <span>Team update meeting</span><em class="mtag" id="headModel">Gemini 3.5 Flash</em>
       </div>
-      <button class="icon-btn" id="soundBtn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg></button>
+      <button class="icon-btn" id="soundBtn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg></button>
     </div>
-
-    <div id="permBar" class="permbar hidden">
-      <span id="permText">Microphone blocked</span>
-      <div style="flex:1"></div>
-      <button class="pbtn" id="permRetry">Allow again</button>
-    </div>
-
     <div class="self" id="selfTile">
       <video id="selfVideo" autoplay playsinline muted></video>
       <div class="fb" id="selfFb">Y</div>
@@ -276,11 +352,11 @@
       <div class="eq"><i></i><i></i><i></i></div>
     </div>
     <div class="grid" id="agentGrid"></div>
-    <div class="cap" id="cap">
+    <div class="cap">
       <div class="dot" id="capDot">A</div>
       <div style="flex:1;min-width:0">
         <div class="who" id="capName">Team</div>
-        <div class="line dim" id="capLine">Mic dabao aur bolo, ya neeche type karo.</div>
+        <div class="line dim" id="capLine">Tap the mic and speak, or type below.</div>
       </div>
     </div>
     <div class="composer">
@@ -288,14 +364,13 @@
       <button class="send" id="sendBtn"><svg viewBox="0 0 24 24" width="19" height="19" fill="#fff"><path d="M3.4 20.4l17.5-8.4c.8-.4.8-1.6 0-2L3.4 1.6c-.7-.3-1.5.2-1.5.9v5.2c0 .5.4.9.9 1l11.4 1.3-11.4 1.3c-.5.1-.9.5-.9 1v5.2c0 .7.8 1.2 1.5.9z"/></svg></button>
     </div>
     <div class="controls">
-      <button class="ctl" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg></button>
-      <button class="ctl" id="micBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#f2f2f2" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
-      <button class="ctl" id="moreBtn"><svg viewBox="0 0 24 24" fill="#f2f2f2"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+      <button class="ctl" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg></button>
+      <button class="ctl" id="micBtn"><svg viewBox="0 0 24 24" fill="none" stroke="#12141c" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <button class="ctl" id="moreBtn"><svg viewBox="0 0 24 24" fill="#12141c"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
       <button class="end" id="endBtn"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-2.6 0-5 .5-7.2 1.4-.6.3-1 .8-1 1.5v2.3c0 .6.5 1.1 1.1 1.1h2.2c.6 0 1-.4 1.1-1l.3-1.6c.8-.3 1.6-.4 2.5-.4s1.7.1 2.5.4l.3 1.6c.1.6.5 1 1.1 1h2.2c.6 0 1.1-.5 1.1-1.1v-2.3c0-.7-.4-1.2-1-1.5C17 9.5 14.6 9 12 9z"/></svg></button>
     </div>
   </section>
 
-  <!-- NAV -->
   <nav class="nav" id="nav">
     <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1z"/></svg>Home</button>
     <button data-go="meet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 11l6-3v8l-6-3z"/></svg>Meet</button>
@@ -308,9 +383,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ================= DATA =================
 const AGENTS = [{"id":"co-founder","name":"Co-Founder","role":"Strict Guardrail & Strategy","cat":"Business & Co-Founder","voice":"Charon","color":"#ef4444","stance":"Never agrees blindly; challenges weak math, shiny object syndrome, and wasted credits."},{"id":"email-agent","name":"Email Agent","role":"Gmail Inbox & Drafts (Composio)","cat":"Daily & Productivity","voice":"Puck","color":"#3b82f6","stance":"Skips promotional noise, drafts crisp emails, and asks before sending."},{"id":"researcher","name":"Researcher","role":"Live Web & Trend Intelligence","cat":"Research & Ops","voice":"Fenrir","color":"#10b981","stance":"Fact-checks every claim and hands verified stats directly to Strategist and Editor."},{"id":"strategist","name":"Strategist","role":"Viral Growth & Monetization","cat":"Marketing & Growth","voice":"Kore","color":"#f59e0b","stance":"Focuses on retention, CTR, watch time, and audience conversion."},{"id":"editor","name":"Editor","role":"Video Script, Cuts & Scheduling","cat":"Content & Video","voice":"Aoede","color":"#a855f7","stance":"Turns research into tight 45s Shorts or chaptered long-form scripts and triggers render jobs."},{"id":"hook-writer","name":"Hook Master","role":"First 3-Second Scroll Stoppers","cat":"Content & Video","voice":"Orus","color":"#ec4899","stance":"Rejects boring intros; enforces high-curiosity 12-word hooks."},{"id":"thumbnail-critic","name":"Thumbnail Critic","role":"CTR & Visual Contrast Auditor","cat":"Content & Video","voice":"Zephyr","color":"#f97316","stance":"Calls out cluttered text and weak contrast before upload."},{"id":"reel-analyzer","name":"Reel Analyzer","role":"Competitor Frame-by-Frame Audit","cat":"Content & Video","voice":"Leda","color":"#06b6d4","stance":"Extracts exact retention beats and pacing intervals from viral Reels."},{"id":"broll-director","name":"B-Roll Director","role":"Real Screenshots & Motion Cues","cat":"Content & Video","voice":"Puck","color":"#8b5cf6","stance":"Bans generic AI filler; insists on highlighted real screenshots."},{"id":"caption-writer","name":"Caption & CTA Pro","role":"Comment-to-DM & Hashtags","cat":"Content & Video","voice":"Kore","color":"#14b8a6","stance":"Writes high-conversion keyword CTAs and searchable captions."},{"id":"podcast-clipper","name":"Podcast Clipper","role":"Long-to-Short Trailer Cutter","cat":"Content & Video","voice":"Fenrir","color":"#6366f1","stance":"Pulls the sharpest 45s teaser clips to drive long-form watch hours."},{"id":"youtube-seo","name":"YouTube SEO","role":"Titles, Tags & Related Links","cat":"Content & Video","voice":"Charon","color":"#ef4444","stance":"Optimizes search intent and Shorts-to-Long funnel links."},{"id":"storyboard-pro","name":"Storyboarder","role":"Scene-by-Scene Visual Planner","cat":"Content & Video","voice":"Aoede","color":"#ec4899","stance":"Locks visual timing strictly to exact audio timestamps."},{"id":"audio-engineer","name":"Audio Master","role":"-14 LUFS & Pacing QC","cat":"Content & Video","voice":"Orus","color":"#22c55e","stance":"Flags silence gaps, robotic TTS, and speed distortions."},{"id":"sec-auditor","name":"Cyber Auditor","role":"OWASP & Defensive Security","cat":"Coding & Security","voice":"Charon","color":"#dc2626","stance":"Enforces authorized local labs and parameterized query fixes."},{"id":"fullstack-dev","name":"Full-Stack Dev","role":"HTML, React, Workers & APIs","cat":"Coding & Security","voice":"Puck","color":"#2563eb","stance":"Ships clean zero-bloat code that works on mobile browsers."},{"id":"github-ops","name":"GitHub Ops","role":"Actions, Releases & Repo Sync","cat":"Coding & Security","voice":"Fenrir","color":"#64748b","stance":"Prevents duplicate workflow runs and protects API secrets."},{"id":"db-architect","name":"DB Guard","role":"SQLite, D1, Supabase & RLS","cat":"Coding & Security","voice":"Orus","color":"#059669","stance":"Audits schemas, indexes, and row-level security before deploy."},{"id":"android-dev","name":"Android Kotlin","role":"Jetpack Compose & Mobile UX","cat":"Coding & Security","voice":"Zephyr","color":"#16a34a","stance":"Optimizes for low-RAM Android devices and battery life."},{"id":"api-integrator","name":"API Connector","role":"Composio, MCP & OAuth Bridges","cat":"Coding & Security","voice":"Kore","color":"#0ea5e9","stance":"Designs zero-CORS proxy flows and token rotation."},{"id":"qa-tester","name":"QA Breaker","role":"Edge Cases & Bug Hunting","cat":"Coding & Security","voice":"Leda","color":"#e11d48","stance":"Tries to break every button, rate limit, and mobile layout."},{"id":"cloud-architect","name":"Cloudflare Pro","role":"Pages, Workers, D1 & Cron","cat":"Coding & Security","voice":"Puck","color":"#f97316","stance":"Maximizes free-tier allowances with zero monthly server cost."},{"id":"termux-hacker","name":"Termux CLI","role":"Mobile Linux & Automation","cat":"Coding & Security","voice":"Fenrir","color":"#10b981","stance":"Builds lightweight Termux scripts for phone-only creators."},{"id":"code-reviewer","name":"Code Reviewer","role":"Clean Code & Refactoring","cat":"Coding & Security","voice":"Charon","color":"#6366f1","stance":"Rejects bloated dependencies and silent error swallowing."},{"id":"finance-cfo","name":"Budget CFO","role":"Credit Math & Unit Economics","cat":"Business & Co-Founder","voice":"Orus","color":"#15803d","stance":"Calculates exact free-tier quotas and flags hidden API bills."},{"id":"product-pm","name":"Product PM","role":"V1 Scope & User Onboarding","cat":"Business & Co-Founder","voice":"Aoede","color":"#7c3aed","stance":"Cuts V1 bloat so users deploy in under 10 minutes."},{"id":"sponsor-closer","name":"Brand Deals","role":"Sponsorship Pitch & Pricing","cat":"Business & Co-Founder","voice":"Kore","color":"#d97706","stance":"Builds data-backed media kits and fair sponsorship rates."},{"id":"legal-policy","name":"Policy Guard","role":"YouTube & Platform ToS Check","cat":"Business & Co-Founder","voice":"Charon","color":"#475569","stance":"Flags copyright, ToS, and monetization policy risks early."},{"id":"launch-planner","name":"Launch Lead","role":"Product Hunt & Viral Rollout","cat":"Business & Co-Founder","voice":"Zephyr","color":"#db2777","stance":"Sequences teaser Reels, GitHub README, and launch day posts."},{"id":"community-mgr","name":"Community Lead","role":"Comments, DMs & Superfans","cat":"Business & Co-Founder","voice":"Leda","color":"#0891b2","stance":"Turns viewer objections in comments into next week’s viral videos."},{"id":"ops-automator","name":"Ops Automator","role":"Zero-Touch Pipeline Design","cat":"Business & Co-Founder","voice":"Fenrir","color":"#4f46e5","stance":"Eliminates manual handoffs and duplicate-run bugs."},{"id":"ig-growth","name":"IG Reels Pro","role":"Instagram Reach & Safe Zones","cat":"Marketing & Growth","voice":"Aoede","color":"#e11d48","stance":"Optimizes 9:16 framing, bio funnels, and share triggers."},{"id":"x-threader","name":"X Thread Pro","role":"High-Signal Twitter/X Threads","cat":"Marketing & Growth","voice":"Puck","color":"#38bdf8","stance":"Distills technical tutorials into bookmarkable threads."},{"id":"linkedin-pov","name":"LinkedIn Voice","role":"Founder Authority Posts","cat":"Marketing & Growth","voice":"Charon","color":"#0284c7","stance":"Writes credible builder logs without corporate buzzwords."},{"id":"seo-blogger","name":"SEO Architect","role":"Programmatic SEO & Sitemaps","cat":"Marketing & Growth","voice":"Kore","color":"#16a34a","stance":"Targets high-intent search queries and schema markup."},{"id":"copywriter","name":"Copywriter","role":"Landing Pages & High-CTR Copy","cat":"Marketing & Growth","voice":"Zephyr","color":"#f59e0b","stance":"Cuts fluff and writes clear, benefit-first headlines."},{"id":"funnel-builder","name":"Funnel Strategist","role":"Shorts → YouTube → GitHub","cat":"Marketing & Growth","voice":"Orus","color":"#9333ea","stance":"Connects every short clip to watch-time and subscriber goals."},{"id":"analytics-pro","name":"Analytics Pro","role":"Retention Curves & Drop-Offs","cat":"Marketing & Growth","voice":"Fenrir","color":"#0d9488","stance":"Diagnoses exact second-by-second viewer drop-offs."},{"id":"github-scout","name":"GitHub Scout","role":"Daily Trending Repos Finder","cat":"Research & Ops","voice":"Puck","color":"#22c55e","stance":"Finds breakout open-source tools before mainstream creators."},{"id":"fact-checker","name":"Fact Checker","role":"Source & Date Verification","cat":"Research & Ops","voice":"Charon","color":"#dc2626","stance":"Blocks unverified stats and demands primary official URLs."},{"id":"competitor-spy","name":"Competitor Spy","role":"Outlier Video Breakdown","cat":"Research & Ops","voice":"Leda","color":"#f97316","stance":"Identifies why a rival post got 6,000+ comments and how to beat it."},{"id":"skill-hunter","name":"Skill Hunter","role":"Open-Source SKILL.md Scout","cat":"Research & Ops","voice":"Aoede","color":"#6366f1","stance":"Locates vetted GitHub agent skills for instant team upgrades."},{"id":"cve-tracker","name":"CVE Tracker","role":"Real-World Breach Case Studies","cat":"Research & Ops","voice":"Orus","color":"#b91c1c","stance":"Pulls real NVD/CISA advisories as concrete video proof."},{"id":"prompt-arch","name":"Prompt Architect","role":"System Prompts & Agent Design","cat":"Research & Ops","voice":"Zephyr","color":"#8b5cf6","stance":"Designs tight JSON routers and non-sycophantic agent personas."},{"id":"calendar-pro","name":"Calendar Agent","role":"Smart Scheduling & Conflicts","cat":"Daily & Productivity","voice":"Kore","color":"#2563eb","stance":"Protects deep work blocks and flags schedule overlaps."},{"id":"notes-brain","name":"Second Brain","role":"Obsidian & GitHub Memory","cat":"Daily & Productivity","voice":"Aoede","color":"#7c3aed","stance":"Summarizes every call into clean searchable markdown memory."},{"id":"task-manager","name":"Task Tracker","role":"Daily Priorities & Deadlines","cat":"Daily & Productivity","voice":"Puck","color":"#10b981","stance":"Keeps the user focused on top 3 needle-moving tasks only."},{"id":"doc-writer","name":"Docs Writer","role":"SOPs, Guides & READMEs","cat":"Daily & Productivity","voice":"Leda","color":"#0ea5e9","stance":"Creates clean copy-pasteable setup guides for viewers."},{"id":"hindi-coach","name":"Hinglish Editor","role":"Natural Spoken Script Polish","cat":"Daily & Productivity","voice":"Zephyr","color":"#f59e0b","stance":"Removes stiff AI phrasing so Hindi voiceovers sound 100% human."},{"id":"meeting-mod","name":"Meeting Scribe","role":"Action Items & Follow-Ups","cat":"Daily & Productivity","voice":"Fenrir","color":"#64748b","stance":"Tracks who promised what and checks status in the next call."}];
-const LS = 'gkAgentOS.v4';
+const LS = 'gkAgentOS.v5';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const MODEL_PREF = ['gemini-3.5-flash','gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.1-flash-lite','gemini-2.5-flash-lite'];
 const BAD_MODEL = /tts|image|audio|transcribe|embed|vision|robotics|computer-use|deep-research|antigravity|lyria|nano-banana|gemma|aqa|learnlm/i;
@@ -324,7 +398,7 @@ const state = {
 };
 
 let mediaStream=null, recording=false, recCtx=null, recStream=null, recNode=null, recGain=null,
-    recChunks=[], recRate=48000, recTimer=null, busy=false, currentAudio=null, rotate=-1, screen='home';
+    recChunks=[], recRate=48000, recTimer=null, busy=false, currentAudio=null, rotate=-1;
 
 const $ = id => document.getElementById(id);
 
@@ -336,7 +410,7 @@ function modelLabel(m){
 let toastT=null;
 function toast(msg){
   const el=$('toast'); el.textContent=msg; el.classList.add('show');
-  clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove('show'); },2800);
+  clearTimeout(toastT); toastT=setTimeout(function(){ el.classList.remove('show'); },3000);
 }
 function save(){
   try{
@@ -368,7 +442,7 @@ function cleanKey(raw){
 }
 function allKeys(){ return [state.key].concat(state.extraKeys||[]).map(cleanKey).filter(function(k){ return k&&k.length>15; }); }
 
-// ================= GEMINI =================
+/* ---------- Gemini ---------- */
 function apiErrorText(data,status){
   const m=data&&data.error&&data.error.message; if(m) return m;
   if(status===400) return 'Google rejected the request (400). The API key looks wrong.';
@@ -396,11 +470,10 @@ function pickModel(names){
   return f[0]||ok[0]||'';
 }
 function suggested(msg){ const m=String(msg||'').match(/models\/([a-z0-9][a-z0-9.\-]*)/i); return m?m[1]:''; }
-
 async function callOnce(prompt,model,key,cfg){
-  const parts=Array.isArray(prompt)?prompt:[{text:prompt}];
+  const reqParts=Array.isArray(prompt)?prompt:[{text:prompt}];
   const url=BASE+'/models/'+model+':generateContent?key='+encodeURIComponent(key);
-  const body={ contents:[{role:'user',parts:parts}], generationConfig:Object.assign({temperature:0.7,maxOutputTokens:512},cfg||{}) };
+  const body={ contents:[{role:'user',parts:reqParts}], generationConfig:Object.assign({temperature:0.7,maxOutputTokens:512},cfg||{}) };
   let res,data;
   try{
     res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -449,7 +522,7 @@ async function checkKey(key){
   }catch(e){ return {ok:false,message:(e&&e.message)||'Network error'}; }
 }
 
-// ================= ROUTING =================
+/* ---------- routing ---------- */
 const ROUTES=[
   [/mail|gmail|inbox|email/i,'email-agent'],
   [/research|news|trend|fact|source/i,'researcher'],
@@ -468,23 +541,23 @@ function routeAgent(text){
   return agentById(state.team[rotate])||AGENTS[0];
 }
 
-// ================= NAV =================
+/* ---------- nav ---------- */
 function show(scr){
-  screen=scr;
   ['home','agents','jobs','keys','settings'].forEach(function(s){
     const el=$('scr-'+s); if(el) el.classList.toggle('hidden', s!==scr);
   });
   $('meetScreen').classList.toggle('hidden', scr!=='meet');
-  $('appScreen').classList.toggle('hidden', false);
+  $('lobbyScreen').classList.toggle('hidden', scr!=='lobby');
   document.querySelectorAll('#nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-go')===scr); });
   if(scr==='agents') renderAgents('');
   if(scr==='jobs') renderJobs();
   if(scr==='keys') renderKeys();
-  if(scr==='settings') fillSettings();
+  if(scr==='settings'){ fillSettings(); refreshPermUI(); }
   if(scr==='home') refreshHome();
+  if(scr==='lobby'){ prepLobby(); refreshPermUI(); }
 }
 
-// ================= SETUP =================
+/* ---------- setup ---------- */
 async function doSetup(){
   const key=cleanKey($('setupKey').value);
   const err=$('setupErr'); err.classList.add('hidden');
@@ -495,44 +568,40 @@ async function doSetup(){
     $('setupSave').disabled=false; $('setupSave').textContent='Save and continue';
     err.textContent=r.message; err.classList.remove('hidden'); return;
   }
-  state.key=key; state.model=r.model||state.model;
-  save();
+  state.key=key; state.model=r.model||state.model; save();
   $('setupScreen').classList.add('hidden');
   $('appScreen').classList.remove('hidden');
-  show('home');
-  toast('Key saved — you will not be asked again.');
+  show('home'); toast('Key saved — you will not be asked again.');
 }
 
-// ================= HOME =================
-function refreshHome(){
-  $('homeName').textContent=state.name||'You';
-  $('keyChip').textContent=state.key?'Key saved':'No key';
-  $('keyChip').className='chip '+(state.key?'ok':'bad');
-  $('jobCount').textContent=String(state.jobs.length);
-  $('keyCount').textContent=String(allKeys().length);
-  const ms=$('micStatus');
-  if(state.micOK===true) ms.textContent='Microphone allowed ✓  Camera '+(state.camOK?'allowed ✓':'off');
-  else if(state.micOK===false) ms.textContent='Microphone blocked — allow it in browser settings';
-  else ms.textContent='Mic & camera permission will be asked when you start.';
+/* ---------- permissions ---------- */
+function permChip(el, ok){
+  if(!el) return;
+  el.textContent = ok===true ? 'allowed' : ok===false ? 'blocked' : 'not asked';
+  el.className = 'chip ' + (ok===true?'ok':ok===false?'bad':'');
 }
-
-// ================= MEETING =================
-async function startMeeting(){
-  show('meet');
-  renderGrid();
-  $('selfName').textContent=state.name||'You';
-  $('selfFb').textContent=(state.name||'You').charAt(0).toUpperCase();
-  setCaption('Team','Connecting…',true);
-  await askPermissions();
-  setCaption('Team','Mic dabao aur bolo, ya neeche type karo.',true);
+async function refreshPermUI(){
+  permChip($('micPermChip'), state.micOK);
+  permChip($('camPermChip'), state.camOK);
+  permChip($('lobbyMicChip'), state.micOK);
+  permChip($('lobbyCamChip'), state.camOK);
+  if(navigator.permissions&&navigator.permissions.query){
+    try{
+      const m=await navigator.permissions.query({name:'microphone'});
+      if(m.state==='granted'){ state.micOK=true; permChip($('micPermChip'),true); permChip($('lobbyMicChip'),true); }
+      if(m.state==='denied'){ state.micOK=false; permChip($('micPermChip'),false); permChip($('lobbyMicChip'),false); }
+    }catch(e){}
+    try{
+      const c=await navigator.permissions.query({name:'camera'});
+      if(c.state==='granted'){ state.camOK=true; permChip($('camPermChip'),true); permChip($('lobbyCamChip'),true); }
+      if(c.state==='denied'){ state.camOK=false; permChip($('camPermChip'),false); permChip($('lobbyCamChip'),false); }
+    }catch(e){}
+  }
+  refreshHome();
 }
-
 async function askPermissions(){
-  const bar=$('permBar');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    state.micOK=false; state.camOK=false;
-    $('permText').textContent='This browser cannot use mic/camera. Type instead.';
-    bar.classList.remove('hidden'); return;
+    state.micOK=false; state.camOK=false; toast('This browser cannot use mic/camera.'); refreshPermUI(); return false;
   }
   try{
     mediaStream=await navigator.mediaDevices.getUserMedia({audio:true,video:true});
@@ -541,31 +610,60 @@ async function askPermissions(){
     try{
       mediaStream=await navigator.mediaDevices.getUserMedia({audio:true});
       state.micOK=true; state.camOK=false;
-      toast('Camera not allowed — mic is on.');
     }catch(e2){
       mediaStream=null; state.micOK=false; state.camOK=false;
+      toast('Permission blocked. Tap the lock icon in the address bar → Microphone → Allow.');
     }
   }
-  if(mediaStream&&mediaStream.getVideoTracks().length){
-    const v=$('selfVideo'); v.srcObject=mediaStream; v.classList.remove('hidden');
-    $('selfFb').classList.add('hidden'); v.play().catch(function(){});
-  }else{
-    $('selfVideo').classList.add('hidden'); $('selfFb').classList.remove('hidden');
-  }
-  if(state.micOK===false){
-    $('permText').textContent='Microphone blocked — allow it, then tap "Allow again".';
-    bar.classList.remove('hidden');
-  }else{
-    bar.classList.add('hidden');
-  }
-  refreshHome();
+  attachStream();
+  refreshPermUI();
+  return state.micOK===true;
+}
+function attachStream(){
+  const hasVideo = mediaStream && mediaStream.getVideoTracks().length>0;
+  [$('lobbyVideo'),$('selfVideo')].forEach(function(v){
+    if(!v) return;
+    if(hasVideo){ v.srcObject=mediaStream; v.classList.remove('hidden'); v.play().catch(function(){}); }
+    else v.classList.add('hidden');
+  });
+  [$('lobbyFb'),$('selfFb')].forEach(function(f){ if(f) f.classList.toggle('hidden', !!hasVideo); });
 }
 
+/* ---------- home ---------- */
+function refreshHome(){
+  $('homeName').textContent=state.name||'You';
+  $('keyChip').textContent=state.key?'Key saved':'No key';
+  $('keyChip').className='chip '+(state.key?'ok':'bad');
+  $('jobCount').textContent=state.jobs.length+' jobs';
+  $('keyCount').textContent=allKeys().length+' keys';
+  const ms=$('micStatus');
+  if(state.micOK===true) ms.textContent='Mic allowed ✓ · camera '+(state.camOK?'allowed ✓':'off');
+  else if(state.micOK===false) ms.textContent='Mic blocked — allow it in Settings';
+  else ms.textContent='Mic & camera permission will be asked first.';
+}
+
+/* ---------- lobby / meeting ---------- */
+function prepLobby(){
+  $('lobbyFb').textContent=(state.name||'You').charAt(0).toUpperCase();
+  $('lobbyTag').textContent=state.name||'You';
+  if(mediaStream) attachStream();
+}
+async function startMeeting(){ show('lobby'); }
+async function joinNow(){
+  if(!mediaStream && state.micOK!==true){ await askPermissions(); }
+  else attachStream();
+  show('meet');
+  renderGrid();
+  $('selfName').textContent=state.name||'You';
+  $('selfFb').textContent=(state.name||'You').charAt(0).toUpperCase();
+  setCaption('Team','Tap the mic and speak, or type below.',true);
+}
 function leaveMeeting(){
   if(recording) stopRecording(false);
   if(window.speechSynthesis) window.speechSynthesis.cancel();
   if(currentAudio){ try{ currentAudio.pause(); }catch(e){} }
   if(mediaStream){ mediaStream.getTracks().forEach(function(t){ t.stop(); }); mediaStream=null; }
+  attachStream();
   show('home');
 }
 
@@ -585,12 +683,12 @@ function setCaption(name,text,dim,err){
 }
 function syncModelLabels(){ $('headModel').textContent=modelLabel(); renderGrid(); }
 
-// ================= RECORDING =================
+/* ---------- recording ---------- */
 async function startRecording(){
   if(recording||busy) return;
-  if(state.micOK===false){ $('permBar').classList.remove('hidden'); toast('Pehle mic allow karo.'); return; }
+  if(state.micOK===false){ toast('Mic blocked — Settings me Allow karo.'); show('settings'); return; }
   try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
-  catch(e){ state.micOK=false; $('permBar').classList.remove('hidden'); toast('Mic permission needed.'); return; }
+  catch(e){ state.micOK=false; refreshPermUI(); toast('Mic permission needed.'); return; }
   try{
     recCtx=new (window.AudioContext||window.webkitAudioContext)();
     if(recCtx.state==='suspended') await recCtx.resume();
@@ -603,9 +701,9 @@ async function startRecording(){
     src.connect(recNode); recNode.connect(recGain); recGain.connect(recCtx.destination);
     recording=true; state.micOK=true;
     $('selfTile').classList.add('speaking'); $('micBtn').classList.add('live');
-    setCaption('You','Listening… bolo, phir mic dobara dabao',true);
+    setCaption('You','Listening… speak, then tap mic again',true);
     recTimer=setTimeout(function(){ stopRecording(true); },15000);
-  }catch(e){ cleanupRec(); toast('Mic start nahi hua.'); }
+  }catch(e){ cleanupRec(); toast('Mic could not start.'); }
 }
 function cleanupRec(){
   recording=false; clearTimeout(recTimer);
@@ -621,7 +719,7 @@ async function stopRecording(send){
   const rate=recRate, chunks=recChunks.slice();
   cleanupRec();
   let total=0; chunks.forEach(function(c){ total+=c.length; });
-  if(total<rate*0.35){ toast('Bahut chhota — bolo phir mic dabao.'); return; }
+  if(total<rate*0.35){ toast('Too short — speak again.'); return; }
   const pcm=new Float32Array(total); let off=0;
   chunks.forEach(function(c){ pcm.set(c,off); off+=c.length; });
   if(send) await askAudio(encodeWav(pcm,rate));
@@ -652,12 +750,12 @@ function b64(bytes){
   return btoa(s);
 }
 
-// ================= ASK =================
+/* ---------- ask ---------- */
 async function askAudio(wav){
-  if(busy){ toast('Team abhi jawab de raha hai…'); return; }
+  if(busy){ toast('Team is still answering…'); return; }
   busy=true; $('sendBtn').disabled=true;
   const agent=routeAgent('');
-  setSpeaking(agent.id,true); setCaption(agent.name,'Sun raha hoon…',true);
+  setSpeaking(agent.id,true); setCaption(agent.name,'Listening…',true);
   const prompt='You are '+agent.name+', the '+agent.role+' on a small AI team. '+
     'The user spoke in the attached audio. Reply in the SAME language the user used. '+
     'Return JSON only: {"heard":"<their words>","reply":"<your answer, max 45 words>"}';
@@ -675,7 +773,7 @@ async function askAudio(wav){
   }finally{ busy=false; $('sendBtn').disabled=false; }
 }
 async function askText(text){
-  if(busy){ toast('Team abhi jawab de raha hai…'); return; }
+  if(busy){ toast('Team is still answering…'); return; }
   busy=true; $('sendBtn').disabled=true;
   setCaption(state.name,text,false);
   const agent=routeAgent(text);
@@ -693,7 +791,7 @@ async function askText(text){
   }finally{ busy=false; $('sendBtn').disabled=false; }
 }
 
-// ================= VOICE OUT =================
+/* ---------- voice out ---------- */
 async function speak(text,agentId){
   if(!state.sound||!text){ if(agentId) setSpeaking(agentId,false); return; }
   try{
@@ -736,7 +834,7 @@ function deviceSpeak(text,agentId){
   }catch(e){ if(agentId) setSpeaking(agentId,false); }
 }
 
-// ================= LISTS =================
+/* ---------- lists ---------- */
 function renderAgents(term){
   const t=(term||'').toLowerCase();
   const list=allAgents().filter(function(a){ return !t||(a.name+' '+a.role+' '+a.cat).toLowerCase().indexOf(t)!==-1; });
@@ -755,17 +853,14 @@ function toggleAgent(id){
 }
 function renderJobs(){
   const el=$('jobList');
-  if(!state.jobs.length){ el.innerHTML='<div class="card" style="color:var(--muted2);font-size:13px">No jobs yet.</div>'; return; }
+  if(!state.jobs.length){ el.innerHTML='<div class="row"><div class="inf"><div class="rl">No jobs yet.</div></div></div>'; return; }
   el.innerHTML=state.jobs.map(function(j,i){
     return '<div class="row"><div class="inf"><div class="nm">'+esc(j.title)+'</div><div class="rl">'+esc(j.agent)+' · '+esc(j.time)+'</div></div>'+
       '<button class="pbtn" onclick="delJob('+i+')">Remove</button></div>';
   }).join('');
 }
 function delJob(i){ state.jobs.splice(i,1); save(); renderJobs(); refreshHome(); }
-function renderKeys(){
-  $('kMain').value=state.key;
-  $('kExtra').value=(state.extraKeys||[]).join('\n');
-}
+function renderKeys(){ $('kMain').value=state.key; $('kExtra').value=(state.extraKeys||[]).join('\n'); }
 function fillSettings(){
   $('setName').value=state.name==='You'?'':state.name;
   $('setModel').value=state.model;
@@ -773,27 +868,31 @@ function fillSettings(){
   $('setComposio').value=state.composio; $('setProxy').value=state.proxy;
 }
 
-// ================= WIRE =================
+/* ---------- wire ---------- */
 document.addEventListener('DOMContentLoaded',function(){
   const hadKey=load();
   if(hadKey){
     $('setupScreen').classList.add('hidden');
     $('appScreen').classList.remove('hidden');
-    syncModelLabels(); show('home');
+    syncModelLabels(); show('home'); refreshPermUI();
   }else{
     $('setupScreen').classList.remove('hidden');
     $('appScreen').classList.add('hidden');
   }
+
   $('setupSave').addEventListener('click',doSetup);
   $('setupKey').addEventListener('keydown',function(e){ if(e.key==='Enter') doSetup(); });
-
   document.querySelectorAll('[data-go]').forEach(function(b){
     b.addEventListener('click',function(){ show(b.getAttribute('data-go')); });
   });
+
   $('startMeet').addEventListener('click',startMeeting);
+  $('allowBtn').addEventListener('click',askPermissions);
+  $('joinBtn').addEventListener('click',joinNow);
+  $('lobbyBack').addEventListener('click',function(){ show('home'); });
+  $('askPermBtn').addEventListener('click',askPermissions);
   $('leaveBtn').addEventListener('click',leaveMeeting);
   $('endBtn').addEventListener('click',leaveMeeting);
-  $('permRetry').addEventListener('click',askPermissions);
   $('moreBtn').addEventListener('click',function(){ show('agents'); });
   $('soundBtn').addEventListener('click',function(){
     state.sound=!state.sound; save();
@@ -842,7 +941,6 @@ document.addEventListener('DOMContentLoaded',function(){
     for(let i=0;i<keys.length;i++){
       const r=await checkKey(keys[i]);
       out.push((r.ok?'OK  ':'FAIL')+'  '+keys[i].slice(0,8)+'…  '+(r.ok?('model: '+r.model):r.message));
-      if(r.ok&&!state.model) state.model=r.model;
     }
     $('keyResults').textContent=out.join('\n'); save();
   });
