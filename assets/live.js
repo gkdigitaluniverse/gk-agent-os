@@ -12,7 +12,7 @@ const LIVE_TOOLS=[{functionDeclarations:[
 const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
 
 let liveWS=null, liveMicCtx=null, liveStream=null, liveNode=null, liveReady=false,
-    livePlaying=null, livePlayHead=0, liveSources=[], liveMuted=false, liveModelIdx=0, liveTurnCount=0, liveNoTools=false;
+    livePlaying=null, livePlayHead=0, liveSources=[], liveMuted=false, liveModelIdx=0, liveTurnCount=0, liveNoTools=true;
 
 function setLiveStatus(txt, state){
   const st=$('liveStatus'); if(st) st.textContent=txt;
