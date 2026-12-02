@@ -1,10 +1,11 @@
 /* ---------- LIVE CALL (Gemini Live API, WebSocket) ---------- */
 const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 const LIVE_TOOLS=[{functionDeclarations:[
-  {name:'github_list_repos',description:'List the user GitHub repositories. Use when the user asks about their repos or GitHub.',parameters:{type:'OBJECT',properties:{}}},
-  {name:'github_create_repo',description:'Create a new private GitHub repository.',parameters:{type:'OBJECT',properties:{name:{type:'STRING',description:'repo name'}},required:['name']}},
-  {name:'composio_list_apps',description:'List connected Composio apps/toolkits (Gmail, Drive, YouTube etc).',parameters:{type:'OBJECT',properties:{}}},
-  {name:'composio_execute',description:'Run a Composio tool by slug, e.g. YOUTUBE_GET_CHANNEL_STATISTICS. Pass arguments as a JSON string.',parameters:{type:'OBJECT',properties:{tool_slug:{type:'STRING'},args_json:{type:'STRING'}},required:['tool_slug']}}
+  {name:'composio_search',description:'Search Composio for the right tool. Call this FIRST for any app task (YouTube, Gmail, Drive, Calendar). Returns tool slugs and their input schema.',parameters:{type:'OBJECT',properties:{query:{type:'STRING'}},required:['query']}},
+  {name:'composio_run',description:'Run a Composio tool. Use a tool_slug returned by composio_search. arguments must match that tool schema.',parameters:{type:'OBJECT',properties:{tool_slug:{type:'STRING'},args_json:{type:'STRING'}},required:['tool_slug']}},
+  {name:'composio_connect',description:'Start connecting an app (e.g. youtube, gmail, google_drive). Returns an OAuth link the user must open.',parameters:{type:'OBJECT',properties:{toolkit:{type:'STRING'}},required:['toolkit']}},
+  {name:'github_list_repos',description:'List the user GitHub repositories.',parameters:{type:'OBJECT',properties:{}}},
+  {name:'github_create_repo',description:'Create a new private GitHub repository.',parameters:{type:'OBJECT',properties:{name:{type:'STRING'}},required:['name']}}
 ]}];
 
 const LIVE_MODELS = ['gemini-2.5-flash-native-audio-latest','gemini-2.5-flash-native-audio-preview-12-2025','gemini-3.1-flash-live-preview','gemini-3.8-live'];
@@ -92,7 +93,7 @@ function connectLive(){
       '(3) The agents may talk to each other on the call: you can have one agent ask another a short question and the other reply, then summarise for the user. Keep such exchanges to two short turns. '+
       '(4) Speak naturally and briefly, one or two short sentences per turn, like a real meeting. '+
       '(5) Reply in the same language the user speaks. Never mention that you are a model. '+
-      '(6) You have REAL TOOLS — github_list_repos, github_create_repo, composio_list_apps, composio_execute. '+
+      '(6) You have REAL TOOLS. For ANY app task (YouTube, Gmail, Drive, Calendar) you MUST: first call composio_search with a query, then call composio_run with the tool_slug it returned and matching arguments. NEVER call a YOUTUBE_* or GMAIL_* slug directly without searching first, and never ask the user for a link or channel name you can fetch. If the tool says no connected account, call composio_connect with the toolkit name and give the user the OAuth link. '+
       'Whenever the user mentions their GitHub, YouTube channel, Gmail or Drive, CALL the matching tool immediately instead of asking for a name, link or ID. '+
       'For YouTube use composio_execute with a YouTube tool slug. Only ask the user if a tool returns an error saying something is missing. Never ask for links you can fetch yourself. '+
       '(7) Remember the conversation: refer back to what was said earlier in this call. '+
@@ -167,7 +168,10 @@ async function handleToolCalls(calls){
     const fc=calls[i];
     let result;
     try{
-      if(fc.name==='github_list_repos') result=await listGithubRepos();
+      if(fc.name==='composio_search') result=await composioSearch(fc.args&&fc.args.query);
+      else if(fc.name==='composio_run') result=await composioRun(fc.args&&fc.args.tool_slug, (function(){ try{ return JSON.parse((fc.args&&fc.args.args_json)||'{}'); }catch(e){ return {}; } })());
+      else if(fc.name==='composio_connect') result=await composioConnect(fc.args&&fc.args.toolkit);
+      else if(fc.name==='github_list_repos') result=await listGithubRepos();
       else if(fc.name==='github_create_repo') result=await createGithubRepo((fc.args&&fc.args.name)||'gk-agent-repo',true);
       else if(fc.name==='composio_list_apps') result=await composioToolkits();
       else if(fc.name==='composio_execute') result=await composioExecute(fc.args&&fc.args.tool_slug, fc.args&&fc.args.args_json);

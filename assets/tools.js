@@ -269,3 +269,19 @@ async function composioMcpCall(name,args){
   if(r.data&&r.data.error) throw new Error(errText(r.data.error));
   return (r.data&&r.data.result)||r.raw;
 }
+
+/* ---------- Composio meta-tools (the correct way on MCP) ---------- */
+async function composioSearch(query){
+  const r=await composioMcpCall('COMPOSIO_SEARCH_TOOLS',{query:String(query||'')});
+  return r;
+}
+async function composioRun(toolSlug, args){
+  const a=(args&&typeof args==='object')?args:{};
+  const payload={tools:[{tool_slug:toolSlug, arguments:a}]};
+  const r=await composioMcpCall('COMPOSIO_MULTI_EXECUTE_TOOL',payload);
+  return r;
+}
+async function composioConnect(toolkit){
+  const r=await composioMcpCall('COMPOSIO_MANAGE_CONNECTIONS',{toolkits:[String(toolkit||'')]});
+  return r;
+}
